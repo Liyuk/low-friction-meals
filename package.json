@@ -1,0 +1,14 @@
+{
+  "name": "low-friction-meals",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first, AI-harness-native solo & household meal scheduler with strict TypeScript single-file dashboard",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:web": "tsc",
+    "build:demo": "tsc && python3 scripts/build_demo.py"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

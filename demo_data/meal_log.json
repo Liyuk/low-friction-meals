@@ -1,0 +1,931 @@
+{
+  "logs": [
+    {
+      "log_id": "log_20261117_001",
+      "date": "2026-11-17",
+      "meal_slot": "dinner",
+      "block_id": "ramen_egg_drop",
+      "block_name_en": "5-Min Ramen + Egg & Greens",
+      "block_name_zh": "快手拉面 + 荷包蛋 + 青菜",
+      "archetype": "freezer_rescue",
+      "energy_level": "exhausted_5m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "ramen_noodles_t1",
+          "servings_used": 1.0,
+          "est_cost_usd": 2.0
+        },
+        {
+          "item_id": "baby_bok_choy",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.97
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": true,
+      "est_meal_cost_usd": 2.97
+    },
+    {
+      "log_id": "log_20261118_002",
+      "date": "2026-11-18",
+      "meal_slot": "dinner",
+      "block_id": "freezer_gyoza_rescue",
+      "block_name_en": "Crispy Chicken Gyoza Rescue",
+      "block_name_zh": "冷冻鸡肉煎饺（免切锅贴）",
+      "archetype": "freezer_rescue",
+      "energy_level": "exhausted_5m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "chicken_gyoza_t1",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.87
+        },
+        {
+          "item_id": "baby_bok_choy",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.48
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.13
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": true,
+      "est_meal_cost_usd": 1.48
+    },
+    {
+      "log_id": "log_20261119_003",
+      "date": "2026-11-19",
+      "meal_slot": "dinner",
+      "block_id": "freezer_gyoza_rescue",
+      "block_name_en": "Crispy Chicken Gyoza Rescue",
+      "block_name_zh": "冷冻鸡肉煎饺（免切锅贴）",
+      "archetype": "freezer_rescue",
+      "energy_level": "exhausted_5m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "chicken_gyoza_t1",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.87
+        },
+        {
+          "item_id": "baby_bok_choy",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.48
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.13
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "Zero-chop Tuesday rescue — done in 7 mins, 1 skillet.",
+      "prep_chain_created": null,
+      "is_low_spec_mode": true,
+      "est_meal_cost_usd": 1.48
+    },
+    {
+      "log_id": "log_20261120_004",
+      "date": "2026-11-20",
+      "meal_slot": "dinner",
+      "block_id": "fridge_sweep_miso_tofu_soup",
+      "block_name_en": "Fridge-Sweep Tofu & Mushroom Miso Pot",
+      "block_name_zh": "清冰箱豆腐香菇味噌锅",
+      "archetype": "fridge_sweep",
+      "energy_level": "normal_15m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "organic_tofu",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.84
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.26
+        },
+        {
+          "item_id": "baby_bok_choy",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.97
+        },
+        {
+          "item_id": "calrose_rice",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 2.99
+    },
+    {
+      "log_id": "log_20261121_005",
+      "date": "2026-11-21",
+      "meal_slot": "dinner",
+      "block_id": "fridge_sweep_miso_tofu_soup",
+      "block_name_en": "Fridge-Sweep Tofu & Mushroom Miso Pot",
+      "block_name_zh": "清冰箱豆腐香菇味噌锅",
+      "archetype": "fridge_sweep",
+      "energy_level": "normal_15m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "organic_tofu",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.84
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.26
+        },
+        {
+          "item_id": "shiitake_mushrooms",
+          "servings_used": 1.0,
+          "est_cost_usd": 1.4
+        },
+        {
+          "item_id": "calrose_rice",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 3.42
+    },
+    {
+      "log_id": "log_20261122_006",
+      "date": "2026-11-22",
+      "meal_slot": "dinner",
+      "block_id": "fridge_sweep_miso_tofu_soup",
+      "block_name_en": "Fridge-Sweep Tofu & Mushroom Miso Pot",
+      "block_name_zh": "清冰箱豆腐香菇味噌锅",
+      "archetype": "fridge_sweep",
+      "energy_level": "normal_15m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "organic_tofu",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.84
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.26
+        },
+        {
+          "item_id": "shiitake_mushrooms",
+          "servings_used": 1.0,
+          "est_cost_usd": 1.4
+        },
+        {
+          "item_id": "calrose_rice",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 3.42
+    },
+    {
+      "log_id": "log_20261123_007",
+      "date": "2026-11-23",
+      "meal_slot": "dinner",
+      "block_id": "fridge_sweep_miso_tofu_soup",
+      "block_name_en": "Fridge-Sweep Tofu & Mushroom Miso Pot",
+      "block_name_zh": "清冰箱豆腐香菇味噌锅",
+      "archetype": "fridge_sweep",
+      "energy_level": "normal_15m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "organic_tofu",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.84
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.26
+        },
+        {
+          "item_id": "shiitake_mushrooms",
+          "servings_used": 1.0,
+          "est_cost_usd": 1.4
+        },
+        {
+          "item_id": "calrose_rice",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 3.42
+    },
+    {
+      "log_id": "log_20261124_008",
+      "date": "2026-11-24",
+      "meal_slot": "dinner",
+      "block_id": "sourdough_avocado_egg",
+      "block_name_en": "Sourdough Toast + Avocado & Egg",
+      "block_name_zh": "酸种吐司 + 牛油果煎蛋",
+      "archetype": "base_plus_topping",
+      "energy_level": "exhausted_5m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "sourdough_bread",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.47
+        },
+        {
+          "item_id": "organic_eggs_24",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.75
+        },
+        {
+          "item_id": "hass_avocados",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.49
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 1.71
+    },
+    {
+      "log_id": "log_20261125_009",
+      "date": "2026-11-25",
+      "meal_slot": "dinner",
+      "block_id": "freezer_gyoza_rescue",
+      "block_name_en": "Crispy Chicken Gyoza Rescue",
+      "block_name_zh": "冷冻鸡肉煎饺（免切锅贴）",
+      "archetype": "freezer_rescue",
+      "energy_level": "exhausted_5m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "chicken_gyoza_t1",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.87
+        },
+        {
+          "item_id": "baby_spinach",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.56
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.13
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": true,
+      "est_meal_cost_usd": 1.56
+    },
+    {
+      "log_id": "log_20261126_010",
+      "date": "2026-11-26",
+      "meal_slot": "dinner",
+      "block_id": "freezer_gyoza_rescue",
+      "block_name_en": "Crispy Chicken Gyoza Rescue",
+      "block_name_zh": "冷冻鸡肉煎饺（免切锅贴）",
+      "archetype": "freezer_rescue",
+      "energy_level": "exhausted_5m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "chicken_gyoza_t1",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.87
+        },
+        {
+          "item_id": "baby_spinach",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.56
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.13
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "Zero-chop Tuesday rescue — done in 7 mins, 1 skillet.",
+      "prep_chain_created": null,
+      "is_low_spec_mode": true,
+      "est_meal_cost_usd": 1.56
+    },
+    {
+      "log_id": "log_20261127_011",
+      "date": "2026-11-27",
+      "meal_slot": "dinner",
+      "block_id": "freezer_gyoza_rescue",
+      "block_name_en": "Crispy Chicken Gyoza Rescue",
+      "block_name_zh": "冷冻鸡肉煎饺（免切锅贴）",
+      "archetype": "freezer_rescue",
+      "energy_level": "exhausted_5m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "chicken_gyoza_t1",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.87
+        },
+        {
+          "item_id": "baby_spinach",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.56
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.13
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": true,
+      "est_meal_cost_usd": 1.56
+    },
+    {
+      "log_id": "log_20261128_012",
+      "date": "2026-11-28",
+      "meal_slot": "dinner",
+      "block_id": "fridge_sweep_egg_fried_rice",
+      "block_name_en": "Fridge-Sweep Egg & Veg Fried Rice",
+      "block_name_zh": "清冰箱杂蔬鸡蛋炒饭",
+      "archetype": "fridge_sweep",
+      "energy_level": "normal_15m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "calrose_rice",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        },
+        {
+          "item_id": "organic_eggs_24",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.75
+        },
+        {
+          "item_id": "baby_spinach",
+          "servings_used": 1.0,
+          "est_cost_usd": 1.12
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.26
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 3.05
+    },
+    {
+      "log_id": "log_20261129_013",
+      "date": "2026-11-29",
+      "meal_slot": "dinner",
+      "block_id": "low_spec_takeout",
+      "block_name_en": "Low-Spec Mode (Takeout / Zero-Cook)",
+      "block_name_zh": "低配兜底夜（外卖 / 不开火）",
+      "archetype": "low_spec_fallback",
+      "energy_level": "exhausted_5m",
+      "pans_used": 0,
+      "consumed_items": [],
+      "wasted_items": [],
+      "friction_note": "Long workday — takeout ramen/burger night (zero guilt, system stays intact).",
+      "prep_chain_created": null,
+      "is_low_spec_mode": true,
+      "est_meal_cost_usd": 21.5
+    },
+    {
+      "log_id": "log_20261130_014",
+      "date": "2026-11-30",
+      "meal_slot": "dinner",
+      "block_id": "yogurt_berry_bowl",
+      "block_name_en": "Zero-Pan Greek Yogurt & Berry Bowl",
+      "block_name_zh": "希腊酸奶 + 蓝莓燕麦碗（0口锅）",
+      "archetype": "base_plus_topping",
+      "energy_level": "exhausted_5m",
+      "pans_used": 0,
+      "consumed_items": [
+        {
+          "item_id": "greek_yogurt",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        },
+        {
+          "item_id": "hass_avocados",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.99
+        },
+        {
+          "item_id": "oats_and_pasta",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.56
+        }
+      ],
+      "wasted_items": [
+        {
+          "item_id": "baby_spinach",
+          "note": "1lb Costco spinach box too big for 2 people — wilted on day 6; switch to TJ's small bag."
+        }
+      ],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 2.47
+    },
+    {
+      "log_id": "log_20261201_015",
+      "date": "2026-12-01",
+      "meal_slot": "dinner",
+      "block_id": "sourdough_avocado_egg",
+      "block_name_en": "Sourdough Toast + Avocado & Egg",
+      "block_name_zh": "酸种吐司 + 牛油果煎蛋",
+      "archetype": "base_plus_topping",
+      "energy_level": "exhausted_5m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "sourdough_bread",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.47
+        },
+        {
+          "item_id": "organic_eggs_24",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.75
+        },
+        {
+          "item_id": "hass_avocados",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.49
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 1.71
+    },
+    {
+      "log_id": "log_20261202_016",
+      "date": "2026-12-02",
+      "meal_slot": "dinner",
+      "block_id": "yogurt_berry_bowl",
+      "block_name_en": "Zero-Pan Greek Yogurt & Berry Bowl",
+      "block_name_zh": "希腊酸奶 + 蓝莓燕麦碗（0口锅）",
+      "archetype": "base_plus_topping",
+      "energy_level": "exhausted_5m",
+      "pans_used": 0,
+      "consumed_items": [
+        {
+          "item_id": "greek_yogurt",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        },
+        {
+          "item_id": "hass_avocados",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.99
+        },
+        {
+          "item_id": "oats_and_pasta",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.56
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 2.47
+    },
+    {
+      "log_id": "log_20261203_017",
+      "date": "2026-12-03",
+      "meal_slot": "dinner",
+      "block_id": "sourdough_avocado_egg",
+      "block_name_en": "Sourdough Toast + Avocado & Egg",
+      "block_name_zh": "酸种吐司 + 牛油果煎蛋",
+      "archetype": "base_plus_topping",
+      "energy_level": "exhausted_5m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "sourdough_bread",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.47
+        },
+        {
+          "item_id": "organic_eggs_24",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.75
+        },
+        {
+          "item_id": "hass_avocados",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.49
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 1.71
+    },
+    {
+      "log_id": "log_20261204_018",
+      "date": "2026-12-04",
+      "meal_slot": "dinner",
+      "block_id": "fridge_sweep_egg_fried_rice",
+      "block_name_en": "Fridge-Sweep Egg & Veg Fried Rice",
+      "block_name_zh": "清冰箱杂蔬鸡蛋炒饭",
+      "archetype": "fridge_sweep",
+      "energy_level": "normal_15m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "calrose_rice",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        },
+        {
+          "item_id": "organic_eggs_24",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.75
+        },
+        {
+          "item_id": "organic_carrots",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.25
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.26
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 2.18
+    },
+    {
+      "log_id": "log_20261205_019",
+      "date": "2026-12-05",
+      "meal_slot": "dinner",
+      "block_id": "weekend_batch_chicken_potato",
+      "block_name_en": "Weekend Batch Chicken & Potato Simmer",
+      "block_name_zh": "周末大锅炖鸡腿土豆（分装2顿工作日晚餐）",
+      "archetype": "one_pot",
+      "energy_level": "weekend_40m",
+      "pans_used": 2,
+      "consumed_items": [
+        {
+          "item_id": "chicken_thighs",
+          "servings_used": 3.0,
+          "est_cost_usd": 5.85
+        },
+        {
+          "item_id": "organic_carrots",
+          "servings_used": 2.0,
+          "est_cost_usd": 0.5
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 1.5,
+          "est_cost_usd": 0.39
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "Chopping Yukon potatoes took 8 mins; batched 2 extra weekday boxes to compensate.",
+      "prep_chain_created": "prepped_braised_chicken_base",
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 6.74
+    },
+    {
+      "log_id": "log_20261206_020",
+      "date": "2026-12-06",
+      "meal_slot": "dinner",
+      "block_id": "one_pot_beef_tomato_pasta",
+      "block_name_en": "One-Pot Beef & Tomato Pasta",
+      "block_name_zh": "一锅番茄牛肉意面",
+      "archetype": "one_pot",
+      "energy_level": "normal_15m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "ramen_noodles_t1",
+          "servings_used": 1.5,
+          "est_cost_usd": 3.0
+        },
+        {
+          "item_id": "ground_beef",
+          "servings_used": 1.5,
+          "est_cost_usd": 5.83
+        },
+        {
+          "item_id": "vine_tomatoes",
+          "servings_used": 1.0,
+          "est_cost_usd": 1.56
+        },
+        {
+          "item_id": "sharp_cheddar",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.55
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 10.94
+    },
+    {
+      "log_id": "log_20261207_021",
+      "date": "2026-12-07",
+      "meal_slot": "dinner",
+      "block_id": "yogurt_berry_bowl",
+      "block_name_en": "Zero-Pan Greek Yogurt & Berry Bowl",
+      "block_name_zh": "希腊酸奶 + 蓝莓燕麦碗（0口锅）",
+      "archetype": "base_plus_topping",
+      "energy_level": "exhausted_5m",
+      "pans_used": 0,
+      "consumed_items": [
+        {
+          "item_id": "greek_yogurt",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        },
+        {
+          "item_id": "hass_avocados",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.99
+        },
+        {
+          "item_id": "oats_and_pasta",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.56
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 2.47
+    },
+    {
+      "log_id": "log_20261208_022",
+      "date": "2026-12-08",
+      "meal_slot": "dinner",
+      "block_id": "yogurt_berry_bowl",
+      "block_name_en": "Zero-Pan Greek Yogurt & Berry Bowl",
+      "block_name_zh": "希腊酸奶 + 蓝莓燕麦碗（0口锅）",
+      "archetype": "base_plus_topping",
+      "energy_level": "exhausted_5m",
+      "pans_used": 0,
+      "consumed_items": [
+        {
+          "item_id": "greek_yogurt",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        },
+        {
+          "item_id": "organic_blueberries",
+          "servings_used": 1.0,
+          "est_cost_usd": 1.18
+        },
+        {
+          "item_id": "oats_and_pasta",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.56
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 2.66
+    },
+    {
+      "log_id": "log_20261209_023",
+      "date": "2026-12-09",
+      "meal_slot": "dinner",
+      "block_id": "one_pot_beef_tomato_pasta",
+      "block_name_en": "One-Pot Beef & Tomato Pasta",
+      "block_name_zh": "一锅番茄牛肉意面",
+      "archetype": "one_pot",
+      "energy_level": "normal_15m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "ramen_noodles_t1",
+          "servings_used": 1.5,
+          "est_cost_usd": 3.0
+        },
+        {
+          "item_id": "ground_beef",
+          "servings_used": 1.5,
+          "est_cost_usd": 5.83
+        },
+        {
+          "item_id": "vine_tomatoes",
+          "servings_used": 1.0,
+          "est_cost_usd": 1.56
+        },
+        {
+          "item_id": "sharp_cheddar",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.55
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 10.94
+    },
+    {
+      "log_id": "log_20261210_024",
+      "date": "2026-12-10",
+      "meal_slot": "dinner",
+      "block_id": "yogurt_berry_bowl",
+      "block_name_en": "Zero-Pan Greek Yogurt & Berry Bowl",
+      "block_name_zh": "希腊酸奶 + 蓝莓燕麦碗（0口锅）",
+      "archetype": "base_plus_topping",
+      "energy_level": "exhausted_5m",
+      "pans_used": 0,
+      "consumed_items": [
+        {
+          "item_id": "greek_yogurt",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        },
+        {
+          "item_id": "organic_blueberries",
+          "servings_used": 1.0,
+          "est_cost_usd": 1.18
+        },
+        {
+          "item_id": "oats_and_pasta",
+          "servings_used": 0.5,
+          "est_cost_usd": 0.56
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 2.66
+    },
+    {
+      "log_id": "log_20261211_025",
+      "date": "2026-12-11",
+      "meal_slot": "dinner",
+      "block_id": "fridge_sweep_egg_fried_rice",
+      "block_name_en": "Fridge-Sweep Egg & Veg Fried Rice",
+      "block_name_zh": "清冰箱杂蔬鸡蛋炒饭",
+      "archetype": "fridge_sweep",
+      "energy_level": "normal_15m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "calrose_rice",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.92
+        },
+        {
+          "item_id": "organic_eggs_24",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.75
+        },
+        {
+          "item_id": "organic_carrots",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.25
+        },
+        {
+          "item_id": "soy_miso_sauce",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.26
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 2.18
+    },
+    {
+      "log_id": "log_20261212_026",
+      "date": "2026-12-12",
+      "meal_slot": "dinner",
+      "block_id": "low_spec_takeout",
+      "block_name_en": "Low-Spec Mode (Takeout / Zero-Cook)",
+      "block_name_zh": "低配兜底夜（外卖 / 不开火）",
+      "archetype": "low_spec_fallback",
+      "energy_level": "exhausted_5m",
+      "pans_used": 0,
+      "consumed_items": [],
+      "wasted_items": [],
+      "friction_note": "Long workday — takeout ramen/burger night (zero guilt, system stays intact).",
+      "prep_chain_created": null,
+      "is_low_spec_mode": true,
+      "est_meal_cost_usd": 24.55
+    },
+    {
+      "log_id": "log_20261213_027",
+      "date": "2026-12-13",
+      "meal_slot": "dinner",
+      "block_id": "weekend_steak_broccoli_plate",
+      "block_name_en": "Weekend Ribeye Steak + Broccoli Plate",
+      "block_name_zh": "周末牛排配烤西兰花与土豆",
+      "archetype": "base_plus_topping",
+      "energy_level": "weekend_40m",
+      "pans_used": 2,
+      "consumed_items": [
+        {
+          "item_id": "choice_ribeye_t3",
+          "servings_used": 1.0,
+          "est_cost_usd": 10.43
+        },
+        {
+          "item_id": "broccoli_crowns",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.72
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 11.15
+    },
+    {
+      "log_id": "log_20261214_028",
+      "date": "2026-12-14",
+      "meal_slot": "dinner",
+      "block_id": "sourdough_avocado_egg",
+      "block_name_en": "Sourdough Toast + Avocado & Egg",
+      "block_name_zh": "酸种吐司 + 牛油果煎蛋",
+      "archetype": "base_plus_topping",
+      "energy_level": "exhausted_5m",
+      "pans_used": 1,
+      "consumed_items": [
+        {
+          "item_id": "sourdough_bread",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.47
+        },
+        {
+          "item_id": "organic_eggs_24",
+          "servings_used": 1.0,
+          "est_cost_usd": 0.75
+        }
+      ],
+      "wasted_items": [],
+      "friction_note": "",
+      "prep_chain_created": null,
+      "is_low_spec_mode": false,
+      "est_meal_cost_usd": 1.22
+    }
+  ]
+}

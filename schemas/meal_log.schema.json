@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://liyuk.github.io/low-friction-meals/schemas/meal_log.schema.json",
+  "title": "Meal Execution & 5-Minute Retro Log",
+  "description": "Append-only log of cooked modular blocks, valid low-spec nights, wasted items, and 5-minute retrospective friction notes.",
+  "type": "object",
+  "required": ["logs"],
+  "properties": {
+    "logs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "log_id",
+          "date",
+          "block_id",
+          "archetype",
+          "energy_level",
+          "pans_used",
+          "consumed_items",
+          "wasted_items",
+          "friction_note",
+          "is_low_spec_mode",
+          "est_meal_cost_usd"
+        ],
+        "properties": {
+          "log_id": { "type": "string", "minLength": 1 },
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "meal_slot": { "type": "string", "enum": ["lunch", "dinner", "late_night", "weekend"] },
+          "block_id": { "type": "string" },
+          "block_name_en": { "type": "string" },
+          "block_name_zh": { "type": "string" },
+          "archetype": { "type": "string" },
+          "energy_level": { "type": "string", "enum": ["exhausted_5m", "normal_15m", "weekend_40m"] },
+          "pans_used": { "type": "integer", "minimum": 0 },
+          "consumed_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["item_id", "servings_used", "est_cost_usd"],
+              "properties": {
+                "item_id": { "type": "string" },
+                "servings_used": { "type": "number", "minimum": 0 },
+                "est_cost_usd": { "type": "number", "minimum": 0 }
+              }
+            }
+          },
+          "wasted_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["item_id", "note"],
+              "properties": {
+                "item_id": { "type": "string" },
+                "note": { "type": "string" }
+              }
+            }
+          },
+          "friction_note": { "type": "string" },
+          "prep_chain_created": { "type": ["string", "null"] },
+          "is_low_spec_mode": { "type": "boolean" },
+          "est_meal_cost_usd": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

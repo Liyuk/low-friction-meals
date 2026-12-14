@@ -1,0 +1,293 @@
+{
+  "month": "2026-12",
+  "receipts": [
+    {
+      "image_file": "SEA_202612_01.jpg",
+      "status": "active",
+      "scope": "daily_grocery",
+      "receipt_type": "grocery",
+      "date": "2026-12-02",
+      "time": "17:48",
+      "store_std": "Costco (Seattle)",
+      "store_name": "COSTCO WHOLESALE #0001",
+      "store_address_or_city": "Seattle, WA",
+      "subtotal": 104.43,
+      "tax": 0.0,
+      "tip": 0.0,
+      "total": 104.43,
+      "total_savings": 0.0,
+      "payment_method": "Jordan · Visa ****3184",
+      "notes": "第3周：三文鱼、肋眼牛排（Tier-3）与奶酪番茄补货",
+      "items": [
+        {
+          "category": "海鲜",
+          "product_name_zh": "野生红三文鱼排",
+          "product_name_en": "Wild Sockeye Salmon Fillet",
+          "raw_name": "WILD SOCKEYE SALMON",
+          "quantity": 1,
+          "weight_lb": 2.8,
+          "unit_price": 15.49,
+          "unit_type": "lb",
+          "line_total": 43.37,
+          "discount": 0.0
+        },
+        {
+          "category": "肉禽",
+          "product_name_zh": "精选牛排 / 肋眼切块",
+          "product_name_en": "USDA Choice Ribeye / Strip",
+          "raw_name": "CHOICE BEEF STEAK",
+          "quantity": 1,
+          "weight_lb": 2.1,
+          "unit_price": 14.9,
+          "unit_type": "lb",
+          "line_total": 31.29,
+          "discount": 0.0
+        },
+        {
+          "category": "蛋奶豆制品",
+          "product_name_zh": "熟成车打奶酪块 (2lb)",
+          "product_name_en": "Tillamook Sharp Cheddar 2lb",
+          "raw_name": "TILLAMOOK CHEDDAR 2LB",
+          "quantity": 1,
+          "weight_lb": 0.0,
+          "unit_price": 10.99,
+          "unit_type": "块",
+          "line_total": 10.99,
+          "discount": 0.0
+        },
+        {
+          "category": "蔬菜",
+          "product_name_zh": "带枝串番茄 (4lb)",
+          "product_name_en": "Tomatoes on the Vine 4lb",
+          "raw_name": "TOMATOES VINE 4LB",
+          "quantity": 1,
+          "weight_lb": 0.0,
+          "unit_price": 7.79,
+          "unit_type": "盒",
+          "line_total": 7.79,
+          "discount": 0.0
+        },
+        {
+          "category": "零食饮料烘焙",
+          "product_name_zh": "无糖风味气泡水 (24罐)",
+          "product_name_en": "Sparkling Water 24-Pack",
+          "raw_name": "SPARKLING WTR 24PK",
+          "quantity": 1,
+          "weight_lb": 0.0,
+          "unit_price": 10.99,
+          "unit_type": "箱",
+          "line_total": 10.99,
+          "discount": 0.0
+        }
+      ]
+    },
+    {
+      "image_file": "SEA_202612_02.jpg",
+      "status": "active",
+      "scope": "daily_grocery",
+      "receipt_type": "grocery",
+      "date": "2026-12-06",
+      "time": "18:05",
+      "store_std": "QFC / Kroger",
+      "store_name": "QFC #847 BALLARD",
+      "store_address_or_city": "Seattle, WA",
+      "subtotal": 6.93,
+      "tax": 0.0,
+      "tip": 0.0,
+      "total": 6.93,
+      "total_savings": 0.0,
+      "payment_method": "Jordan · Visa ****3184",
+      "notes": "家门口补西兰花与蜂蜜脆苹果",
+      "items": [
+        {
+          "category": "蔬菜",
+          "product_name_zh": "西兰花皇冠",
+          "product_name_en": "Fresh Broccoli Crowns",
+          "raw_name": "BROCCOLI CROWNS",
+          "quantity": 1,
+          "weight_lb": 1.45,
+          "unit_price": 2.0,
+          "unit_type": "lb",
+          "line_total": 2.9,
+          "discount": 0.0
+        },
+        {
+          "category": "水果",
+          "product_name_zh": "华州蜜脆苹果",
+          "product_name_en": "WA Honeycrisp Apples",
+          "raw_name": "WA HONEYCRISP APPL",
+          "quantity": 1,
+          "weight_lb": 2.6,
+          "unit_price": 1.55,
+          "unit_type": "lb",
+          "line_total": 4.03,
+          "discount": 0.0
+        }
+      ]
+    },
+    {
+      "image_file": "SEA_202612_03.jpg",
+      "status": "active",
+      "scope": "daily_grocery",
+      "receipt_type": "grocery",
+      "date": "2026-12-08",
+      "time": "12:40",
+      "store_std": "Uwajimaya (Seattle)",
+      "store_name": "UWAJIMAYA SEATTLE",
+      "store_address_or_city": "Seattle, WA",
+      "subtotal": 15.08,
+      "tax": 0.0,
+      "tip": 0.0,
+      "total": 15.08,
+      "total_savings": 0.0,
+      "payment_method": "Jordan · Visa ****3184",
+      "notes": "五花肉、抹茶甜点（Tier-3）与酱油",
+      "items": [
+        {
+          "category": "肉禽",
+          "product_name_zh": "带皮五花肉",
+          "product_name_en": "Skin-On Pork Belly",
+          "raw_name": "PORK BELLY SKIN ON",
+          "quantity": 1,
+          "weight_lb": 1.5,
+          "unit_price": 5.49,
+          "unit_type": "lb",
+          "line_total": 8.24,
+          "discount": 0.0
+        },
+        {
+          "category": "零食饮料烘焙",
+          "product_name_zh": "抹茶红豆麻薯/烘焙点心",
+          "product_name_en": "Matcha Bakery Treats",
+          "raw_name": "UWAJIMAYA BAKERY",
+          "quantity": 1,
+          "weight_lb": 0.0,
+          "unit_price": 6.84,
+          "unit_type": "盒",
+          "line_total": 6.84,
+          "discount": 0.0
+        }
+      ]
+    },
+    {
+      "image_file": "SEA_202612_04.jpg",
+      "status": "active",
+      "scope": "daily_grocery",
+      "receipt_type": "grocery",
+      "date": "2026-12-11",
+      "time": "17:30",
+      "store_std": "Uwajimaya (Seattle)",
+      "store_name": "UWAJIMAYA SEATTLE",
+      "store_address_or_city": "Seattle, WA",
+      "subtotal": 8.47,
+      "tax": 0.0,
+      "tip": 0.0,
+      "total": 8.47,
+      "total_savings": 0.0,
+      "payment_method": "Jordan · Visa ****3184",
+      "notes": "第4周末前短效叶菜与嫩豆腐补货",
+      "items": [
+        {
+          "category": "蔬菜",
+          "product_name_zh": "上海青苗",
+          "product_name_en": "Shanghai Baby Bok Choy",
+          "raw_name": "BABY BOK CHOY",
+          "quantity": 1,
+          "weight_lb": 1.1,
+          "unit_price": 2.55,
+          "unit_type": "lb",
+          "line_total": 2.81,
+          "discount": 0.0
+        },
+        {
+          "category": "蛋奶豆制品",
+          "product_name_zh": "超嫩有机豆腐",
+          "product_name_en": "Organic Silken Soft Tofu",
+          "raw_name": "ORG SOFT TOFU",
+          "quantity": 1,
+          "weight_lb": 0.0,
+          "unit_price": 1.69,
+          "unit_type": "盒",
+          "line_total": 1.69,
+          "discount": 0.0
+        },
+        {
+          "category": "蔬菜",
+          "product_name_zh": "鲜香菇",
+          "product_name_en": "Fresh Shiitake Mushrooms",
+          "raw_name": "FRESH SHIITAKE",
+          "quantity": 1,
+          "weight_lb": 0.75,
+          "unit_price": 5.29,
+          "unit_type": "lb",
+          "line_total": 3.97,
+          "discount": 0.0
+        }
+      ]
+    },
+    {
+      "image_file": "SEA_202612_CANCELLED.jpg",
+      "status": "cancelled_pair",
+      "scope": "special_refund_or_zero",
+      "receipt_type": "household",
+      "date": "2026-12-12",
+      "time": "14:15",
+      "store_std": "Target",
+      "store_name": "TARGET BALLARD",
+      "store_address_or_city": "Seattle, WA",
+      "subtotal": 11.98,
+      "tax": 0.0,
+      "tip": 0.0,
+      "total": 11.98,
+      "total_savings": 0.0,
+      "payment_method": "Jordan · Visa ****3184",
+      "notes": "退换抵消单，桥接层必须自动跳过",
+      "items": [
+        {
+          "category": "熟食速食冷冻",
+          "product_name_zh": "冷冻鸡肉煎饺测试退单",
+          "product_name_en": "Cancelled Frozen Gyoza",
+          "raw_name": "CANCELLED GYOZA",
+          "quantity": 2,
+          "weight_lb": 0.0,
+          "unit_price": 5.99,
+          "unit_type": "袋",
+          "line_total": 11.98,
+          "discount": 0.0
+        }
+      ]
+    },
+    {
+      "image_file": "SEA_202612_DINING.jpg",
+      "status": "active",
+      "scope": "daily_dining",
+      "receipt_type": "dining",
+      "date": "2026-12-12",
+      "time": "19:50",
+      "store_std": "Ballard Noodle Bar",
+      "store_name": "BALLARD NOODLE BAR",
+      "store_address_or_city": "Seattle, WA",
+      "subtotal": 18.4,
+      "tax": 2.15,
+      "tip": 4.0,
+      "total": 24.55,
+      "total_savings": 0.0,
+      "payment_method": "Jordan · Visa ****3184",
+      "notes": "低配夜外出吃面",
+      "items": [
+        {
+          "category": "餐饮外卖",
+          "product_name_zh": "拉面堂食外食",
+          "product_name_en": "Ramen Bowl Dining",
+          "raw_name": "DINING RAMEN",
+          "quantity": 1,
+          "weight_lb": 0.0,
+          "unit_price": 18.4,
+          "unit_type": "餐",
+          "line_total": 18.4,
+          "discount": 0.0
+        }
+      ]
+    }
+  ]
+}

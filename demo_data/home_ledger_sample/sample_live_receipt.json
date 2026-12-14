@@ -1,0 +1,85 @@
+{
+  "month": "2026-12",
+  "receipts": [
+    {
+      "image_file": "SEA_202612_LIVE_BRIDGE.jpg",
+      "status": "active",
+      "scope": "daily_grocery",
+      "receipt_type": "grocery",
+      "date": "2026-12-14",
+      "time": "17:20",
+      "store_std": "Trader Joe's (Ballard)",
+      "store_name": "TRADER JOE'S #130 BALLARD",
+      "store_address_or_city": "Seattle, WA",
+      "subtotal": 17.75,
+      "tax": 0.0,
+      "tip": 0.0,
+      "total": 17.75,
+      "total_savings": 0.0,
+      "payment_method": "Jordan · Visa ****3184",
+      "notes": "下班顺路快速补足第1层兜底水位线 + 酸奶酸种面包",
+      "items": [
+        {
+          "category": "熟食速食冷冻",
+          "product_name_zh": "日式鸡肉煎饺 (冷冻)",
+          "product_name_en": "Chicken Gyoza Potstickers",
+          "raw_name": "CHKN GYOZA FROZ",
+          "quantity": 1,
+          "weight_lb": 0.0,
+          "unit_price": 3.49,
+          "unit_type": "袋",
+          "line_total": 3.49,
+          "discount": 0.0
+        },
+        {
+          "category": "熟食速食冷冻",
+          "product_name_zh": "日式拉面鲜面条",
+          "product_name_en": "Fresh Ramen Noodles 2pk",
+          "raw_name": "SUN NOODLE RAMEN",
+          "quantity": 1,
+          "weight_lb": 0.0,
+          "unit_price": 3.99,
+          "unit_type": "袋",
+          "line_total": 3.99,
+          "discount": 0.0
+        },
+        {
+          "category": "蛋奶豆制品",
+          "product_name_zh": "希腊高蛋白原味酸奶 (32oz)",
+          "product_name_en": "Organic Greek Yogurt 32oz",
+          "raw_name": "ORG GREEK YOGURT",
+          "quantity": 1,
+          "weight_lb": 0.0,
+          "unit_price": 5.49,
+          "unit_type": "桶",
+          "line_total": 5.49,
+          "discount": 0.0
+        },
+        {
+          "category": "零食饮料烘焙",
+          "product_name_zh": "手工酸种面包",
+          "product_name_en": "Artisan Sourdough Loaf",
+          "raw_name": "SOURDOUGH BREAD",
+          "quantity": 1,
+          "weight_lb": 0.0,
+          "unit_price": 3.79,
+          "unit_type": "条",
+          "line_total": 3.79,
+          "discount": 0.0
+        },
+        {
+          "category": "蔬菜",
+          "product_name_zh": "有机整根胡萝卜 (1lb)",
+          "product_name_en": "Organic Carrots 1lb",
+          "raw_name": "ORG CARROTS 1LB",
+          "quantity": 1,
+          "weight_lb": 0.0,
+          "unit_price": 0.99,
+          "unit_type": "袋",
+          "line_total": 0.99,
+          "discount": 0.0
+        }
+      ]
+    }
+  ]
+}

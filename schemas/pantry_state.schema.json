@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://liyuk.github.io/low-friction-meals/schemas/pantry_state.schema.json",
+  "title": "3-Tier Kitchen Pantry State",
+  "description": "Coarse 3-tier kitchen inventory with zero-thought waterline tracking, prep-window expiry signals, and idempotent home-ledger-harness receipt provenance.",
+  "type": "object",
+  "required": [
+    "as_of_date",
+    "zero_thought_waterline",
+    "tier3_max_items",
+    "items",
+    "ingested_receipts",
+    "unmapped_skus"
+  ],
+  "properties": {
+    "as_of_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "zero_thought_waterline": { "type": "integer", "minimum": 1 },
+    "tier3_max_items": { "type": "integer", "minimum": 1 },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "item_id",
+          "name_zh",
+          "name_en",
+          "tier",
+          "slot_role",
+          "stock_state",
+          "servings_remaining",
+          "prep_friction",
+          "prep_window_days",
+          "unit_cost_usd",
+          "tags"
+        ],
+        "properties": {
+          "item_id": { "type": "string", "minLength": 1 },
+          "name_zh": { "type": "string", "minLength": 1 },
+          "name_en": { "type": "string", "minLength": 1 },
+          "tier": { "type": "integer", "enum": [1, 2, 3] },
+          "slot_role": {
+            "type": "string",
+            "enum": [
+              "instant_meal",
+              "staple_dry",
+              "staple_frozen",
+              "protein",
+              "produce_easy",
+              "produce_prep",
+              "condiment",
+              "weekend_novelty"
+            ]
+          },
+          "stock_state": { "type": "string", "enum": ["plenty", "low", "out"] },
+          "servings_remaining": { "type": "number", "minimum": 0 },
+          "prep_friction": { "type": "string", "enum": ["zero_prep", "rinse_only", "chop_required"] },
+          "prep_window_days": { "type": ["integer", "null"], "minimum": 1 },
+          "restocked_on": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "expires_on": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "unit_cost_usd": { "type": "number", "minimum": 0 },
+          "whitelist_id": { "type": ["string", "null"] },
+          "preferred_store": { "type": ["string", "null"] },
+          "baseline_price_usd": { "type": ["number", "null"], "minimum": 0 },
+          "price_unit": { "type": ["string", "null"] },
+          "is_prep_chain_base": { "type": "boolean" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "last_receipt": {
+            "type": ["object", "null"],
+            "properties": {
+              "receipt_id": { "type": "string" },
+              "line_idx": { "type": "integer", "minimum": 0 },
+              "date": { "type": "string" },
+              "store_std": { "type": "string" },
+              "raw_name": { "type": "string" },
+              "line_total": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "ingested_receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["receipt_id", "file_hash", "date", "store_std", "line_indices", "items_added"],
+        "properties": {
+          "receipt_id": { "type": "string" },
+          "file_hash": { "type": "string" },
+          "date": { "type": "string" },
+          "store_std": { "type": "string" },
+          "line_indices": { "type": "array", "items": { "type": "integer" } },
+          "items_added": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "unmapped_skus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["receipt_id", "line_idx", "category", "raw_name", "product_name_en", "product_name_zh"],
+        "properties": {
+          "receipt_id": { "type": "string" },
+          "line_idx": { "type": "integer" },
+          "category": { "type": "string" },
+          "raw_name": { "type": "string" },
+          "product_name_en": { "type": "string" },
+          "product_name_zh": { "type": "string" },
+          "suggested_tier": { "type": "integer", "enum": [1, 2, 3] }
+        }
+      }
+    }
+  }
+}

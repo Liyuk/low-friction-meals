@@ -1,0 +1,1003 @@
+{
+  "as_of_date": "2026-12-14",
+  "zero_thought_waterline": 4,
+  "tier3_max_items": 3,
+  "items": [
+    {
+      "item_id": "calrose_rice",
+      "name_zh": "优质珍珠米 (15lb)",
+      "name_en": "Nishiki / Tamanishiki Rice 15lb",
+      "tier": 2,
+      "slot_role": "staple_dry",
+      "servings_remaining": 12.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 180,
+      "restocked_on": "2026-11-17",
+      "expires_on": "2027-05-16",
+      "unit_cost_usd": 0.92,
+      "whitelist_id": "calrose_rice",
+      "preferred_store": "Uwajimaya (Seattle)",
+      "baseline_price_usd": 21.99,
+      "price_unit": "$/袋",
+      "is_prep_chain_base": false,
+      "tags": [
+        "rice",
+        "raw_rice",
+        "staple"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_01.jpg",
+        "line_idx": 0,
+        "date": "2026-11-17",
+        "store_std": "Uwajimaya (Seattle)",
+        "raw_name": "NISHIKI RICE 15LB",
+        "line_total": 21.99
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "soy_miso_sauce",
+      "name_zh": "生抽酱油 / 味噌酱补货",
+      "name_en": "Japanese Soy Sauce / Miso",
+      "tier": 2,
+      "slot_role": "condiment",
+      "servings_remaining": 9.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 180,
+      "restocked_on": "2026-11-17",
+      "expires_on": "2027-05-16",
+      "unit_cost_usd": 0.26,
+      "whitelist_id": null,
+      "preferred_store": "Uwajimaya (Seattle)",
+      "baseline_price_usd": null,
+      "price_unit": null,
+      "is_prep_chain_base": false,
+      "tags": [
+        "condiment",
+        "soy_sauce",
+        "miso"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_01.jpg",
+        "line_idx": 1,
+        "date": "2026-11-17",
+        "store_std": "Uwajimaya (Seattle)",
+        "raw_name": "KIKKOMAN / MISO",
+        "line_total": 5.19
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "ramen_noodles_t1",
+      "name_zh": "日式拉面鲜面条",
+      "name_en": "Fresh Ramen Noodles 2pk",
+      "tier": 1,
+      "slot_role": "instant_meal",
+      "servings_remaining": 1.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 30,
+      "restocked_on": "2026-11-17",
+      "expires_on": "2026-12-17",
+      "unit_cost_usd": 2.0,
+      "whitelist_id": null,
+      "preferred_store": "Uwajimaya (Seattle)",
+      "baseline_price_usd": null,
+      "price_unit": null,
+      "is_prep_chain_base": false,
+      "tags": [
+        "noodle",
+        "ramen",
+        "instant",
+        "tier1_fast"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_01.jpg",
+        "line_idx": 2,
+        "date": "2026-11-17",
+        "store_std": "Uwajimaya (Seattle)",
+        "raw_name": "SUN NOODLE RAMEN",
+        "line_total": 7.98
+      },
+      "stock_state": "low"
+    },
+    {
+      "item_id": "organic_tofu",
+      "name_zh": "超嫩有机豆腐",
+      "name_en": "Organic Silken Soft Tofu",
+      "tier": 2,
+      "slot_role": "protein",
+      "servings_remaining": 2.0,
+      "prep_friction": "rinse_only",
+      "prep_window_days": 7,
+      "restocked_on": "2026-12-11",
+      "expires_on": "2026-12-16",
+      "unit_cost_usd": 0.84,
+      "whitelist_id": "organic_tofu",
+      "preferred_store": "Uwajimaya (Seattle)",
+      "baseline_price_usd": 1.69,
+      "price_unit": "$/盒",
+      "is_prep_chain_base": false,
+      "tags": [
+        "tofu",
+        "protein"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202612_04.jpg",
+        "line_idx": 1,
+        "date": "2026-12-11",
+        "store_std": "Uwajimaya (Seattle)",
+        "raw_name": "ORG SOFT TOFU",
+        "line_total": 1.69
+      },
+      "stock_state": "low"
+    },
+    {
+      "item_id": "baby_bok_choy",
+      "name_zh": "上海青苗",
+      "name_en": "Shanghai Baby Bok Choy",
+      "tier": 2,
+      "slot_role": "produce_easy",
+      "servings_remaining": 2.0,
+      "prep_friction": "rinse_only",
+      "prep_window_days": 4,
+      "restocked_on": "2026-12-11",
+      "expires_on": "2026-12-15",
+      "unit_cost_usd": 0.94,
+      "whitelist_id": "baby_bok_choy",
+      "preferred_store": "Uwajimaya (Seattle)",
+      "baseline_price_usd": 2.55,
+      "price_unit": "$/lb",
+      "is_prep_chain_base": false,
+      "tags": [
+        "leafy_veg",
+        "veg",
+        "bok_choy"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202612_04.jpg",
+        "line_idx": 0,
+        "date": "2026-12-11",
+        "store_std": "Uwajimaya (Seattle)",
+        "raw_name": "BABY BOK CHOY",
+        "line_total": 2.81
+      },
+      "stock_state": "low"
+    },
+    {
+      "item_id": "shiitake_mushrooms",
+      "name_zh": "鲜香菇",
+      "name_en": "Fresh Shiitake Mushrooms",
+      "tier": 2,
+      "slot_role": "produce_easy",
+      "servings_remaining": 2.0,
+      "prep_friction": "rinse_only",
+      "prep_window_days": 5,
+      "restocked_on": "2026-12-12",
+      "expires_on": "2026-12-17",
+      "unit_cost_usd": 1.32,
+      "whitelist_id": "shiitake_mushrooms",
+      "preferred_store": "Uwajimaya (Seattle)",
+      "baseline_price_usd": 5.29,
+      "price_unit": "$/lb",
+      "is_prep_chain_base": false,
+      "tags": [
+        "mushroom",
+        "veg"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202612_04.jpg",
+        "line_idx": 2,
+        "date": "2026-12-11",
+        "store_std": "Uwajimaya (Seattle)",
+        "raw_name": "FRESH SHIITAKE",
+        "line_total": 3.97
+      },
+      "stock_state": "low"
+    },
+    {
+      "item_id": "chicken_gyoza_t1",
+      "name_zh": "日式鸡肉煎饺 (冷冻)",
+      "name_en": "Chicken Gyoza Potstickers",
+      "tier": 1,
+      "slot_role": "instant_meal",
+      "servings_remaining": 2.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 90,
+      "restocked_on": "2026-11-18",
+      "expires_on": "2027-02-16",
+      "unit_cost_usd": 0.87,
+      "whitelist_id": null,
+      "preferred_store": "Trader Joe's (Ballard)",
+      "baseline_price_usd": null,
+      "price_unit": null,
+      "is_prep_chain_base": false,
+      "tags": [
+        "dumpling",
+        "gyoza",
+        "freezer",
+        "tier1_fast"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_02.jpg",
+        "line_idx": 0,
+        "date": "2026-11-18",
+        "store_std": "Trader Joe's (Ballard)",
+        "raw_name": "CHKN GYOZA FROZ",
+        "line_total": 6.98
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "greek_yogurt",
+      "name_zh": "希腊高蛋白原味酸奶 (32oz)",
+      "name_en": "Organic Greek Yogurt 32oz",
+      "tier": 2,
+      "slot_role": "protein",
+      "servings_remaining": 0.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 14,
+      "restocked_on": "2026-11-18",
+      "expires_on": "2026-12-02",
+      "unit_cost_usd": 0.92,
+      "whitelist_id": "greek_yogurt",
+      "preferred_store": "Trader Joe's (Ballard)",
+      "baseline_price_usd": 5.49,
+      "price_unit": "$/桶",
+      "is_prep_chain_base": false,
+      "tags": [
+        "yogurt",
+        "breakfast",
+        "protein"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_02.jpg",
+        "line_idx": 1,
+        "date": "2026-11-18",
+        "store_std": "Trader Joe's (Ballard)",
+        "raw_name": "ORG GREEK YOGURT",
+        "line_total": 5.49
+      },
+      "stock_state": "out"
+    },
+    {
+      "item_id": "sourdough_bread",
+      "name_zh": "手工酸种面包",
+      "name_en": "Artisan Sourdough Loaf",
+      "tier": 2,
+      "slot_role": "staple_dry",
+      "servings_remaining": 0.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 7,
+      "restocked_on": "2026-11-18",
+      "expires_on": "2026-11-25",
+      "unit_cost_usd": 0.47,
+      "whitelist_id": "sourdough_bread",
+      "preferred_store": "Trader Joe's (Ballard)",
+      "baseline_price_usd": 3.79,
+      "price_unit": "$/条",
+      "is_prep_chain_base": false,
+      "tags": [
+        "bread",
+        "toast",
+        "staple"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_02.jpg",
+        "line_idx": 2,
+        "date": "2026-11-18",
+        "store_std": "Trader Joe's (Ballard)",
+        "raw_name": "SOURDOUGH BREAD",
+        "line_total": 3.79
+      },
+      "stock_state": "out"
+    },
+    {
+      "item_id": "organic_carrots",
+      "name_zh": "有机整根胡萝卜 (1lb)",
+      "name_en": "Organic Carrots 1lb",
+      "tier": 2,
+      "slot_role": "produce_easy",
+      "servings_remaining": 1.0,
+      "prep_friction": "chop_required",
+      "prep_window_days": 14,
+      "restocked_on": "2026-12-08",
+      "expires_on": "2026-12-22",
+      "unit_cost_usd": 0.25,
+      "whitelist_id": "organic_carrots",
+      "preferred_store": "Trader Joe's (Ballard)",
+      "baseline_price_usd": 0.99,
+      "price_unit": "$/袋",
+      "is_prep_chain_base": false,
+      "tags": [
+        "root_veg",
+        "veg",
+        "carrot"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_02.jpg",
+        "line_idx": 3,
+        "date": "2026-11-18",
+        "store_std": "Trader Joe's (Ballard)",
+        "raw_name": "ORG CARROTS 1LB",
+        "line_total": 0.99
+      },
+      "stock_state": "low"
+    },
+    {
+      "item_id": "hass_avocados",
+      "name_zh": "哈斯牛油果 (4个装)",
+      "name_en": "Hass Avocados 4ct",
+      "tier": 2,
+      "slot_role": "produce_easy",
+      "servings_remaining": 0.0,
+      "prep_friction": "rinse_only",
+      "prep_window_days": 5,
+      "restocked_on": "2026-11-18",
+      "expires_on": "2026-11-23",
+      "unit_cost_usd": 0.99,
+      "whitelist_id": "hass_avocados",
+      "preferred_store": "Trader Joe's (Ballard)",
+      "baseline_price_usd": 3.98,
+      "price_unit": "$/袋",
+      "is_prep_chain_base": false,
+      "tags": [
+        "avocado",
+        "topping",
+        "fruit"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_02.jpg",
+        "line_idx": 4,
+        "date": "2026-11-18",
+        "store_std": "Trader Joe's (Ballard)",
+        "raw_name": "HASS AVOCADOS 4CT",
+        "line_total": 3.98
+      },
+      "stock_state": "out"
+    },
+    {
+      "item_id": "organic_eggs_24",
+      "name_zh": "有机散养鸡蛋 (24枚)",
+      "name_en": "Kirkland Organic Pasture Eggs 24ct",
+      "tier": 2,
+      "slot_role": "protein",
+      "servings_remaining": 6.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 21,
+      "restocked_on": "2026-12-06",
+      "expires_on": "2026-12-27",
+      "unit_cost_usd": 0.75,
+      "whitelist_id": "organic_eggs_24",
+      "preferred_store": "Costco (Seattle)",
+      "baseline_price_usd": 8.99,
+      "price_unit": "$/盒",
+      "is_prep_chain_base": false,
+      "tags": [
+        "egg",
+        "protein"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_03.jpg",
+        "line_idx": 0,
+        "date": "2026-11-24",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "KS ORG EGGS 24CT",
+        "line_total": 8.99
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "chicken_thighs",
+      "name_zh": "去骨去皮鸡腿肉",
+      "name_en": "Boneless Skinless Chicken Thighs",
+      "tier": 2,
+      "slot_role": "protein",
+      "servings_remaining": 3.0,
+      "prep_friction": "chop_required",
+      "prep_window_days": 45,
+      "restocked_on": "2026-12-06",
+      "expires_on": "2026-12-27",
+      "unit_cost_usd": 1.95,
+      "whitelist_id": "chicken_thighs",
+      "preferred_store": "Costco (Seattle)",
+      "baseline_price_usd": 3.39,
+      "price_unit": "$/lb",
+      "is_prep_chain_base": false,
+      "tags": [
+        "chicken",
+        "protein",
+        "meat"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_03.jpg",
+        "line_idx": 1,
+        "date": "2026-11-24",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "KS CHKN THIGHS",
+        "line_total": 11.7
+      },
+      "stock_state": "low"
+    },
+    {
+      "item_id": "ground_beef",
+      "name_zh": "草饲瘦牛肉馅 (88/12)",
+      "name_en": "Grass-Fed Ground Beef",
+      "tier": 2,
+      "slot_role": "protein",
+      "servings_remaining": 3.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 45,
+      "restocked_on": "2026-11-24",
+      "expires_on": "2027-01-08",
+      "unit_cost_usd": 3.89,
+      "whitelist_id": "ground_beef",
+      "preferred_store": "Costco (Seattle)",
+      "baseline_price_usd": 6.49,
+      "price_unit": "$/lb",
+      "is_prep_chain_base": false,
+      "tags": [
+        "beef",
+        "protein",
+        "meat"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_03.jpg",
+        "line_idx": 2,
+        "date": "2026-11-24",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "ORG GROUND BEEF",
+        "line_total": 23.36
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "frozen_shrimp",
+      "name_zh": "去壳大虾仁 (2lb)",
+      "name_en": "Raw Peeled Shrimp 2lb",
+      "tier": 2,
+      "slot_role": "staple_frozen",
+      "servings_remaining": 8.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 90,
+      "restocked_on": "2026-11-24",
+      "expires_on": "2027-02-22",
+      "unit_cost_usd": 2.0,
+      "whitelist_id": "frozen_shrimp",
+      "preferred_store": "Costco (Seattle)",
+      "baseline_price_usd": 15.99,
+      "price_unit": "$/袋",
+      "is_prep_chain_base": false,
+      "tags": [
+        "shrimp",
+        "protein",
+        "freezer"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_03.jpg",
+        "line_idx": 3,
+        "date": "2026-11-24",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "KS RAW SHRIMP 2LB",
+        "line_total": 15.99
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "oats_and_pasta",
+      "name_zh": "有机燕麦片 / 意面家庭装",
+      "name_en": "Organic Rolled Oats / Pasta Pack",
+      "tier": 2,
+      "slot_role": "staple_dry",
+      "servings_remaining": 7.5,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 180,
+      "restocked_on": "2026-11-24",
+      "expires_on": "2027-05-23",
+      "unit_cost_usd": 1.13,
+      "whitelist_id": null,
+      "preferred_store": "Costco (Seattle)",
+      "baseline_price_usd": null,
+      "price_unit": null,
+      "is_prep_chain_base": false,
+      "tags": [
+        "oats",
+        "pasta",
+        "noodle",
+        "staple"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_03.jpg",
+        "line_idx": 4,
+        "date": "2026-11-24",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "ORG OATS & PASTA",
+        "line_total": 11.29
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "yukon_potatoes",
+      "name_zh": "黄金土豆 (10lb)",
+      "name_en": "Yukon Gold Potatoes 10lb",
+      "tier": 2,
+      "slot_role": "produce_prep",
+      "servings_remaining": 5.0,
+      "prep_friction": "chop_required",
+      "prep_window_days": 21,
+      "restocked_on": "2026-12-06",
+      "expires_on": "2026-12-27",
+      "unit_cost_usd": 0.63,
+      "whitelist_id": "yukon_potatoes",
+      "preferred_store": "Costco (Seattle)",
+      "baseline_price_usd": 6.29,
+      "price_unit": "$/袋",
+      "is_prep_chain_base": false,
+      "tags": [
+        "potato",
+        "hearty_veg",
+        "veg"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_03.jpg",
+        "line_idx": 5,
+        "date": "2026-11-24",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "YUKON GOLD 10LB",
+        "line_total": 6.29
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "organic_blueberries",
+      "name_zh": "有机蓝莓 (18oz)",
+      "name_en": "Organic Blueberries 18oz",
+      "tier": 2,
+      "slot_role": "produce_easy",
+      "servings_remaining": 2.0,
+      "prep_friction": "rinse_only",
+      "prep_window_days": 6,
+      "restocked_on": "2026-12-12",
+      "expires_on": "2026-12-18",
+      "unit_cost_usd": 1.18,
+      "whitelist_id": "organic_blueberries",
+      "preferred_store": "Costco (Seattle)",
+      "baseline_price_usd": 5.89,
+      "price_unit": "$/盒",
+      "is_prep_chain_base": false,
+      "tags": [
+        "berry",
+        "breakfast",
+        "fruit"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_03.jpg",
+        "line_idx": 6,
+        "date": "2026-11-24",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "ORG BLUEBERRIES 18OZ",
+        "line_total": 5.89
+      },
+      "stock_state": "low"
+    },
+    {
+      "item_id": "baby_spinach",
+      "name_zh": "有机嫩菠菜 (1lb)",
+      "name_en": "Organic Baby Spinach 1lb",
+      "tier": 2,
+      "slot_role": "produce_easy",
+      "servings_remaining": 0.0,
+      "prep_friction": "rinse_only",
+      "prep_window_days": 4,
+      "restocked_on": "2026-11-24",
+      "expires_on": "2026-11-28",
+      "unit_cost_usd": 1.12,
+      "whitelist_id": "baby_spinach",
+      "preferred_store": "Trader Joe's (Ballard)",
+      "baseline_price_usd": 2.29,
+      "price_unit": "$/袋",
+      "is_prep_chain_base": false,
+      "tags": [
+        "leafy_veg",
+        "veg",
+        "spinach"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202611_03.jpg",
+        "line_idx": 7,
+        "date": "2026-11-24",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "ORG BABY SPINACH",
+        "line_total": 4.49
+      },
+      "stock_state": "out"
+    },
+    {
+      "item_id": "sockeye_salmon",
+      "name_zh": "野生红三文鱼排",
+      "name_en": "Wild Sockeye Salmon Fillet",
+      "tier": 2,
+      "slot_role": "protein",
+      "servings_remaining": 7.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 45,
+      "restocked_on": "2026-12-02",
+      "expires_on": "2027-01-16",
+      "unit_cost_usd": 6.2,
+      "whitelist_id": "sockeye_salmon",
+      "preferred_store": "Costco (Seattle)",
+      "baseline_price_usd": 15.49,
+      "price_unit": "$/lb",
+      "is_prep_chain_base": false,
+      "tags": [
+        "salmon",
+        "fish",
+        "protein"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202612_01.jpg",
+        "line_idx": 0,
+        "date": "2026-12-02",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "WILD SOCKEYE SALMON",
+        "line_total": 43.37
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "choice_ribeye_t3",
+      "name_zh": "精选牛排 / 肋眼切块",
+      "name_en": "USDA Choice Ribeye / Strip",
+      "tier": 3,
+      "slot_role": "weekend_novelty",
+      "servings_remaining": 2.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 7,
+      "restocked_on": "2026-12-12",
+      "expires_on": "2026-12-19",
+      "unit_cost_usd": 10.43,
+      "whitelist_id": null,
+      "preferred_store": "Costco (Seattle)",
+      "baseline_price_usd": null,
+      "price_unit": null,
+      "is_prep_chain_base": false,
+      "tags": [
+        "steak",
+        "protein",
+        "weekend_novelty"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202612_01.jpg",
+        "line_idx": 1,
+        "date": "2026-12-02",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "CHOICE BEEF STEAK",
+        "line_total": 31.29
+      },
+      "stock_state": "low"
+    },
+    {
+      "item_id": "sharp_cheddar",
+      "name_zh": "熟成车打奶酪块 (2lb)",
+      "name_en": "Tillamook Sharp Cheddar 2lb",
+      "tier": 2,
+      "slot_role": "protein",
+      "servings_remaining": 9.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 30,
+      "restocked_on": "2026-12-02",
+      "expires_on": "2027-01-01",
+      "unit_cost_usd": 1.1,
+      "whitelist_id": null,
+      "preferred_store": "Costco (Seattle)",
+      "baseline_price_usd": null,
+      "price_unit": null,
+      "is_prep_chain_base": false,
+      "tags": [
+        "cheese",
+        "topping"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202612_01.jpg",
+        "line_idx": 2,
+        "date": "2026-12-02",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "TILLAMOOK CHEDDAR 2LB",
+        "line_total": 10.99
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "vine_tomatoes",
+      "name_zh": "带枝串番茄 (4lb)",
+      "name_en": "Tomatoes on the Vine 4lb",
+      "tier": 2,
+      "slot_role": "produce_easy",
+      "servings_remaining": 3.0,
+      "prep_friction": "rinse_only",
+      "prep_window_days": 6,
+      "restocked_on": "2026-12-11",
+      "expires_on": "2026-12-19",
+      "unit_cost_usd": 1.56,
+      "whitelist_id": null,
+      "preferred_store": "Costco (Seattle)",
+      "baseline_price_usd": null,
+      "price_unit": null,
+      "is_prep_chain_base": false,
+      "tags": [
+        "tomato",
+        "veg"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202612_01.jpg",
+        "line_idx": 3,
+        "date": "2026-12-02",
+        "store_std": "Costco (Seattle)",
+        "raw_name": "TOMATOES VINE 4LB",
+        "line_total": 7.79
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "prepped_braised_chicken_base",
+      "name_zh": "分装好的鸡腿土豆熟底（2顿份）",
+      "name_en": "Prepped Braised Chicken & Root Base",
+      "tier": 2,
+      "slot_role": "staple_dry",
+      "stock_state": "low",
+      "servings_remaining": 1.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 3,
+      "restocked_on": "2026-12-13",
+      "expires_on": "2026-12-16",
+      "unit_cost_usd": 2.25,
+      "is_prep_chain_base": true,
+      "tags": [
+        "prepped_base",
+        "prepped_chicken"
+      ]
+    },
+    {
+      "item_id": "broccoli_crowns",
+      "name_zh": "西兰花皇冠",
+      "name_en": "Fresh Broccoli Crowns",
+      "tier": 2,
+      "slot_role": "produce_easy",
+      "servings_remaining": 2.0,
+      "prep_friction": "chop_required",
+      "prep_window_days": 6,
+      "restocked_on": "2026-12-11",
+      "expires_on": "2026-12-19",
+      "unit_cost_usd": 0.72,
+      "whitelist_id": "broccoli_crowns",
+      "preferred_store": "QFC / Kroger",
+      "baseline_price_usd": 1.99,
+      "price_unit": "$/lb",
+      "is_prep_chain_base": false,
+      "tags": [
+        "hearty_veg",
+        "veg",
+        "broccoli"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202612_02.jpg",
+        "line_idx": 0,
+        "date": "2026-12-06",
+        "store_std": "QFC / Kroger",
+        "raw_name": "BROCCOLI CROWNS",
+        "line_total": 2.9
+      },
+      "stock_state": "low"
+    },
+    {
+      "item_id": "honeycrisp_apples",
+      "name_zh": "华州蜜脆苹果",
+      "name_en": "WA Honeycrisp Apples",
+      "tier": 2,
+      "slot_role": "produce_easy",
+      "servings_remaining": 6.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 14,
+      "restocked_on": "2026-12-06",
+      "expires_on": "2026-12-20",
+      "unit_cost_usd": 0.67,
+      "whitelist_id": "honeycrisp_apples",
+      "preferred_store": "QFC / Kroger",
+      "baseline_price_usd": null,
+      "price_unit": null,
+      "is_prep_chain_base": false,
+      "tags": [
+        "fruit",
+        "snack"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202612_02.jpg",
+        "line_idx": 1,
+        "date": "2026-12-06",
+        "store_std": "QFC / Kroger",
+        "raw_name": "WA HONEYCRISP APPL",
+        "line_total": 4.03
+      },
+      "stock_state": "plenty"
+    },
+    {
+      "item_id": "pork_belly",
+      "name_zh": "带皮五花肉",
+      "name_en": "Skin-On Pork Belly",
+      "tier": 2,
+      "slot_role": "protein",
+      "servings_remaining": 2.0,
+      "prep_friction": "chop_required",
+      "prep_window_days": 7,
+      "restocked_on": "2026-12-12",
+      "expires_on": "2026-12-19",
+      "unit_cost_usd": 2.06,
+      "whitelist_id": "pork_belly",
+      "preferred_store": "Uwajimaya (Seattle)",
+      "baseline_price_usd": 5.49,
+      "price_unit": "$/lb",
+      "is_prep_chain_base": false,
+      "tags": [
+        "pork",
+        "protein",
+        "meat"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202612_03.jpg",
+        "line_idx": 0,
+        "date": "2026-12-08",
+        "store_std": "Uwajimaya (Seattle)",
+        "raw_name": "PORK BELLY SKIN ON",
+        "line_total": 8.24
+      },
+      "stock_state": "low"
+    },
+    {
+      "item_id": "matcha_bakery_t3",
+      "name_zh": "抹茶红豆麻薯/烘焙点心",
+      "name_en": "Matcha Bakery Treats",
+      "tier": 3,
+      "slot_role": "weekend_novelty",
+      "servings_remaining": 2.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 4,
+      "restocked_on": "2026-12-13",
+      "expires_on": "2026-12-18",
+      "unit_cost_usd": 2.28,
+      "whitelist_id": null,
+      "preferred_store": "Uwajimaya (Seattle)",
+      "baseline_price_usd": null,
+      "price_unit": null,
+      "is_prep_chain_base": false,
+      "tags": [
+        "weekend_novelty",
+        "treat"
+      ],
+      "last_receipt": {
+        "receipt_id": "SEA_202612_03.jpg",
+        "line_idx": 1,
+        "date": "2026-12-08",
+        "store_std": "Uwajimaya (Seattle)",
+        "raw_name": "UWAJIMAYA BAKERY",
+        "line_total": 6.84
+      },
+      "stock_state": "low"
+    },
+    {
+      "item_id": "prepped_batch_rice",
+      "name_zh": "顺手留好的熟米饭底（2餐份）",
+      "name_en": "Prepped Batch Rice Base",
+      "tier": 2,
+      "slot_role": "staple_dry",
+      "stock_state": "low",
+      "servings_remaining": 2.0,
+      "prep_friction": "zero_prep",
+      "prep_window_days": 3,
+      "restocked_on": "2026-12-13",
+      "expires_on": "2026-12-16",
+      "unit_cost_usd": 0.92,
+      "is_prep_chain_base": true,
+      "tags": [
+        "prepped_rice",
+        "prepped_base",
+        "rice"
+      ]
+    }
+  ],
+  "ingested_receipts": [
+    {
+      "receipt_id": "SEA_202611_01.jpg",
+      "file_hash": "a8434a5e32fe2801",
+      "date": "2026-11-17",
+      "store_std": "Uwajimaya (Seattle)",
+      "line_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "items_added": 6
+    },
+    {
+      "receipt_id": "SEA_202611_02.jpg",
+      "file_hash": "0d237f709b12494f",
+      "date": "2026-11-18",
+      "store_std": "Trader Joe's (Ballard)",
+      "line_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "items_added": 5
+    },
+    {
+      "receipt_id": "SEA_202611_03.jpg",
+      "file_hash": "cf0de51e39691d94",
+      "date": "2026-11-24",
+      "store_std": "Costco (Seattle)",
+      "line_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "items_added": 8
+    },
+    {
+      "receipt_id": "SEA_202612_01.jpg",
+      "file_hash": "27eae6c77aea177d",
+      "date": "2026-12-02",
+      "store_std": "Costco (Seattle)",
+      "line_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "items_added": 4
+    },
+    {
+      "receipt_id": "SEA_202612_02.jpg",
+      "file_hash": "098fe092fc05d07b",
+      "date": "2026-12-06",
+      "store_std": "QFC / Kroger",
+      "line_indices": [
+        0,
+        1
+      ],
+      "items_added": 2
+    },
+    {
+      "receipt_id": "SEA_202612_03.jpg",
+      "file_hash": "9e1979281d30a755",
+      "date": "2026-12-08",
+      "store_std": "Uwajimaya (Seattle)",
+      "line_indices": [
+        0,
+        1
+      ],
+      "items_added": 2
+    },
+    {
+      "receipt_id": "SEA_202612_04.jpg",
+      "file_hash": "c403051c4252bb78",
+      "date": "2026-12-11",
+      "store_std": "Uwajimaya (Seattle)",
+      "line_indices": [
+        0,
+        1,
+        2
+      ],
+      "items_added": 3
+    }
+  ],
+  "unmapped_skus": []
+}

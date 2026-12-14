@@ -1,0 +1,22 @@
+{
+  "household_name": "Jordan & Taylor · Seattle 2-Person Kitchen (Synthetic Demo)",
+  "region": "Seattle / Ballard & Eastside, WA",
+  "currency": "USD",
+  "zero_thought_waterline": 4,
+  "tier3_max_items": 3,
+  "equipment": [
+    "rice_cooker",
+    "skillet",
+    "pot",
+    "microwave",
+    "freezer"
+  ],
+  "preferred_stores": [
+    "Costco (Seattle)",
+    "Trader Joe's (Ballard)",
+    "Uwajimaya (Seattle)",
+    "QFC / Kroger"
+  ],
+  "takeout_baseline_usd": 22.5,
+  "sku_mapping_rules": []
+}

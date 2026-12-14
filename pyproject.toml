@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "low-friction-meals"
+version = "1.0.0"
+description = "Local-first, AI-harness-native solo & household meal scheduler: 3-tier kitchen inventory, energy- & cleanup-routed modular meal picker, zero-thought waterline, and native home-ledger-harness receipt bridge."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Liyuk" }]
+dependencies = []
+
+[project.scripts]
+low-friction-meals = "low_friction_meals.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

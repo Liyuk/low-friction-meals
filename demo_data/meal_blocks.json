@@ -1,0 +1,624 @@
+{
+  "blocks": [
+    {
+      "block_id": "freezer_gyoza_rescue",
+      "archetype": "freezer_rescue",
+      "name_zh": "冷冻鸡肉煎饺（免切锅贴）",
+      "name_en": "Crispy Chicken Gyoza Rescue",
+      "energy_level": "exhausted_5m",
+      "prep_minutes": 7,
+      "pans_required": 1,
+      "knife_required": false,
+      "required_equipment": [
+        "skillet",
+        "freezer"
+      ],
+      "required_slots": [
+        {
+          "slot_label_zh": "第1层冷冻饺子",
+          "slot_label_en": "Tier-1 Frozen Gyoza",
+          "any_tags": [
+            "gyoza",
+            "dumpling"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "顺手烫一把绿叶菜",
+          "slot_label_en": "Optional Greens",
+          "any_tags": [
+            "leafy_veg"
+          ],
+          "consume_servings": 0.5
+        },
+        {
+          "slot_label_zh": "酱油蘸料",
+          "slot_label_en": "Soy Drizzle",
+          "any_tags": [
+            "soy_sauce"
+          ],
+          "consume_servings": 0.5
+        }
+      ],
+      "prep_chain": null,
+      "steps_summary_zh": "冷冻饺子直接下平底锅加少量水焖煎 6 分钟；若手边有青菜最后 1 分钟丢锅边一起闷熟。",
+      "steps_summary_en": "Pan-steam frozen gyoza directly with a splash of water for 6 mins; toss in leafy greens during the last minute if on hand."
+    },
+    {
+      "block_id": "ramen_egg_drop",
+      "archetype": "freezer_rescue",
+      "name_zh": "快手拉面 + 荷包蛋 + 青菜",
+      "name_en": "5-Min Ramen + Egg & Greens",
+      "energy_level": "exhausted_5m",
+      "prep_minutes": 8,
+      "pans_required": 1,
+      "knife_required": false,
+      "required_equipment": [
+        "pot"
+      ],
+      "required_slots": [
+        {
+          "slot_label_zh": "第1层快手面",
+          "slot_label_en": "Tier-1 Ramen",
+          "any_tags": [
+            "ramen",
+            "instant"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "加两颗鸡蛋",
+          "slot_label_en": "Eggs",
+          "any_tags": [
+            "egg"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "丢一把叶菜",
+          "slot_label_en": "Leafy Veg",
+          "any_tags": [
+            "leafy_veg",
+            "shrimp"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "prep_chain": null,
+      "steps_summary_zh": "一口锅烧水煮面，关火前打入鸡蛋并丢进洗净的青菜或冷冻虾仁，只洗一只锅。",
+      "steps_summary_en": "Simmer ramen in one pot, crack in an egg and drop rinsed greens or frozen shrimp in the final 2 minutes."
+    },
+    {
+      "block_id": "yogurt_berry_bowl",
+      "archetype": "base_plus_topping",
+      "name_zh": "希腊酸奶 + 蓝莓燕麦碗（0口锅）",
+      "name_en": "Zero-Pan Greek Yogurt & Berry Bowl",
+      "energy_level": "exhausted_5m",
+      "prep_minutes": 3,
+      "pans_required": 0,
+      "knife_required": false,
+      "required_equipment": [],
+      "required_slots": [
+        {
+          "slot_label_zh": "希腊酸奶底",
+          "slot_label_en": "Greek Yogurt Base",
+          "any_tags": [
+            "yogurt"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "浆果/香蕉配料",
+          "slot_label_en": "Berries or Banana",
+          "any_tags": [
+            "berry",
+            "fruit"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "燕麦或坚果",
+          "slot_label_en": "Oats or Nuts",
+          "any_tags": [
+            "oats",
+            "nuts"
+          ],
+          "consume_servings": 0.5
+        }
+      ],
+      "prep_chain": null,
+      "steps_summary_zh": "直接挖进大碗里，铺上蓝莓或切片香蕉和燕麦，完全不开火、只冲一个碗。",
+      "steps_summary_en": "Scoop yogurt straight into a serving bowl, top with berries or banana and oats. Zero pans, one spoon."
+    },
+    {
+      "block_id": "sourdough_avocado_egg",
+      "archetype": "base_plus_topping",
+      "name_zh": "酸种吐司 + 牛油果煎蛋",
+      "name_en": "Sourdough Toast + Avocado & Egg",
+      "energy_level": "exhausted_5m",
+      "prep_minutes": 7,
+      "pans_required": 1,
+      "knife_required": false,
+      "required_equipment": [
+        "skillet"
+      ],
+      "required_slots": [
+        {
+          "slot_label_zh": "酸种面包",
+          "slot_label_en": "Sourdough Bread",
+          "any_tags": [
+            "bread"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "鸡蛋",
+          "slot_label_en": "Egg",
+          "any_tags": [
+            "egg"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "牛油果",
+          "slot_label_en": "Avocado",
+          "any_tags": [
+            "avocado"
+          ],
+          "consume_servings": 0.5
+        }
+      ],
+      "prep_chain": null,
+      "steps_summary_zh": "同一口平底锅烘脆两片酸种面包，顺手煎一颗蛋，抹上半颗牛油果即成。",
+      "steps_summary_en": "Crisp sourdough slices in a skillet, fry an egg in the same pan, mash avocado on top."
+    },
+    {
+      "block_id": "one_pot_tofu_bokchoy_noodles",
+      "archetype": "one_pot",
+      "name_zh": "一锅味噌豆腐青菜汤面",
+      "name_en": "One-Pot Miso Tofu & Bok Choy Noodles",
+      "energy_level": "normal_15m",
+      "prep_minutes": 12,
+      "pans_required": 1,
+      "knife_required": false,
+      "required_equipment": [
+        "pot"
+      ],
+      "required_slots": [
+        {
+          "slot_label_zh": "面条主食底",
+          "slot_label_en": "Noodle or Pasta Base",
+          "any_tags": [
+            "ramen",
+            "pasta",
+            "noodle"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "豆腐蛋白",
+          "slot_label_en": "Soft Tofu",
+          "any_tags": [
+            "tofu"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "快过期绿叶菜",
+          "slot_label_en": "Leafy Greens",
+          "any_tags": [
+            "leafy_veg"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "味噌酱油底料",
+          "slot_label_en": "Miso / Soy",
+          "any_tags": [
+            "miso",
+            "soy_sauce"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "prep_chain": null,
+      "steps_summary_zh": "水开下面，勺进嫩豆腐和味噌酱油，出锅前把青菜苗烫熟，12 分钟端锅上桌。",
+      "steps_summary_en": "Boil noodles, spoon in soft tofu and miso-soy broth, wilt leafy greens in the last 90 seconds."
+    },
+    {
+      "block_id": "fridge_sweep_egg_fried_rice",
+      "archetype": "fridge_sweep",
+      "name_zh": "清冰箱杂蔬鸡蛋炒饭",
+      "name_en": "Fridge-Sweep Egg & Veg Fried Rice",
+      "energy_level": "normal_15m",
+      "prep_minutes": 14,
+      "pans_required": 1,
+      "knife_required": false,
+      "required_equipment": [
+        "skillet"
+      ],
+      "required_slots": [
+        {
+          "slot_label_zh": "米饭（优先用前一天多煮的米饭）",
+          "slot_label_en": "Rice (Prepped Base Preferred)",
+          "any_tags": [
+            "prepped_rice",
+            "rice"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "鸡蛋",
+          "slot_label_en": "Eggs",
+          "any_tags": [
+            "egg"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "待清理蔬菜/香菇",
+          "slot_label_en": "Expiring Veg or Mushrooms",
+          "any_tags": [
+            "leafy_veg",
+            "mushroom",
+            "carrot",
+            "broccoli"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "酱油调味",
+          "slot_label_en": "Soy Sauce",
+          "any_tags": [
+            "soy_sauce"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "prep_chain": null,
+      "steps_summary_zh": "热锅炒蛋推到一边，把快过期的青菜/香菇碎和米饭一起炒热，淋一圈酱油搞定。",
+      "steps_summary_en": "Scramble eggs in one skillet, toss in any aging greens or mushrooms with rice and a splash of soy sauce."
+    },
+    {
+      "block_id": "fridge_sweep_miso_tofu_soup",
+      "archetype": "fridge_sweep",
+      "name_zh": "清冰箱豆腐香菇味噌锅",
+      "name_en": "Fridge-Sweep Tofu & Mushroom Miso Pot",
+      "energy_level": "normal_15m",
+      "prep_minutes": 12,
+      "pans_required": 1,
+      "knife_required": false,
+      "required_equipment": [
+        "pot"
+      ],
+      "required_slots": [
+        {
+          "slot_label_zh": "豆腐",
+          "slot_label_en": "Tofu",
+          "any_tags": [
+            "tofu"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "味噌酱油",
+          "slot_label_en": "Miso / Soy",
+          "any_tags": [
+            "miso",
+            "soy_sauce"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "待清理青菜/香菇",
+          "slot_label_en": "Expiring Greens or Mushrooms",
+          "any_tags": [
+            "leafy_veg",
+            "mushroom",
+            "tomato"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "配一碗现成米饭",
+          "slot_label_en": "Rice Side",
+          "any_tags": [
+            "prepped_rice",
+            "rice"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "prep_chain": null,
+      "steps_summary_zh": "所有快见底的青菜和香菇丢进小汤锅，加嫩豆腐和味噌煮开即可，专救软掉的叶菜。",
+      "steps_summary_en": "Simmer aging greens and mushrooms in one pot with soft tofu and miso paste; pair with prepped rice."
+    },
+    {
+      "block_id": "one_pot_salmon_rice",
+      "archetype": "one_pot",
+      "name_zh": "电饭煲三文鱼香菇焖饭（顺便备好明晚米饭）",
+      "name_en": "Rice-Cooker Salmon & Shiitake Rice",
+      "energy_level": "normal_15m",
+      "prep_minutes": 15,
+      "pans_required": 1,
+      "knife_required": false,
+      "required_equipment": [
+        "rice_cooker"
+      ],
+      "required_slots": [
+        {
+          "slot_label_zh": "生大米主食",
+          "slot_label_en": "Dry Calrose Rice",
+          "any_tags": [
+            "raw_rice"
+          ],
+          "consume_servings": 2.0
+        },
+        {
+          "slot_label_zh": "三文鱼蛋白",
+          "slot_label_en": "Sockeye Salmon",
+          "any_tags": [
+            "salmon"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "香菇/青菜",
+          "slot_label_en": "Shiitake or Greens",
+          "any_tags": [
+            "mushroom",
+            "leafy_veg"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "酱油",
+          "slot_label_en": "Soy Sauce",
+          "any_tags": [
+            "soy_sauce"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "prep_chain": {
+        "produces_base_id": "prepped_batch_rice",
+        "base_name_zh": "顺手留好的熟米饭底（2餐份）",
+        "base_name_en": "Prepped Batch Rice Base",
+        "base_tags": [
+          "prepped_rice",
+          "prepped_base",
+          "rice"
+        ],
+        "label_zh": "一次多焖 2 碗饭 -> 明晚直接做 3 分钟炒饭/盖饭",
+        "label_en": "Prep base once -> serves 2 quick meals",
+        "serves_extra_meals": 2,
+        "next_meal_hook_zh": "盛完今晚的饭，多焖的 2 碗直接装盒冷藏，明晚 5 分钟变炒饭或盖饭。",
+        "next_meal_hook_en": "Box the extra 2 cups of rice immediately after plating so tomorrow turns into a 5-min fried rice or topping bowl."
+      },
+      "steps_summary_zh": "米和水按平时下电饭煲，上面直接放三文鱼块、香菇和一勺酱油，按煮饭键后完全不用管。",
+      "steps_summary_en": "Load rice, salmon fillet, shiitake, and a splash of soy into the rice cooker. Press cook and walk away."
+    },
+    {
+      "block_id": "base_rice_pork_belly_greens",
+      "archetype": "base_plus_topping",
+      "name_zh": "熟米饭底 + 香煎五花肉配青菜",
+      "name_en": "Prepped Rice + Skillet Pork Belly & Greens",
+      "energy_level": "normal_15m",
+      "prep_minutes": 18,
+      "pans_required": 1,
+      "knife_required": true,
+      "required_equipment": [
+        "skillet"
+      ],
+      "required_slots": [
+        {
+          "slot_label_zh": "米饭底",
+          "slot_label_en": "Rice Base",
+          "any_tags": [
+            "prepped_rice",
+            "rice"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "五花肉或鸡腿肉",
+          "slot_label_en": "Pork Belly or Chicken",
+          "any_tags": [
+            "pork",
+            "chicken"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "青菜或西兰花",
+          "slot_label_en": "Bok Choy or Broccoli",
+          "any_tags": [
+            "leafy_veg",
+            "broccoli"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "prep_chain": null,
+      "steps_summary_zh": "用预留熟米饭打底，平底锅煸香五花肉后同锅炒青菜，盖在热饭上。",
+      "steps_summary_en": "Reheat prepped rice bowl, crisp pork belly slices in one skillet, and wilt greens in the rendered fat."
+    },
+    {
+      "block_id": "one_pot_beef_tomato_pasta",
+      "archetype": "one_pot",
+      "name_zh": "一锅番茄牛肉意面",
+      "name_en": "One-Pot Beef & Tomato Pasta",
+      "energy_level": "normal_15m",
+      "prep_minutes": 18,
+      "pans_required": 1,
+      "knife_required": false,
+      "required_equipment": [
+        "pot"
+      ],
+      "required_slots": [
+        {
+          "slot_label_zh": "意面底",
+          "slot_label_en": "Pasta Base",
+          "any_tags": [
+            "pasta",
+            "noodle"
+          ],
+          "consume_servings": 1.5
+        },
+        {
+          "slot_label_zh": "牛肉馅",
+          "slot_label_en": "Ground Beef",
+          "any_tags": [
+            "beef"
+          ],
+          "consume_servings": 1.5
+        },
+        {
+          "slot_label_zh": "番茄",
+          "slot_label_en": "Vine Tomatoes",
+          "any_tags": [
+            "tomato"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "奶酪收尾",
+          "slot_label_en": "Cheddar Topping",
+          "any_tags": [
+            "cheese"
+          ],
+          "consume_servings": 0.5
+        }
+      ],
+      "prep_chain": null,
+      "steps_summary_zh": "深锅煸散牛肉馅，丢进番茄和水直接下意面同煮 10 分钟收汁。",
+      "steps_summary_en": "Brown ground beef in a deep pot, add tomatoes, water, and dry pasta together until thickened."
+    },
+    {
+      "block_id": "weekend_batch_chicken_potato",
+      "archetype": "one_pot",
+      "name_zh": "周末大锅炖鸡腿土豆（分装2顿工作日晚餐）",
+      "name_en": "Weekend Batch Chicken & Potato Simmer",
+      "energy_level": "weekend_40m",
+      "prep_minutes": 35,
+      "pans_required": 2,
+      "knife_required": true,
+      "required_equipment": [
+        "pot",
+        "rice_cooker"
+      ],
+      "required_slots": [
+        {
+          "slot_label_zh": "鸡腿肉",
+          "slot_label_en": "Chicken Thighs",
+          "any_tags": [
+            "chicken"
+          ],
+          "consume_servings": 3.0
+        },
+        {
+          "slot_label_zh": "耐放根茎菜",
+          "slot_label_en": "Potatoes or Carrots",
+          "any_tags": [
+            "potato",
+            "carrot"
+          ],
+          "consume_servings": 2.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "酱油味噌底料",
+          "slot_label_en": "Soy / Miso Seasoning",
+          "any_tags": [
+            "soy_sauce",
+            "miso"
+          ],
+          "consume_servings": 1.5
+        }
+      ],
+      "prep_chain": {
+        "produces_base_id": "prepped_braised_chicken_base",
+        "base_name_zh": "分装好的鸡腿土豆熟底（2顿份）",
+        "base_name_en": "Prepped Braised Chicken & Root Base",
+        "base_tags": [
+          "prepped_base",
+          "prepped_chicken"
+        ],
+        "label_zh": "一次炖一锅 -> 分装 2 顿工作日免切热菜",
+        "label_en": "Prep base once -> serves 2 meals",
+        "serves_extra_meals": 2,
+        "next_meal_hook_zh": "放凉后直接按每顿一份装进两个保鲜盒，周中下班微波 3 分钟配饭吃。",
+        "next_meal_hook_en": "Portion 2 extra boxes before washing up so two weeknights become 3-minute reheat bowls."
+      },
+      "steps_summary_zh": "趁周末有空把鸡腿肉、土豆、胡萝卜和酱油一锅焖 25 分钟，顺便连明后两天的盒子一起分好。",
+      "steps_summary_en": "Simmer chicken thighs, potatoes, carrots, and soy sauce for 25 mins while batching two weekday containers."
+    },
+    {
+      "block_id": "weekend_steak_broccoli_plate",
+      "archetype": "base_plus_topping",
+      "name_zh": "周末牛排配烤西兰花与土豆",
+      "name_en": "Weekend Ribeye Steak + Broccoli Plate",
+      "energy_level": "weekend_40m",
+      "prep_minutes": 30,
+      "pans_required": 2,
+      "knife_required": true,
+      "required_equipment": [
+        "skillet",
+        "pot"
+      ],
+      "required_slots": [
+        {
+          "slot_label_zh": "第3层周末牛排",
+          "slot_label_en": "Tier-3 Ribeye Steak",
+          "any_tags": [
+            "steak"
+          ],
+          "consume_servings": 1.0
+        },
+        {
+          "slot_label_zh": "西兰花或土豆配菜",
+          "slot_label_en": "Broccoli or Potatoes",
+          "any_tags": [
+            "broccoli",
+            "potato"
+          ],
+          "consume_servings": 1.0
+        }
+      ],
+      "optional_slots": [
+        {
+          "slot_label_zh": "嫩姜青葱",
+          "slot_label_en": "Ginger & Scallion",
+          "any_tags": [
+            "aromatic"
+          ],
+          "consume_servings": 0.5
+        }
+      ],
+      "prep_chain": null,
+      "steps_summary_zh": "周末精力充沛时留给第 3 层兴致菜：平底锅煎牛排，另用一口小锅烫西兰花或煎土豆。",
+      "steps_summary_en": "Reserve Tier-3 steak for high-energy weekend nights: sear steak in a skillet while steaming broccoli or potatoes."
+    }
+  ]
+}

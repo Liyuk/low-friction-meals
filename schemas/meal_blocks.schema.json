@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://liyuk.github.io/low-friction-meals/schemas/meal_blocks.schema.json",
+  "title": "Modular Meal Blocks",
+  "description": "Reusable modular meal blocks replacing rigid multi-step recipes, routed by energy level and pan cleanup friction.",
+  "type": "object",
+  "required": ["blocks"],
+  "properties": {
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "block_id",
+          "archetype",
+          "name_zh",
+          "name_en",
+          "energy_level",
+          "prep_minutes",
+          "pans_required",
+          "knife_required",
+          "required_slots",
+          "optional_slots",
+          "steps_summary_zh",
+          "steps_summary_en"
+        ],
+        "properties": {
+          "block_id": { "type": "string", "minLength": 1 },
+          "archetype": {
+            "type": "string",
+            "enum": ["one_pot", "base_plus_topping", "freezer_rescue", "fridge_sweep"]
+          },
+          "name_zh": { "type": "string", "minLength": 1 },
+          "name_en": { "type": "string", "minLength": 1 },
+          "energy_level": {
+            "type": "string",
+            "enum": ["exhausted_5m", "normal_15m", "weekend_40m"]
+          },
+          "prep_minutes": { "type": "integer", "minimum": 1 },
+          "pans_required": { "type": "integer", "minimum": 0, "maximum": 3 },
+          "knife_required": { "type": "boolean" },
+          "required_equipment": { "type": "array", "items": { "type": "string" } },
+          "required_slots": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["slot_label_zh", "slot_label_en", "any_tags", "consume_servings"],
+              "properties": {
+                "slot_label_zh": { "type": "string" },
+                "slot_label_en": { "type": "string" },
+                "any_tags": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                "consume_servings": { "type": "number", "minimum": 0.25 }
+              }
+            }
+          },
+          "optional_slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["slot_label_zh", "slot_label_en", "any_tags", "consume_servings"],
+              "properties": {
+                "slot_label_zh": { "type": "string" },
+                "slot_label_en": { "type": "string" },
+                "any_tags": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                "consume_servings": { "type": "number", "minimum": 0.25 }
+              }
+            }
+          },
+          "prep_chain": {
+            "type": ["object", "null"],
+            "required": ["produces_base_id", "label_zh", "label_en", "serves_extra_meals", "next_meal_hook_zh", "next_meal_hook_en"],
+            "properties": {
+              "produces_base_id": { "type": "string" },
+              "base_name_zh": { "type": "string" },
+              "base_name_en": { "type": "string" },
+              "base_tags": { "type": "array", "items": { "type": "string" } },
+              "label_zh": { "type": "string" },
+              "label_en": { "type": "string" },
+              "serves_extra_meals": { "type": "integer", "minimum": 1 },
+              "next_meal_hook_zh": { "type": "string" },
+              "next_meal_hook_en": { "type": "string" }
+            }
+          },
+          "steps_summary_zh": { "type": "string" },
+          "steps_summary_en": { "type": "string" }
+        }
+      }
+    }
+  }
+}

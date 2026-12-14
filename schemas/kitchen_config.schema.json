@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://liyuk.github.io/low-friction-meals/schemas/kitchen_config.schema.json",
+  "title": "Kitchen Configuration",
+  "description": "Household zero-thought waterline, Tier-3 impulse cap, available equipment, and custom SKU mapping overrides.",
+  "type": "object",
+  "required": [
+    "household_name",
+    "region",
+    "currency",
+    "zero_thought_waterline",
+    "tier3_max_items",
+    "equipment",
+    "preferred_stores",
+    "sku_mapping_rules"
+  ],
+  "properties": {
+    "household_name": { "type": "string", "minLength": 1 },
+    "region": { "type": "string" },
+    "currency": { "type": "string", "enum": ["USD"] },
+    "zero_thought_waterline": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Minimum Tier-1 zero-thought meals kept on hand before P1 restock triggers."
+    },
+    "tier3_max_items": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Hard cap on active Tier-3 weekend/novelty items to prevent fridge rot."
+    },
+    "equipment": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "preferred_stores": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "takeout_baseline_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "sku_mapping_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["match_tokens", "item_id", "tier", "slot_role", "prep_friction", "prep_window_days", "servings_per_unit", "tags"],
+        "properties": {
+          "match_tokens": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "item_id": { "type": "string", "minLength": 1 },
+          "name_zh": { "type": "string" },
+          "name_en": { "type": "string" },
+          "tier": { "type": "integer", "enum": [1, 2, 3] },
+          "slot_role": {
+            "type": "string",
+            "enum": [
+              "instant_meal",
+              "staple_dry",
+              "staple_frozen",
+              "protein",
+              "produce_easy",
+              "produce_prep",
+              "condiment",
+              "weekend_novelty"
+            ]
+          },
+          "prep_friction": { "type": "string", "enum": ["zero_prep", "rinse_only", "chop_required"] },
+          "prep_window_days": { "type": "integer", "minimum": 1 },
+          "servings_per_unit": { "type": "number", "minimum": 0.5 },
+          "whitelist_id": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}
