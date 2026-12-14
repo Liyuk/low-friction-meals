@@ -20,6 +20,15 @@ from .inventory import (
 )
 from .ledger_bridge import ingest_receipts_payload, validate_receipt_record
 from .planner import compute_weekly_retro, cook_meal, log_low_spec_night, pick_meals
+from .video_shelf import (
+    CREATORS,
+    INGREDIENT_CATALOG,
+    PANTRY_ID_TO_TOKENS,
+    PANTRY_STAPLES,
+    PANTRY_TAG_TO_TOKENS,
+    get_creator_catalog,
+    pick_tonight_videos,
+)
 
 DEMO_SEED: int = 20261214
 DEMO_AS_OF_DATE: str = "2026-12-14"
@@ -1458,6 +1467,33 @@ def generate_demo_dataset(
             }
         )
 
+    # Ensure everyday scallion & ginger aromatic anchor is on hand for creator video matching
+    has_scallion = any(i["item_id"] == "ginger_scallion" for i in state["items"])
+    if not has_scallion:
+        state["items"].append(
+            {
+                "item_id": "ginger_scallion",
+                "name_zh": "小葱与生姜",
+                "name_en": "Scallions & Ginger",
+                "tier": 2,
+                "slot_role": "condiment",
+                "stock_state": "plenty",
+                "servings_remaining": 5.0,
+                "prep_friction": "chop_required",
+                "prep_window_days": 10,
+                "restocked_on": "2026-12-11",
+                "expires_on": "2026-12-21",
+                "unit_cost_usd": 0.35,
+                "tags": ["aromatic", "condiment"],
+            }
+        )
+
+    # Enrich recent cooking logs with realistic human creator-video journal entries
+    if len(logs) >= 6:
+        logs[-1]["friction_note"] = "照着美食作家王刚做了蛋炒饭 · 隔夜米饭提前捏散，只放盐和葱花 10 分钟搞定。"
+        logs[-3]["friction_note"] = "照着小高姐做了不出水番茄炒蛋 · 盐全撒在番茄上，鸡蛋蓬松不析水。"
+        logs[-4]["friction_note"] = "照着 J. Kenji López-Alt 做了升级版泡面 · 提前半分钟关火余温烫熟，加了蛋和上海青。"
+
     waterline_history[-1]["zero_thought_meals"] = compute_zero_thought_meals_remaining(state)
 
     errors = validate_pantry_state(state)
@@ -1489,6 +1525,12 @@ def generate_demo_dataset(
         "weekend_40m": pick_meals(state, blocks, energy_level="weekend_40m", max_pans=2, as_of_date=DEMO_AS_OF_DATE, meal_logs=logs),
     }
 
+    video_picks_by_mood = {
+        "exhausted_10m": pick_tonight_videos(state, mood="exhausted_10m", max_pans=1, as_of_date=DEMO_AS_OF_DATE),
+        "normal_20m": pick_tonight_videos(state, mood="normal_20m", max_pans=1, as_of_date=DEMO_AS_OF_DATE),
+        "weekend_40m": pick_tonight_videos(state, mood="weekend_40m", max_pans=2, as_of_date=DEMO_AS_OF_DATE),
+    }
+
     return {
         "meta": {
             "seed": seed,
@@ -1511,4 +1553,11 @@ def generate_demo_dataset(
         "retro": retro,
         "picks_by_mode": picks_by_mode,
         "waterline_history": waterline_history,
+        "creators": CREATORS,
+        "video_recipes": get_creator_catalog(),
+        "ingredient_catalog": INGREDIENT_CATALOG,
+        "pantry_staples": sorted(PANTRY_STAPLES),
+        "pantry_id_to_tokens": PANTRY_ID_TO_TOKENS,
+        "pantry_tag_to_tokens": PANTRY_TAG_TO_TOKENS,
+        "video_picks_by_mood": video_picks_by_mood,
     }

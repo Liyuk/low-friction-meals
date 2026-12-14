@@ -1,4 +1,4 @@
-// Shared formatting, HTML escaping, and zero-CDN inline SVG visualizations
+// Shared formatting, bilingual helpers, HTML escaping, and zero-CDN inline SVG visualizations
 
 function escapeHtml(raw: string | number | null | undefined): string {
   const s = String(raw ?? '');
@@ -10,46 +10,73 @@ function escapeHtml(raw: string | number | null | undefined): string {
     .replace(/'/g, '&#39;');
 }
 
+function tx(lang: Lang, zh: string, en: string): string {
+  return lang === 'zh' ? zh : en;
+}
+
 function fmtUsd(amount: number | null | undefined): string {
   if (amount === null || amount === undefined || Number.isNaN(amount)) return '—';
   return '$' + amount.toFixed(2);
 }
 
 function fmtPriceUnit(price: number | null | undefined, unit: string | null | undefined): string {
-  if (price === null || price === undefined || Number.isNaN(price)) return 'Best-buy anchor';
+  if (price === null || price === undefined || Number.isNaN(price)) return '—';
   const cleanUnit = String(unit ?? '').replace(/^\$\/?/, '').trim();
   return cleanUnit ? `${fmtUsd(price)} / ${cleanUnit}` : fmtUsd(price);
 }
 
-function archetypeBadge(arch: Archetype): { label: string; cls: string } {
-  switch (arch) {
-    case 'freezer_rescue':
-      return { label: 'Freezer Rescue · 冷冻兜底', cls: 'b-purple' };
-    case 'one_pot':
-      return { label: 'One-Pot · 一锅完成', cls: 'b-blue' };
-    case 'base_plus_topping':
-      return { label: 'Base + Topping · 主食加配料', cls: 'b-green' };
-    case 'fridge_sweep':
-      return { label: 'Fridge Sweep · 剩余清理', cls: 'b-amber' };
+function moodLabel(mood: MoodTier, lang: Lang): string {
+  if (mood === 'exhausted_10m') return tx(lang, '累瘫 10 分钟', 'Exhausted 10m');
+  if (mood === 'normal_20m') return tx(lang, '正常 20 分钟', 'Normal 20m');
+  return tx(lang, '周末认真做', 'Weekend 40m');
+}
+
+function panLabel(pans: number, lang: Lang): string {
+  if (pans === 0) return tx(lang, '不用开火 0 锅', '0 pans');
+  if (pans === 1) return tx(lang, '最多洗 1 口锅', '1 pan');
+  return tx(lang, `${pans} 口锅`, `${pans} pans`);
+}
+
+function creatorBadgeCls(creatorId: string): string {
+  switch (creatorId) {
+    case 'wang':
+      return 'c-wang';
+    case 'gaojie':
+      return 'c-gaojie';
+    case 'laofangu':
+      return 'c-laofangu';
+    case 'cunlv':
+      return 'c-cunlv';
+    case 'kenji':
+      return 'c-kenji';
+    default:
+      return 'c-custom';
   }
 }
 
-function urgencyBadge(urgency: string, daysLeft: number | null): string {
-  if (urgency === 'out') return '<span class="badge b-red">Out</span>';
+function urgencyBadge(urgency: string, daysLeft: number | null, lang: Lang): string {
+  if (urgency === 'out') return `<span class="badge b-red">${tx(lang, '用完了', 'Out')}</span>`;
   if (urgency === 'urgent') {
-    const label = daysLeft !== null ? (daysLeft <= 0 ? 'Use today!' : `${daysLeft}d left`) : 'Urgent';
+    const label =
+      daysLeft !== null
+        ? daysLeft <= 0
+          ? tx(lang, '今天快吃完!', 'Use today!')
+          : tx(lang, `剩 ${daysLeft} 天`, `${daysLeft}d left`)
+        : tx(lang, '快放坏了', 'Use soon');
     return `<span class="badge b-red">! ${escapeHtml(label)}</span>`;
   }
   if (urgency === 'watch') {
-    return `<span class="badge b-amber">${escapeHtml(daysLeft ?? 3)}d left</span>`;
+    const label = tx(lang, `剩 ${daysLeft ?? 3} 天`, `${daysLeft ?? 3}d left`);
+    return `<span class="badge b-amber">${escapeHtml(label)}</span>`;
   }
   if (urgency === 'long_shelf') {
-    return '<span class="badge b-gray">Shelf / Freezer</span>';
+    return `<span class="badge b-gray">${tx(lang, '耐放/冷冻', 'Shelf / Freezer')}</span>`;
   }
-  return `<span class="badge b-green">${daysLeft !== null ? `${daysLeft}d fresh` : 'Fresh'}</span>`;
+  const freshLabel = daysLeft !== null ? tx(lang, `可放 ${daysLeft} 天`, `${daysLeft}d fresh`) : tx(lang, '新鲜', 'Fresh');
+  return `<span class="badge b-green">${escapeHtml(freshLabel)}</span>`;
 }
 
-function renderWaterlineSvg(history: WaterlineHistoryPoint[]): string {
+function renderWaterlineSvg(history: WaterlineHistoryPoint[], lang: Lang): string {
   if (!history.length) return '';
   const w = 620;
   const h = 148;
@@ -73,16 +100,18 @@ function renderWaterlineSvg(history: WaterlineHistoryPoint[]): string {
     .map((pt) => {
       const below = pt.p.zero_thought_meals < pt.p.waterline;
       const fill = below ? '#b91c1c' : '#047857';
-      return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.2" fill="${fill}"><title>${escapeHtml(pt.p.date)}: ${pt.p.zero_thought_meals} Tier-1 meals</title></circle>`;
+      return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.2" fill="${fill}"><title>${escapeHtml(pt.p.date)}: ${pt.p.zero_thought_meals}</title></circle>`;
     })
     .join('');
 
+  const targetLabel = tx(lang, `建议常备 ${history[0].waterline} 顿`, `Keep ${history[0].waterline}+ freezer meals`);
+
   return `
-    <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="28-day Tier 1 zero-thought waterline trajectory">
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="${escapeHtml(tx(lang, '28天冷冻救急余量变化', '28-day freezer backup count'))}">
       <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + innerH}" stroke="var(--border)" />
       <line x1="${padL}" y1="${padT + innerH}" x2="${w - padR}" y2="${padT + innerH}" stroke="var(--border)" />
       <line x1="${padL}" y1="${waterlineY.toFixed(1)}" x2="${w - padR}" y2="${waterlineY.toFixed(1)}" stroke="#d97706" stroke-dasharray="5 4" stroke-width="1.5" />
-      <text x="${padL + 6}" y="${(waterlineY - 5).toFixed(1)}" font-size="10.5" font-weight="700" fill="#b45309">Waterline (${history[0].waterline} meals)</text>
+      <text x="${padL + 6}" y="${(waterlineY - 5).toFixed(1)}" font-size="10.5" font-weight="700" fill="#b45309">${escapeHtml(targetLabel)}</text>
       <polyline fill="none" stroke="var(--primary)" stroke-width="2.2" points="${polyline}" />
       ${dots}
       <text x="${padL}" y="${h - 6}" font-size="10.5" fill="var(--muted)">${escapeHtml(history[0].date)}</text>
@@ -93,7 +122,7 @@ function renderWaterlineSvg(history: WaterlineHistoryPoint[]): string {
   `;
 }
 
-function renderCostDeltaSvg(avgHome: number, takeoutBaseline: number): string {
+function renderCostDeltaSvg(avgHome: number, takeoutBaseline: number, lang: Lang): string {
   const maxVal = Math.max(takeoutBaseline, avgHome, 25);
   const homePct = Math.round((avgHome / maxVal) * 100);
   const takePct = Math.round((takeoutBaseline / maxVal) * 100);
@@ -101,18 +130,32 @@ function renderCostDeltaSvg(avgHome: number, takeoutBaseline: number): string {
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
       <div>
         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:3px;">
-          <span>Home Modular Meal (receipt avg)</span>
-          <span class="mono" style="color:var(--green)">${fmtUsd(avgHome)} / meal</span>
+          <span>${escapeHtml(tx(lang, '自己做饭每顿平均成本', 'Home-cooked meal avg'))}</span>
+          <span class="mono" style="color:var(--green)">${fmtUsd(avgHome)} / ${tx(lang, '顿', 'meal')}</span>
         </div>
         <div class="meter-bar" style="height:12px;"><div class="meter-fill" style="width:${homePct}%;"></div></div>
       </div>
       <div>
         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:3px;">
-          <span>Seattle Takeout Baseline</span>
-          <span class="mono" style="color:var(--amber)">${fmtUsd(takeoutBaseline)} / meal</span>
+          <span>${escapeHtml(tx(lang, '平常点外卖基准价', 'Typical takeout meal'))}</span>
+          <span class="mono" style="color:var(--amber)">${fmtUsd(takeoutBaseline)} / ${tx(lang, '顿', 'meal')}</span>
         </div>
         <div class="meter-bar" style="height:12px;"><div class="meter-fill warn" style="width:${takePct}%;"></div></div>
       </div>
     </div>
   `;
+}
+
+function renderIngredientTag(tok: string, match: RecipeFridgeMatch, ctx: AppContext): string {
+  const info = ctx.ingredientCatalog[tok];
+  const label = info ? tx(ctx.lang, info.zh, info.en) : tok;
+  const isMissing = match.missing_ingredients.some((m) => m.token === tok);
+  const isExpiring = match.expiring_hits.some((e) => e.token === tok);
+  if (isMissing) {
+    return `<span class="ing-chip is-missing">${tx(ctx.lang, '缺', 'Need')} · ${escapeHtml(label)}</span>`;
+  }
+  if (isExpiring) {
+    return `<span class="ing-chip is-expiring">🔥 ${escapeHtml(label)}</span>`;
+  }
+  return `<span class="ing-chip is-have">✓ ${escapeHtml(label)}</span>`;
 }

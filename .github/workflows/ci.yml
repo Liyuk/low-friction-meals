@@ -36,9 +36,10 @@ jobs:
       - name: Run Python 3.12 unit & integration test suite
         run: python3 -m unittest discover -s tests -v
 
-      - name: Verify CLI invariants & $0.00 receipt bridge
+      - name: Verify CLI invariants, video shelf & $0.00 receipt bridge
         run: |
           PYTHONPATH=src python3 -m low_friction_meals verify
           PYTHONPATH=src python3 -m low_friction_meals pick --energy exhausted_5m --max-pans 1 --json >/dev/null
+          PYTHONPATH=src python3 -m low_friction_meals videos --pick --mood exhausted_10m --max-pans 1 --json >/dev/null
           PYTHONPATH=src python3 -m low_friction_meals restock --json >/dev/null
           PYTHONPATH=src python3 -m low_friction_meals retro --json >/dev/null

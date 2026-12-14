@@ -34,6 +34,11 @@
   border-color: #f59e0b;
 }
 
-[data-theme="dark-slate"] .btn-primary {
+[data-theme="dark-slate"] .pitfall-box {
+  color: #fde68a;
+}
+
+[data-theme="dark-slate"] .btn-primary,
+[data-theme="dark-slate"] .btn-primary-sm {
   color: #0f172a;
 }

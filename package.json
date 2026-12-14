@@ -1,8 +1,8 @@
 {
   "name": "low-friction-meals",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Local-first, AI-harness-native solo & household meal scheduler with strict TypeScript single-file dashboard",
+  "description": "Local-first home kitchen scheduler & creator video recipe shelf matched to your fridge + home-ledger-harness receipt sync",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build:web": "tsc",

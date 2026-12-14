@@ -375,9 +375,9 @@ def compute_restock_checklist(
 
         priority = 1 if (tier == 1 and not waterline["ok"]) else (2 if tier == 1 else 3)
         priority_label = (
-            "P1 · Tier-1 Waterline Rescue"
+            "优先 · 冷冻救急"
             if priority == 1
-            else ("P2 · Tier-1 Top-Up" if priority == 2 else "P2 · Modular Block")
+            else ("顺手补 · 救急常备" if priority == 2 else "买菜补齐")
         )
 
         needed.append(

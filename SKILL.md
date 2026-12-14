@@ -8,8 +8,8 @@ description: Operate the local-first 3-tier kitchen scheduler — pick <=3 modul
 Read [`AGENTS.md`](./AGENTS.md) for the full architectural invariants, schema boundaries, and verification commands.
 
 ## When to Trigger
-- The user asks *"what should I eat tonight?"* with a given energy level (`exhausted_5m`, `normal_15m`, `weekend_40m`) or pan limit (`0`, `1`, `2`).
-- The user wants to log a cooked meal (`cook`), adjust coarse stock (`plenty | low | out`), or run a 5-minute weekly anti-guilt retro (`retro`).
+- The user asks *"what should I eat tonight?"* with a given mood/energy level (`exhausted_10m`, `normal_20m`, `weekend_40m`) or pan limit (`0`, `1`, `2`), or wants creator video picks matched to their fridge (`videos --pick`).
+- The user wants to log a cooked meal (`cook`), adjust coarse stock (`plenty | low | out`), or run a 5-minute weekly review (`retro`).
 - The user wants to sync `home-ledger-harness` grocery receipts (`import-ledger`) or build a store-grouped restock list tagged with `whitelist_prices.json` (`restock`).
 - The user wants to rebuild or verify the standalone zero-CDN dashboard (`scripts/build_demo.py`).
 

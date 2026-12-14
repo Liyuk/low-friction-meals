@@ -1,4 +1,4 @@
-// Pure strict TypeScript engine mirroring inventory.py, planner.py & ledger_bridge.py
+// Pure strict TypeScript engine mirroring inventory.py, planner.py, ledger_bridge.py & video_shelf.py
 
 const BRIDGE_FOOD_CATEGORIES = new Set<string>([
   '肉禽',
@@ -305,6 +305,16 @@ const TS_SKU_RULES: SkuRule[] = [
     tags: ['potato', 'hearty_veg', 'veg'],
   },
   {
+    tokens: ['ginger', 'scallion', 'green onion', '姜', '葱'],
+    item_id: 'ginger_scallion',
+    tier: 2,
+    slot_role: 'condiment',
+    prep_friction: 'chop_required',
+    prep_window_days: 10,
+    servings_per_unit: 8,
+    tags: ['aromatic', 'condiment'],
+  },
+  {
     tokens: ['avocado', '牛油果'],
     item_id: 'hass_avocados',
     tier: 2,
@@ -429,210 +439,6 @@ function getExpiringAlerts(state: PantryState, withinDays = 3): Array<{ item: Pa
   return res;
 }
 
-function pickBestItemForSlot(
-  items: PantryItem[],
-  anyTags: string[],
-  consume: number,
-  virtualRem: Record<string, number>,
-  asOfDate: string
-): PantryItem | null {
-  const tagSet = new Set(anyTags);
-  const urgRank: Record<string, number> = { urgent: 0, watch: 1, fresh: 2, long_shelf: 3 };
-  const cands: Array<{ item: PantryItem; ur: number; pc: number; dl: number }> = [];
-
-  for (const item of items) {
-    if (item.stock_state === 'out') continue;
-    const avail = virtualRem[item.item_id] ?? item.servings_remaining;
-    if (avail < Math.min(0.25, consume)) continue;
-    if (!item.tags.some((t) => tagSet.has(t))) continue;
-
-    const urg = classifyUrgency(item, asOfDate);
-    const dl = daysUntilExpiry(item, asOfDate);
-    cands.push({
-      item,
-      ur: urgRank[urg] ?? 4,
-      pc: item.is_prep_chain_base ? 0 : 1,
-      dl: dl !== null ? dl : 9999,
-    });
-  }
-  if (!cands.length) return null;
-  cands.sort((a, b) => a.ur - b.ur || a.pc - b.pc || a.dl - b.dl || a.item.item_id.localeCompare(b.item.item_id));
-  return cands[0].item;
-}
-
-function pickMealsInBrowser(
-  state: PantryState,
-  blocks: MealBlock[],
-  energyLevel: EnergyLevel,
-  maxPans: 0 | 1 | 2,
-  logs: MealLogEntry[]
-): RankedMealPick[] {
-  const refDate = state.as_of_date;
-  const yesterday = addDaysIso(refDate, -1);
-  const yesterdayBlocks = new Set(logs.filter((l) => l.date === yesterday).map((l) => l.block_id));
-
-  const scored: RankedMealPick[] = [];
-
-  for (const block of blocks) {
-    if (block.pans_required > maxPans) continue;
-    const virtualRem: Record<string, number> = {};
-    for (const item of state.items) virtualRem[item.item_id] = item.servings_remaining;
-
-    const matched: MatchedSlotInfo[] = [];
-    let missing = false;
-    for (const slot of block.required_slots) {
-      const chosen = pickBestItemForSlot(state.items, slot.any_tags, slot.consume_servings, virtualRem, refDate);
-      if (!chosen) {
-        missing = true;
-        break;
-      }
-      virtualRem[chosen.item_id] = Math.max(0, virtualRem[chosen.item_id] - slot.consume_servings);
-      matched.push({
-        slot_label_zh: slot.slot_label_zh,
-        slot_label_en: slot.slot_label_en,
-        required: true,
-        item_id: chosen.item_id,
-        name_zh: chosen.name_zh,
-        name_en: chosen.name_en,
-        tier: chosen.tier,
-        consume_servings: slot.consume_servings,
-        unit_cost_usd: Math.round(chosen.unit_cost_usd * slot.consume_servings * 100) / 100,
-        urgency: classifyUrgency(chosen, refDate),
-        days_left: daysUntilExpiry(chosen, refDate),
-        is_prep_chain_base: Boolean(chosen.is_prep_chain_base),
-      });
-    }
-    if (missing) continue;
-
-    for (const slot of block.optional_slots) {
-      const chosen = pickBestItemForSlot(state.items, slot.any_tags, slot.consume_servings, virtualRem, refDate);
-      if (!chosen) continue;
-      virtualRem[chosen.item_id] = Math.max(0, virtualRem[chosen.item_id] - slot.consume_servings);
-      matched.push({
-        slot_label_zh: slot.slot_label_zh,
-        slot_label_en: slot.slot_label_en,
-        required: false,
-        item_id: chosen.item_id,
-        name_zh: chosen.name_zh,
-        name_en: chosen.name_en,
-        tier: chosen.tier,
-        consume_servings: slot.consume_servings,
-        unit_cost_usd: Math.round(chosen.unit_cost_usd * slot.consume_servings * 100) / 100,
-        urgency: classifyUrgency(chosen, refDate),
-        days_left: daysUntilExpiry(chosen, refDate),
-        is_prep_chain_base: Boolean(chosen.is_prep_chain_base),
-      });
-    }
-
-    let score = 50;
-    const reasons: string[] = [];
-
-    if (energyLevel === 'exhausted_5m') {
-      if (block.archetype === 'freezer_rescue') {
-        score += 28;
-        reasons.push('Tier-1 freezer rescue');
-      }
-      if (block.energy_level === 'exhausted_5m' || block.prep_minutes <= 10) {
-        score += 26;
-        reasons.push('5–10m fast start');
-      } else if (block.energy_level === 'weekend_40m' || block.prep_minutes >= 25) {
-        score -= 45;
-      } else {
-        score -= 10;
-      }
-      if (!block.knife_required) {
-        score += 14;
-        reasons.push('No knife / board');
-      } else {
-        score -= 24;
-      }
-      if (block.pans_required === 0) {
-        score += 18;
-        reasons.push('0-pan cleanup');
-      } else if (block.pans_required === 1) {
-        score += 6;
-      }
-    } else if (energyLevel === 'normal_15m') {
-      if (block.energy_level === 'normal_15m') {
-        score += 26;
-        reasons.push('15m weekday rhythm');
-      } else if (block.energy_level === 'exhausted_5m') {
-        score += 8;
-      } else if (block.prep_minutes >= 30) {
-        score -= 22;
-      }
-      if (block.archetype !== 'freezer_rescue') score += 8;
-      if (block.pans_required <= 1) {
-        score += 12;
-        reasons.push('1-pot easy wash');
-      }
-    } else {
-      if (block.energy_level === 'weekend_40m') {
-        score += 42;
-        reasons.push('Weekend batch window');
-      } else if (block.energy_level === 'normal_15m') {
-        score += 10;
-      }
-      if (block.prep_chain) {
-        score += 22;
-        reasons.push(block.prep_chain.label_en);
-      }
-      if (matched.some((m) => m.tier === 3)) {
-        score += 26;
-        reasons.push('Uses Tier-3 weekend item');
-      }
-    }
-
-    const rescueItems: MatchedSlotInfo[] = [];
-    for (const m of matched) {
-      const urgBoost = m.required ? 24 : 10;
-      const watchBoost = m.required ? 12 : 5;
-      if (m.urgency === 'urgent') {
-        score += urgBoost;
-        rescueItems.push(m);
-      } else if (m.urgency === 'watch') {
-        score += watchBoost;
-        rescueItems.push(m);
-      }
-      if (m.is_prep_chain_base) {
-        score += 16;
-        reasons.push(`Reuses ${m.name_en}`);
-      }
-    }
-
-    if (block.archetype === 'fridge_sweep' && rescueItems.length) score += 10;
-    if (yesterdayBlocks.has(block.block_id) && !(energyLevel === 'exhausted_5m' && block.archetype === 'freezer_rescue')) {
-      score -= 15;
-    }
-
-    const estCost = Math.round(matched.reduce((acc, m) => acc + m.unit_cost_usd, 0) * 100) / 100;
-    scored.push({
-      block_id: block.block_id,
-      archetype: block.archetype,
-      name_zh: block.name_zh,
-      name_en: block.name_en,
-      energy_level: block.energy_level,
-      prep_minutes: block.prep_minutes,
-      pans_required: block.pans_required,
-      knife_required: block.knife_required,
-      score: Math.round(score * 10) / 10,
-      score_reasons: Array.from(new Set(reasons)),
-      est_meal_cost_usd: estCost,
-      matched_items: matched,
-      rescue_items: rescueItems,
-      prep_chain: block.prep_chain,
-      steps_summary_zh: block.steps_summary_zh,
-      steps_summary_en: block.steps_summary_en,
-    });
-  }
-
-  scored.sort(
-    (a, b) => b.score - a.score || a.pans_required - b.pans_required || a.prep_minutes - b.prep_minutes || a.block_id.localeCompare(b.block_id)
-  );
-  // Hard Anti-Paralysis Cap: <= 3 choices
-  return scored.slice(0, 3);
-}
-
 function deductServingsInBrowser(state: PantryState, itemId: string, servings: number): void {
   const item = state.items.find((i) => i.item_id === itemId);
   if (!item) return;
@@ -642,84 +448,20 @@ function deductServingsInBrowser(state: PantryState, itemId: string, servings: n
   item.stock_state = normalizeStockState(rem, lowThresh);
 }
 
-function cookMealInBrowser(state: PantryState, blocks: MealBlock[], blockId: string, logs: MealLogEntry[]): string {
-  const block = blocks.find((b) => b.block_id === blockId);
-  if (!block) return 'Unknown meal block';
-  const picks = pickMealsInBrowser(state, [block], block.energy_level, 2, logs);
-  const chosen = picks[0];
-  if (!chosen) return 'Missing required items for this block.';
-
-  const consumed: ConsumedEntry[] = [];
-  for (const m of chosen.matched_items) {
-    deductServingsInBrowser(state, m.item_id, m.consume_servings);
-    consumed.push({
-      item_id: m.item_id,
-      servings_used: m.consume_servings,
-      est_cost_usd: m.unit_cost_usd,
-    });
-  }
-
-  let prepCreated: string | null = null;
-  if (block.prep_chain) {
-    const pc = block.prep_chain;
-    const existing = state.items.find((i) => i.item_id === pc.produces_base_id);
-    const extra = pc.serves_extra_meals || 2;
-    if (existing) {
-      existing.servings_remaining += extra;
-      existing.stock_state = existing.servings_remaining >= 2 ? 'plenty' : 'low';
-      existing.restocked_on = state.as_of_date;
-      existing.expires_on = addDaysIso(state.as_of_date, 3);
-    } else {
-      state.items.push({
-        item_id: pc.produces_base_id,
-        name_zh: pc.base_name_zh || pc.label_zh,
-        name_en: pc.base_name_en || pc.label_en,
-        tier: 2,
-        slot_role: 'staple_dry',
-        stock_state: extra >= 2 ? 'plenty' : 'low',
-        servings_remaining: extra,
-        prep_friction: 'zero_prep',
-        prep_window_days: 3,
-        restocked_on: state.as_of_date,
-        expires_on: addDaysIso(state.as_of_date, 3),
-        unit_cost_usd: Math.round((chosen.est_meal_cost_usd / Math.max(1, extra + 1)) * 100) / 100,
-        is_prep_chain_base: true,
-        tags: pc.base_tags || ['prepped_base'],
-      });
-    }
-    prepCreated = pc.produces_base_id;
-  }
-
-  logs.push({
-    log_id: `log_live_${logs.length + 1}`,
-    date: state.as_of_date,
-    meal_slot: 'dinner',
-    block_id: block.block_id,
-    block_name_en: block.name_en,
-    block_name_zh: block.name_zh,
-    archetype: block.archetype,
-    energy_level: block.energy_level,
-    pans_used: block.pans_required,
-    consumed_items: consumed,
-    wasted_items: [],
-    friction_note: prepCreated ? `Cooked via picker -> prepped ${prepCreated}` : '',
-    prep_chain_created: prepCreated,
-    is_low_spec_mode: block.archetype === 'freezer_rescue',
-    est_meal_cost_usd: chosen.est_meal_cost_usd,
-  });
-
-  return prepCreated
-    ? `Logged "${block.name_en}" + created prepped base (${block.prep_chain?.label_en})`
-    : `Logged "${block.name_en}" — stock deducted!`;
-}
-
-function setStockStateInBrowser(state: PantryState, itemId: string, nextState: StockState): { ok: boolean; msg: string } {
+function setStockStateInBrowser(state: PantryState, itemId: string, nextState: StockState, lang: Lang): { ok: boolean; msg: string } {
   const item = state.items.find((i) => i.item_id === itemId);
-  if (!item) return { ok: false, msg: 'Item not found' };
+  if (!item) return { ok: false, msg: tx(lang, '没找到该食材', 'Item not found') };
   if (item.tier === 3 && item.stock_state === 'out' && nextState !== 'out') {
     const t3 = getTier3Status(state);
     if (t3.active_count >= t3.max_items) {
-      return { ok: false, msg: `Tier-3 Cap Guard (${t3.active_count}/${t3.max_items}) — clear an existing weekend item first!` };
+      return {
+        ok: false,
+        msg: tx(
+          lang,
+          `周末想吃的菜最多留 ${t3.max_items} 样，先吃完现有的一样再加吧`,
+          `Weekend treats capped at ${t3.max_items} so nothing spoils in the fridge`
+        ),
+      };
     }
   }
   item.stock_state = nextState;
@@ -730,7 +472,273 @@ function setStockStateInBrowser(state: PantryState, itemId: string, nextState: S
   } else {
     item.servings_remaining = Math.round(Math.max(item.servings_remaining, 4) * 100) / 100;
   }
-  return { ok: true, msg: `${item.name_en} -> ${nextState}` };
+  const stateLabel =
+    nextState === 'plenty'
+      ? tx(lang, '够吃', 'Plenty')
+      : nextState === 'low'
+        ? tx(lang, '快没了', 'Low')
+        : tx(lang, '用完了', 'Out');
+  return { ok: true, msg: `${tx(lang, item.name_zh, item.name_en)} -> ${stateLabel}` };
+}
+
+function extractPantryTokensInBrowser(
+  ctx: AppContext
+): { available: Set<string>; tokenMeta: Map<string, { item: PantryItem; urgency: string; daysLeft: number | null }> } {
+  const available = new Set<string>();
+  const tokenMeta = new Map<string, { item: PantryItem; urgency: string; daysLeft: number | null }>();
+
+  for (const item of ctx.state.items) {
+    if (item.stock_state === 'out' || item.servings_remaining <= 0) continue;
+
+    const tokens = new Set<string>(ctx.pantryIdToTokens[item.item_id] || []);
+    for (const tag of item.tags) {
+      for (const tok of ctx.pantryTagToTokens[tag] || []) {
+        tokens.add(tok);
+      }
+    }
+
+    const urgency = classifyUrgency(item, ctx.state.as_of_date);
+    const dl = daysUntilExpiry(item, ctx.state.as_of_date);
+    tokens.forEach((tok) => {
+      available.add(tok);
+      const prev = tokenMeta.get(tok);
+      if (!prev || (dl !== null && (prev.daysLeft === null || dl < prev.daysLeft))) {
+        tokenMeta.set(tok, { item, urgency, daysLeft: dl });
+      }
+    });
+  }
+  return { available, tokenMeta };
+}
+
+function matchRecipeToFridgeInBrowser(recipe: VideoRecipe, ctx: AppContext): RecipeFridgeMatch {
+  const { available, tokenMeta } = extractPantryTokensInBrowser(ctx);
+  const reqTokens = [...recipe.core_ingredients];
+  if (!ctx.assumeStaples) {
+    for (const st of recipe.pantry_staples) {
+      if (!reqTokens.includes(st)) reqTokens.push(st);
+    }
+  }
+
+  const matched: string[] = [];
+  const missing: MissingIngredientDetail[] = [];
+  const expiringHits: ExpiringHit[] = [];
+
+  for (const tok of reqTokens) {
+    const isStaple = ctx.assumeStaples && ctx.pantryStaples.has(tok);
+    if (available.has(tok) || isStaple) {
+      matched.push(tok);
+      const meta = tokenMeta.get(tok);
+      if (meta && (meta.urgency === 'urgent' || meta.urgency === 'watch')) {
+        expiringHits.push({
+          token: tok,
+          name_zh: meta.item.name_zh,
+          name_en: meta.item.name_en,
+          days_left: meta.daysLeft,
+          urgency: meta.urgency,
+        });
+      }
+    } else {
+      const info = ctx.ingredientCatalog[tok];
+      missing.push({
+        token: tok,
+        name_zh: info ? info.zh : tok,
+        name_en: info ? info.en : tok,
+        sub_zh: info ? info.sub_zh : '',
+        sub_en: info ? info.sub_en : '',
+      });
+    }
+  }
+
+  for (const tok of recipe.optional_ingredients || []) {
+    if (available.has(tok)) {
+      const meta = tokenMeta.get(tok);
+      if (meta && (meta.urgency === 'urgent' || meta.urgency === 'watch')) {
+        expiringHits.push({
+          token: tok,
+          name_zh: meta.item.name_zh,
+          name_en: meta.item.name_en,
+          days_left: meta.daysLeft,
+          urgency: meta.urgency,
+        });
+      }
+    }
+  }
+
+  const mCount = missing.length;
+  if (mCount === 0) {
+    return {
+      tier: 'ready',
+      badge_zh: '✅ 家里全齐',
+      badge_en: '✅ All Ready',
+      missing_count: 0,
+      matched_tokens: matched,
+      missing_ingredients: [],
+      expiring_hits: expiringHits,
+    };
+  }
+  if (mCount === 1) {
+    return {
+      tier: 'missing_one',
+      badge_zh: `🟡 仅缺 1 样（${missing[0].name_zh}）`,
+      badge_en: `🟡 Missing 1 (${missing[0].name_en})`,
+      missing_count: 1,
+      matched_tokens: matched,
+      missing_ingredients: missing,
+      expiring_hits: expiringHits,
+    };
+  }
+  return {
+    tier: 'missing_many',
+    badge_zh: `🔵 缺 ${mCount} 样`,
+    badge_en: `🔵 Missing ${mCount}`,
+    missing_count: mCount,
+    matched_tokens: matched,
+    missing_ingredients: missing,
+    expiring_hits: expiringHits,
+  };
+}
+
+function getAllVideoRecipes(ctx: AppContext): VideoRecipe[] {
+  return [...ctx.customRecipes, ...ctx.builtinRecipes];
+}
+
+function pickTonightVideosInBrowser(ctx: AppContext): RankedVideoPick[] {
+  const all = getAllVideoRecipes(ctx);
+  const scored: RankedVideoPick[] = [];
+  const filterSet = ctx.selectedIngredients;
+
+  for (const recipe of all) {
+    if (recipe.pans_required > ctx.maxPans) continue;
+    const match = matchRecipeToFridgeInBrowser(recipe, ctx);
+    const allTokens = new Set<string>([...recipe.core_ingredients, ...(recipe.optional_ingredients || [])]);
+
+    let filterHits = 0;
+    if (filterSet.size > 0) {
+      filterSet.forEach((f) => {
+        if (allTokens.has(f)) filterHits += 1;
+      });
+      if (filterHits === 0) continue;
+    }
+
+    let score = 60;
+    if (match.missing_count === 0) score += 50;
+    else if (match.missing_count === 1) score += 18;
+    else score -= 18 * match.missing_count;
+
+    if (recipe.mood_tier === ctx.mood) score += 28;
+    else if (ctx.mood === 'exhausted_10m' && recipe.mood_tier === 'weekend_40m') score -= 40;
+    else if (ctx.mood === 'exhausted_10m' && recipe.mood_tier === 'normal_20m') score -= 6;
+    else if (ctx.mood === 'normal_20m' && recipe.mood_tier === 'exhausted_10m') score += 10;
+    else if (ctx.mood === 'weekend_40m' && recipe.mood_tier === 'normal_20m') score += 8;
+
+    score += 15 * match.expiring_hits.length;
+    if (recipe.pans_required <= 1) score += 6;
+    if (ctx.mood === 'exhausted_10m' && !recipe.knife_required) score += 8;
+    if (ctx.favorites.has(recipe.recipe_id)) score += 4;
+    score += 12 * filterHits;
+
+    scored.push({ recipe, match, score: Math.round(score * 10) / 10 });
+  }
+
+  scored.sort(
+    (a, b) =>
+      b.score - a.score ||
+      a.match.missing_count - b.match.missing_count ||
+      a.recipe.total_minutes - b.recipe.total_minutes ||
+      a.recipe.recipe_id.localeCompare(b.recipe.recipe_id)
+  );
+  return scored.slice(0, 3);
+}
+
+function cookVideoRecipeInBrowser(ctx: AppContext, recipe: VideoRecipe, tweakNote: string): string {
+  const consumed: ConsumedEntry[] = [];
+  const usedIds = new Set<string>();
+  const allTok = [...recipe.core_ingredients, ...(recipe.optional_ingredients || [])];
+
+  for (const tok of allTok) {
+    for (const item of ctx.state.items) {
+      if (usedIds.has(item.item_id) || item.stock_state === 'out' || item.servings_remaining <= 0) continue;
+      const itemToks = new Set<string>(ctx.pantryIdToTokens[item.item_id] || []);
+      for (const t of item.tags) {
+        for (const mapped of ctx.pantryTagToTokens[t] || []) itemToks.add(mapped);
+      }
+      if (itemToks.has(tok)) {
+        const useAmt = item.slot_role === 'condiment' ? 0.5 : 1.0;
+        deductServingsInBrowser(ctx.state, item.item_id, useAmt);
+        usedIds.add(item.item_id);
+        consumed.push({
+          item_id: item.item_id,
+          servings_used: useAmt,
+          est_cost_usd: Math.round(item.unit_cost_usd * useAmt * 100) / 100,
+        });
+        break;
+      }
+    }
+  }
+
+  const estCost = Math.round(consumed.reduce((s, c) => s + c.est_cost_usd, 0) * 100) / 100 || 2.8;
+  const cleanNote = tweakNote.trim();
+  if (cleanNote) {
+    ctx.tweakNotes[recipe.recipe_id] = cleanNote;
+  }
+  const savedNote = cleanNote || ctx.tweakNotes[recipe.recipe_id] || tx(ctx.lang, recipe.default_tweak_zh, recipe.default_tweak_en);
+
+  ctx.logs.push({
+    log_id: `log_video_${ctx.logs.length + 1}`,
+    date: ctx.state.as_of_date,
+    meal_slot: 'dinner',
+    block_id: recipe.recipe_id,
+    block_name_en: recipe.title_en,
+    block_name_zh: recipe.title_zh,
+    archetype: 'video_recipe',
+    energy_level: recipe.mood_tier === 'exhausted_10m' ? 'exhausted_5m' : recipe.mood_tier === 'normal_20m' ? 'normal_15m' : 'weekend_40m',
+    pans_used: recipe.pans_required,
+    consumed_items: consumed,
+    wasted_items: [],
+    friction_note: savedNote
+      ? tx(ctx.lang, `照着${recipe.creator_zh}做了${recipe.title_zh} · ${savedNote}`, `Made ${recipe.title_en} (${recipe.creator_en}) · ${savedNote}`)
+      : tx(ctx.lang, `照着${recipe.creator_zh}做了${recipe.title_zh}`, `Cooked ${recipe.title_en} (${recipe.creator_en})`),
+    prep_chain_created: null,
+    is_low_spec_mode: false,
+    est_meal_cost_usd: estCost,
+    creator_zh: recipe.creator_zh,
+    creator_en: recipe.creator_en,
+    total_minutes: recipe.total_minutes,
+  });
+
+  return tx(
+    ctx.lang,
+    `已记下「${recipe.title_zh}」并扣减对应食材！`,
+    `Logged "${recipe.title_en}" and updated fridge stock!`
+  );
+}
+
+function cookFreezerBackupInBrowser(ctx: AppContext, itemId: string): string {
+  const item = ctx.state.items.find((i) => i.item_id === itemId);
+  if (!item) return tx(ctx.lang, '没有找到这项冷冻常备', 'Item not found');
+  if (item.servings_remaining <= 0 || item.stock_state === 'out') {
+    return tx(ctx.lang, '这项已经吃完了，记得去买菜清单补货', 'Out of stock — check Grocery list');
+  }
+  deductServingsInBrowser(ctx.state, item.item_id, 1.0);
+  ctx.logs.push({
+    log_id: `log_freezer_${ctx.logs.length + 1}`,
+    date: ctx.state.as_of_date,
+    meal_slot: 'dinner',
+    block_id: item.item_id,
+    block_name_en: item.name_en,
+    block_name_zh: item.name_zh,
+    archetype: 'freezer_rescue',
+    energy_level: 'exhausted_5m',
+    pans_used: 1,
+    consumed_items: [{ item_id: item.item_id, servings_used: 1.0, est_cost_usd: item.unit_cost_usd }],
+    wasted_items: [],
+    friction_note: tx(ctx.lang, `下班太累直接煮了${item.name_zh}（10分钟搞定）`, `Quick freezer meal: ${item.name_en} (10m, 1 pan)`),
+    prep_chain_created: null,
+    is_low_spec_mode: true,
+    est_meal_cost_usd: item.unit_cost_usd,
+    total_minutes: 8,
+  });
+  return tx(ctx.lang, `已记录「${item.name_zh}」，扣减 1 顿冷冻存货`, `Logged ${item.name_en} (-1 freezer meal)`);
 }
 
 function getWhitelistSkus(whitelist: WhitelistPricesData): WhitelistSku[] {
@@ -743,7 +751,8 @@ function getWhitelistSkus(whitelist: WhitelistPricesData): WhitelistSku[] {
 function computeRestockInBrowser(
   state: PantryState,
   blocks: MealBlock[],
-  whitelist: WhitelistPricesData
+  whitelist: WhitelistPricesData,
+  lang: Lang
 ): RestockChecklistResult {
   const waterline = computeWaterlineStatus(state);
   const wlSkus = getWhitelistSkus(whitelist);
@@ -765,14 +774,18 @@ function computeRestockInBrowser(
     const basePrice = sku?.household_actual?.price ?? item.baseline_price_usd ?? null;
     const priceUnit = sku?.unit || item.price_unit || '$/ea';
     const altMp = sku?.market_prices.find((m) => m.store !== bestStore);
-    const altNote = altMp ? `vs ${altMp.store}: $${altMp.price_low.toFixed(2)}–$${altMp.price_high.toFixed(2)}` : '';
+    const altNote = altMp ? `${tx(lang, '对比', 'vs')} ${altMp.store}: $${altMp.price_low.toFixed(2)}–$${altMp.price_high.toFixed(2)}` : '';
 
     const itemTags = new Set(item.tags);
     const unlocks = blocks.filter((b) => b.required_slots.some((s) => s.any_tags.some((t) => itemTags.has(t)))).length;
 
     const priority = item.tier === 1 && !waterline.ok ? 1 : item.tier === 1 ? 2 : 3;
     const priorityLabel =
-      priority === 1 ? 'P1 · Tier-1 Waterline Rescue' : priority === 2 ? 'P2 · Tier-1 Top-Up' : 'P2 · Modular Block';
+      priority === 1
+        ? tx(lang, '优先 · 冷冻救急', 'Priority · Freezer Backup')
+        : priority === 2
+          ? tx(lang, '顺手补 · 救急常备', 'Top-Up · Quick Backup')
+          : tx(lang, '买菜补齐', 'Fridge Staple');
 
     needed.push({
       item_id: item.item_id,
@@ -971,7 +984,7 @@ function ingestReceiptPayloadInBrowser(
         if (rule.tier === 3 && existing.stock_state === 'out') {
           const t3 = getTier3Status(state);
           if (t3.active_count >= t3.max_items) {
-            warnings.push(`Tier-3 impulse cap warning: ${it.product_name_en}`);
+            warnings.push(`Weekend treats cap warning: ${it.product_name_en}`);
           }
         }
         existing.servings_remaining = Math.round((existing.servings_remaining + servings) * 100) / 100;
@@ -991,7 +1004,7 @@ function ingestReceiptPayloadInBrowser(
         if (rule.tier === 3) {
           const t3 = getTier3Status(state);
           if (t3.active_count >= t3.max_items) {
-            warnings.push(`Tier-3 impulse cap warning: ${it.product_name_en}`);
+            warnings.push(`Weekend treats cap warning: ${it.product_name_en}`);
           }
         }
         state.items.push({
@@ -1035,6 +1048,7 @@ function ingestReceiptPayloadInBrowser(
         store_std: rec.store_std,
         item_id: rule.item_id,
         name_en: it.product_name_en,
+        name_zh: it.product_name_zh,
         tier: rule.tier,
         servings_added: servings,
         unit_cost_usd: unitCost,

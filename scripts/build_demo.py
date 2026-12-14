@@ -25,9 +25,9 @@ JS_ORDER = [
     "components.js",
     "engine.js",
     "tabs/tonight.js",
-    "tabs/inventory.js",
-    "tabs/restock.js",
-    "tabs/ledger_bridge.js",
+    "tabs/videos.js",
+    "tabs/fridge.js",
+    "tabs/log.js",
     "app.js",
 ]
 
@@ -69,15 +69,13 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
     wl = bundle["waterline"]
     t3 = bundle["tier3"]
     alerts_count = len(bundle["expiring_alerts"])
-    receipt_count = len(bundle["pantry_state"]["ingested_receipts"])
-    meal_count = len(bundle["meal_logs"])
 
     html = f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Low-Friction Meals · 3-Tier Kitchen &amp; home-ledger-harness Bridge</title>
+<title>低摩擦家常厨房 · 私藏视频菜谱 &amp; 冰箱买菜调度</title>
 <style>
 {styles_css}
 {themes_css}
@@ -90,15 +88,16 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
       <div class="header-title">
         <h1>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M8 7V4"/><path d="M12 7V3"/><path d="M16 7V4"/></svg>
-          Low-Friction Meals
+          <span id="headerBrandText">低摩擦家常厨房</span>
         </h1>
-        <p>4-Week Seattle Synthetic Demo (2026.11.17–12.14 · {meal_count} Meals · {receipt_count} Receipts · Seed {seed})</p>
+        <p id="headerSubText">今晚少纠结 · 27 道博主视频自动配冰箱现有食材 · 顺手记手感、列买菜清单、同步超市小票</p>
       </div>
       <div class="header-controls">
-        <span id="headerWaterlinePill" class="status-pill warn mono">LOW · Tier-1: {wl["zero_thought_meals_remaining"]}/{wl["zero_thought_waterline"]} meals</span>
-        <span id="headerExpiringPill" class="status-pill warn mono">{alerts_count} Expiring &lt;=3d</span>
-        <span id="headerTier3Pill" class="status-pill neutral mono">Tier-3 Cap: {t3["active_count"]}/{t3["max_items"]}</span>
-        <button type="button" id="headerResetBtn" class="header-btn" title="Reset sandbox mutations">&circlearrowleft; Reset</button>
+        <span id="headerWaterlinePill" class="status-pill warn">冷冻救急还能顶 {wl["zero_thought_meals_remaining"]} 顿</span>
+        <span id="headerExpiringPill" class="status-pill warn">{alerts_count} 样菜快放坏了</span>
+        <span id="headerTier3Pill" class="status-pill neutral">周末想吃 {t3["active_count"]}/{t3["max_items"]}</span>
+        <button type="button" id="langToggleBtn" class="header-btn lang-btn" title="Switch Chinese / English">中文 / EN</button>
+        <button type="button" id="headerResetBtn" class="header-btn" title="Reset demo state">&circlearrowleft; 恢复默认</button>
         <select id="themeSelect" class="theme-select" aria-label="Appearance theme">
           <option value="classic">Swiss Light</option>
           <option value="warm-paper">Warm Paper</option>
@@ -106,18 +105,18 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
         </select>
       </div>
     </div>
-    <nav class="tabs" role="tablist" aria-label="Low-Friction Meals Views">
-      <button type="button" class="tab-btn active" role="tab" data-tab="tonight" aria-selected="true">1. Tonight&apos;s Picker</button>
-      <button type="button" class="tab-btn" role="tab" data-tab="inventory" aria-selected="false">2. 3-Tier Kitchen &amp; Waterline</button>
-      <button type="button" class="tab-btn" role="tab" data-tab="restock" aria-selected="false">3. Restock Checklist</button>
-      <button type="button" class="tab-btn" role="tab" data-tab="ledger-bridge" aria-selected="false">4. home-ledger-harness Bridge</button>
+    <nav class="tabs" role="tablist" aria-label="Kitchen Views">
+      <button type="button" class="tab-btn active" role="tab" data-tab="tonight" aria-selected="true">1. 今晚吃啥</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="videos" aria-selected="false">2. 视频收藏夹</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="fridge" aria-selected="false">3. 冰箱与买菜</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="log" aria-selected="false">4. 试做复盘本</button>
     </nav>
   </div>
 </header>
 <main>
   <div class="demo-banner">
-    <span><strong>Local-First Modular Kitchen:</strong> Zero external CDN · Pure Python 3.12 stdlib + Strict TypeScript · Native <code>home-ledger-harness</code> receipt &amp; whitelist bridge</span>
-    <span class="mono" style="color:var(--primary);font-weight:700;">Seed {seed} · 0% Personal Data</span>
+    <span id="demoBannerLeft"><strong>本地离线厨房助手：</strong>王刚 / 小高姐 / 老饭骨 / 村驴 / Kenji 视频自动对齐冰箱余量 · 数据全存在本地浏览器，支持导入 <code>home-ledger-harness</code> 超市小票</span>
+    <span id="demoBannerRight" class="mono" style="color:var(--primary);font-weight:700;">4 周演示账本 (2026-12-14) · 本地可编辑</span>
   </div>
   <div id="tabContent"></div>
 </main>

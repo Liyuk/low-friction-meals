@@ -901,6 +901,24 @@
         "prepped_base",
         "rice"
       ]
+    },
+    {
+      "item_id": "ginger_scallion",
+      "name_zh": "小葱与生姜",
+      "name_en": "Scallions & Ginger",
+      "tier": 2,
+      "slot_role": "condiment",
+      "stock_state": "plenty",
+      "servings_remaining": 5.0,
+      "prep_friction": "chop_required",
+      "prep_window_days": 10,
+      "restocked_on": "2026-12-11",
+      "expires_on": "2026-12-21",
+      "unit_cost_usd": 0.35,
+      "tags": [
+        "aromatic",
+        "condiment"
+      ]
     }
   ],
   "ingested_receipts": [

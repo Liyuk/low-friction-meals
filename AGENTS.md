@@ -30,7 +30,8 @@ It replaces rigid recipe books and high-friction kitchen ERPs with:
 | Path | Purpose | Committed? |
 | --- | --- | --- |
 | `src/low_friction_meals/inventory.py` | 3-tier inventory, Tier-1 waterline, Tier-2 prep windows, Tier-3 cap, store-grouped restock | Yes |
-| `src/low_friction_meals/planner.py` | Energy × max-pans router, <=3 anti-paralysis cap, prep chains, `"Cooked This"`, 5-min retro | Yes |
+| `src/low_friction_meals/planner.py` | Energy × max-pans router, <=3 cap, prep chains, `"Cooked This"`, 5-min retro | Yes |
+| `src/low_friction_meals/video_shelf.py` | 27-dish verified creator video shelf, `cunlv-menu`-style fridge matching & mood picker | Yes |
 | `src/low_friction_meals/ledger_bridge.py` | Idempotent `home-ledger-harness` receipt & `whitelist_prices.json` bridge | Yes |
 | `src/low_friction_meals/demo_gen.py` | Deterministic 4-week Seattle synthetic demo generator (`Seed = 20261214`) | Yes |
 | `src/low_friction_meals/cli.py` | Zero-dep CLI (`python3 -m low_friction_meals`) | Yes |

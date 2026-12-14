@@ -19,6 +19,7 @@ from .inventory import (
 )
 from .ledger_bridge import ingest_ledger_dir, ingest_receipts_payload, load_whitelist_index, validate_receipt_record
 from .planner import ENERGY_LEVELS, MAX_PICK_CHOICES, compute_weekly_retro, cook_meal, pick_meals
+from .video_shelf import MOOD_TIERS, get_creator_catalog, match_recipe_to_fridge, pick_tonight_videos
 
 DEFAULT_DEMO_DIR = Path(__file__).resolve().parents[2] / "demo_data"
 
@@ -217,6 +218,48 @@ def _cmd_retro(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_videos(args: argparse.Namespace) -> int:
+    _, _, pantry_p, _, _ = _resolve_paths(args.data_dir)
+    state = load_json(pantry_p)
+    catalog = get_creator_catalog()
+    if args.creator:
+        catalog = [r for r in catalog if r["creator_id"] == args.creator]
+
+    if args.pick:
+        res = pick_tonight_videos(
+            state,
+            mood=args.mood,
+            max_pans=args.max_pans,
+            recipes=catalog,
+            assume_staples=not args.strict_staples,
+        )
+        if args.json:
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+        else:
+            print(f"Tonight's Video Picks (mood={args.mood}, max_pans={args.max_pans})")
+            for idx, row in enumerate(res["picks"], 1):
+                r = row["recipe"]
+                m = row["match"]
+                print(f"  {idx}. [{r['creator_zh']}] {r['title_zh']} / {r['title_en']} ({r['total_minutes']}m, {r['pans_required']}锅) · {m['badge_zh']}")
+                print(f"     {r['video_url']}")
+        return 0
+
+    rows = []
+    for r in catalog:
+        m = match_recipe_to_fridge(r, state, assume_staples=not args.strict_staples)
+        rows.append({"recipe": r, "match": m})
+    rows.sort(key=lambda row: (row["match"]["missing_count"], row["recipe"]["total_minutes"], row["recipe"]["recipe_id"]))
+    if args.json:
+        print(json.dumps(rows, indent=2, ensure_ascii=False))
+    else:
+        print(f"Creator Video Recipe Shelf ({len(rows)} dishes)")
+        for row in rows:
+            r = row["recipe"]
+            m = row["match"]
+            print(f"  - [{r['creator_zh']}] {r['title_zh']} ({r['total_minutes']}m, {r['pans_required']}锅) · {m['badge_zh']} · {r['video_url']}")
+    return 0
+
+
 def _cmd_verify(args: argparse.Namespace) -> int:
     _, blocks_p, pantry_p, _, _ = _resolve_paths(args.data_dir)
     base = pantry_p.parent
@@ -236,7 +279,11 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     for mode in ENERGY_LEVELS:
         res = pick_meals(state, blocks, energy_level=mode, max_pans=2)
         if len(res["picks"]) > MAX_PICK_CHOICES:
-            errors.append(f"Anti-paralysis cap violated for {mode}: {len(res['picks'])}")
+            errors.append(f"Pick cap violated for {mode}: {len(res['picks'])}")
+
+    catalog = get_creator_catalog()
+    if len(catalog) < 25:
+        errors.append(f"Expected >= 25 creator video dishes, got {len(catalog)}")
 
     if errors:
         print("VERIFICATION FAILED:")
@@ -246,7 +293,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
 
     print(
         f"VERIFIED: pantry_state OK, {receipt_count} home-ledger-harness receipts $0.00 reconciled, "
-        f"all 3 energy modes <= {MAX_PICK_CHOICES} choices."
+        f"{len(catalog)} creator video dishes, all 3 energy modes <= {MAX_PICK_CHOICES} choices."
     )
     return 0
 
@@ -254,7 +301,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python3 -m low_friction_meals",
-        description="Local-first 3-tier kitchen inventory, energy-routed modular meal picker, and home-ledger-harness receipt bridge.",
+        description="Local-first kitchen inventory, creator video recipe shelf, and home-ledger-harness receipt bridge.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -264,13 +311,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--json", action="store_true")
     p_demo.set_defaults(func=_cmd_demo)
 
-    p_status = sub.add_parser("status", help="Inspect 3-tier inventory, zero-thought waterline, and expiry alerts")
+    p_status = sub.add_parser("status", help="Inspect kitchen pantry, freezer backups, and expiry alerts")
     p_status.add_argument("--data-dir", default=None)
     p_status.add_argument("--as-of-date", default=None)
     p_status.add_argument("--json", action="store_true")
     p_status.set_defaults(func=_cmd_status)
 
-    p_pick = sub.add_parser("pick", help="Get <=3 modular meal picks routed by energy level and max pans")
+    p_pick = sub.add_parser("pick", help="Get <=3 meal picks routed by energy level and max pans")
     p_pick.add_argument("--data-dir", default=None)
     p_pick.add_argument("--energy", choices=ENERGY_LEVELS, default="normal_15m")
     p_pick.add_argument("--max-pans", type=int, choices=[0, 1, 2], default=1)
@@ -279,8 +326,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_pick.add_argument("--json", action="store_true")
     p_pick.set_defaults(func=_cmd_pick)
 
+    p_videos = sub.add_parser("videos", help="Match creator video recipe shelf against fridge stock")
+    p_videos.add_argument("--data-dir", default=None)
+    p_videos.add_argument("--creator", choices=["wang", "gaojie", "laofangu", "cunlv", "kenji"], default=None)
+    p_videos.add_argument("--mood", choices=MOOD_TIERS, default="exhausted_10m")
+    p_videos.add_argument("--max-pans", type=int, choices=[0, 1, 2], default=1)
+    p_videos.add_argument("--pick", action="store_true", help="Show top <=3 picks for mood & pans")
+    p_videos.add_argument("--strict-staples", action="store_true", help="Require pantry seasonings explicitly")
+    p_videos.add_argument("--json", action="store_true")
+    p_videos.set_defaults(func=_cmd_videos)
+
     p_cook = sub.add_parser("cook", help="Log 'Cooked This' meal, deduct stock, and trigger prep chain")
-    p_cook.add_argument("block_id", help="Modular meal block ID to cook")
+    p_cook.add_argument("block_id", help="Meal block ID to cook")
     p_cook.add_argument("--data-dir", default=None)
     p_cook.add_argument("--as-of-date", default=None)
     p_cook.add_argument("--note", default="")
@@ -293,7 +350,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_stock.add_argument("--data-dir", default=None)
     p_stock.set_defaults(func=_cmd_set_stock)
 
-    p_restock = sub.add_parser("restock", help="Generate waterline-first checklist grouped by best_buy_store")
+    p_restock = sub.add_parser("restock", help="Generate grocery checklist grouped by best_buy_store")
     p_restock.add_argument("--data-dir", default=None)
     p_restock.add_argument("--whitelist", default=None)
     p_restock.add_argument("--json", action="store_true")
@@ -307,7 +364,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_import.add_argument("--json", action="store_true")
     p_import.set_defaults(func=_cmd_import_ledger)
 
-    p_retro = sub.add_parser("retro", help="Run 5-minute anti-guilt weekly retro")
+    p_retro = sub.add_parser("retro", help="Run 5-minute weekly cooking review")
     p_retro.add_argument("--data-dir", default=None)
     p_retro.add_argument("--json", action="store_true")
     p_retro.set_defaults(func=_cmd_retro)

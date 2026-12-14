@@ -16,6 +16,16 @@ if str(SRC) not in sys.path:
 
 from low_friction_meals.cli import main as cli_main  # noqa: E402
 from low_friction_meals.demo_gen import DEMO_SEED, generate_demo_dataset  # noqa: E402
+from low_friction_meals.video_shelf import VERIFIED_VIDEO_URLS  # noqa: E402
+
+BANNED_UI_JARGON = (
+    "Anti-Paralysis Cap",
+    "Modular Archetype",
+    "Tier-2 Expiring Rescue",
+    "Zero-Thought Buffer",
+    "Burn-Rate",
+    "Waterline Alert",
+)
 
 
 class TestDemoAndWebBundle(unittest.TestCase):
@@ -26,6 +36,7 @@ class TestDemoAndWebBundle(unittest.TestCase):
         self.assertEqual(a["waterline"]["zero_thought_meals_remaining"], 3)
         self.assertEqual(a["tier3"]["active_count"], 2)
         self.assertEqual(a["tier3"]["max_items"], 3)
+        self.assertEqual(len(a["video_recipes"]), 27)
 
     def test_cli_end_to_end_isolated_dir(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -34,6 +45,7 @@ class TestDemoAndWebBundle(unittest.TestCase):
             self.assertEqual(cli_main(["verify", "--data-dir", str(tmp_dir)]), 0)
             self.assertEqual(cli_main(["status", "--data-dir", str(tmp_dir)]), 0)
             self.assertEqual(cli_main(["pick", "--data-dir", str(tmp_dir), "--energy", "exhausted_5m"]), 0)
+            self.assertEqual(cli_main(["videos", "--data-dir", str(tmp_dir), "--pick"]), 0)
             self.assertEqual(cli_main(["restock", "--data-dir", str(tmp_dir)]), 0)
             self.assertEqual(cli_main(["retro", "--data-dir", str(tmp_dir)]), 0)
 
@@ -59,9 +71,19 @@ class TestDemoAndWebBundle(unittest.TestCase):
         self.assertNotIn("http://cdn.", html)
         self.assertNotIn("fonts.googleapis.com", html)
 
-        # Verify all 4 required tab hooks exist
-        for tab_id in ("tonight", "inventory", "restock", "ledger-bridge"):
+        # Verify zero AI-PM jargon in user-facing UI bundle
+        for banned in BANNED_UI_JARGON:
+            self.assertNotIn(banned, html, f"Found banned AI-PM jargon in docs/index.html: {banned}")
+
+        # Verify all 4 v2.0.0 tab hooks exist
+        for tab_id in ("tonight", "videos", "fridge", "log"):
             self.assertIn(f'data-tab="{tab_id}"', html)
+
+        # Verify bundle video URLs strictly match verified allowlist
+        bundle = json.loads(json_path.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(bundle["video_recipes"]), 25)
+        for vr in bundle["video_recipes"]:
+            self.assertIn(vr["video_url"], VERIFIED_VIDEO_URLS)
 
         # Verify inline <script> parses cleanly under node --check
         match = re.search(r"<script>([\s\S]*?)</script>", html)

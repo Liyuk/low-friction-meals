@@ -1,5 +1,8 @@
-// Strict TypeScript domain contracts matching schemas/*.schema.json & home-ledger-harness schemas
+// Strict TypeScript domain contracts for Low-Friction Meals v2.0.0
 
+type Lang = 'zh' | 'en';
+type TabId = 'tonight' | 'videos' | 'fridge' | 'log';
+type MoodTier = 'exhausted_10m' | 'normal_20m' | 'weekend_40m';
 type StockState = 'plenty' | 'low' | 'out';
 type PrepFriction = 'zero_prep' | 'rinse_only' | 'chop_required';
 type SlotRole =
@@ -136,6 +139,84 @@ interface MealLogEntry {
   prep_chain_created: string | null;
   is_low_spec_mode: boolean;
   est_meal_cost_usd: number;
+  creator_zh?: string;
+  creator_en?: string;
+  total_minutes?: number;
+}
+
+interface CreatorInfo {
+  creator_id: string;
+  name_zh: string;
+  name_en: string;
+  channel_url: string;
+  style_zh: string;
+  style_en: string;
+}
+
+interface IngredientInfo {
+  zh: string;
+  en: string;
+  sub_zh: string;
+  sub_en: string;
+}
+
+interface VideoRecipe {
+  recipe_id: string;
+  creator_id: string;
+  creator_zh: string;
+  creator_en: string;
+  title_zh: string;
+  title_en: string;
+  mood_tier: MoodTier;
+  prep_minutes: number;
+  cook_minutes: number;
+  total_minutes: number;
+  pans_required: number;
+  knife_required: boolean;
+  video_url: string;
+  core_ingredients: string[];
+  pantry_staples: string[];
+  optional_ingredients: string[];
+  steps_zh: string[];
+  steps_en: string[];
+  pitfall_zh: string;
+  pitfall_en: string;
+  default_tweak_zh: string;
+  default_tweak_en: string;
+  tags: string[];
+  is_custom?: boolean;
+}
+
+interface MissingIngredientDetail {
+  token: string;
+  name_zh: string;
+  name_en: string;
+  sub_zh: string;
+  sub_en: string;
+}
+
+interface ExpiringHit {
+  token: string;
+  name_zh: string;
+  name_en: string;
+  days_left: number | null;
+  urgency: string;
+}
+
+interface RecipeFridgeMatch {
+  tier: 'ready' | 'missing_one' | 'missing_many';
+  badge_zh: string;
+  badge_en: string;
+  missing_count: number;
+  matched_tokens: string[];
+  missing_ingredients: MissingIngredientDetail[];
+  expiring_hits: ExpiringHit[];
+}
+
+interface RankedVideoPick {
+  recipe: VideoRecipe;
+  match: RecipeFridgeMatch;
+  score: number;
 }
 
 interface WhitelistMarketPrice {
@@ -239,6 +320,12 @@ interface DemoBundle {
   whitelist_prices: WhitelistPricesData;
   sample_live_receipt: HomeLedgerPayload;
   waterline_history: WaterlineHistoryPoint[];
+  creators: CreatorInfo[];
+  video_recipes: VideoRecipe[];
+  ingredient_catalog: Record<string, IngredientInfo>;
+  pantry_staples: string[];
+  pantry_id_to_tokens: Record<string, string[]>;
+  pantry_tag_to_tokens: Record<string, string[]>;
 }
 
 interface WaterlineStatus {
@@ -330,6 +417,7 @@ interface BridgeImportEvent {
   store_std: string;
   item_id: string;
   name_en: string;
+  name_zh: string;
   tier: number;
   servings_added: number;
   unit_cost_usd: number;
@@ -349,6 +437,8 @@ interface BridgeImportResult {
 }
 
 interface AppContext {
+  lang: Lang;
+  activeTab: TabId;
   state: PantryState;
   blocks: MealBlock[];
   logs: MealLogEntry[];
@@ -356,11 +446,30 @@ interface AppContext {
   config: KitchenConfig;
   sampleLiveReceipt: HomeLedgerPayload;
   waterlineHistory: WaterlineHistoryPoint[];
-  energyLevel: EnergyLevel;
+  creators: CreatorInfo[];
+  builtinRecipes: VideoRecipe[];
+  customRecipes: VideoRecipe[];
+  favorites: Set<string>;
+  tweakNotes: Record<string, string>;
+  ingredientCatalog: Record<string, IngredientInfo>;
+  pantryStaples: Set<string>;
+  pantryIdToTokens: Record<string, string[]>;
+  pantryTagToTokens: Record<string, string[]>;
+  mood: MoodTier;
   maxPans: 0 | 1 | 2;
-  activeTab: 'tonight' | 'inventory' | 'restock' | 'ledger-bridge';
+  selectedIngredients: Set<string>;
+  assumeStaples: boolean;
+  videoSearch: string;
+  videoCreatorFilter: string;
+  videoMoodFilter: string;
+  videoPanFilter: string;
+  videoMatchFilter: string;
+  showAddVideoForm: boolean;
+  editingTweakId: string | null;
+  cookingRecipeId: string | null;
   storeFilter: string;
   lastBridgeResult: BridgeImportResult | null;
   onStateMutated: (toastMsg?: string) => void;
-  navigateTab: (tab: 'tonight' | 'inventory' | 'restock' | 'ledger-bridge') => void;
+  navigateTab: (tab: TabId) => void;
+  setLang: (lang: Lang) => void;
 }
