@@ -1,77 +1,65 @@
-# 🍳 Low-Friction Home Kitchen (`low-friction-meals`)
+# 🍳 Tonight's Dinner · Low-Friction Home Kitchen (`low-friction-meals`)
 
-**Local-first home kitchen planner & creator video recipe shelf: match 27 curated cooking videos (**Chef Wang / Magic Ingredients / Laofangu / Cunlv / J. Kenji López-Alt**) directly to your fridge, track your personal tweak notes, build store-grouped grocery lists, and sync `home-ledger-harness` receipts.**
+**Too tired to decide what to cook? Pick your energy level and how many pans you're willing to wash, and instantly get `≤3` fridge-matched cooking videos from your saved creators — no scrolling paralysis, no 20-step recipes, plus a 1-tap `#menu=` partner vote link and 3:4 PNG menu cards.**
 
-[![Live 4-Week Demo](https://img.shields.io/badge/Live_Demo-Interactive_Kitchen_Dashboard-1d4ed8?style=for-the-badge)](https://liyuk.github.io/low-friction-meals/)
-[![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-111827?style=for-the-badge)](https://github.com/Liyuk/low-friction-meals/releases/tag/v2.0.0)
-[![Python 3.12 Stdlib](https://img.shields.io/badge/Python_3.12-Stdlib_Only-047857?style=for-the-badge)](#quickstart)
-[![Strict TypeScript](https://img.shields.io/badge/TypeScript-Strict_Zero--CDN-3178c6?style=for-the-badge)](#quickstart)
-[![License: MIT](https://img.shields.io/badge/License-MIT-6d28d9?style=for-the-badge)](./LICENSE)
+> 👉 **[Open Web App (No Install Required · 100% Local & Offline)](https://liyuk.github.io/low-friction-meals/?lang=en)**
 
-[English](./README.md) · [简体中文](./README.zh-CN.md)
-
-👉 **[Explore the Live Bilingual Dashboard (`?lang=en` / `?lang=zh`, Zero CDN)](https://liyuk.github.io/low-friction-meals/?lang=en)**  
-📖 **[Project Story (`PROJECT_STORY.md`)](./docs/PROJECT_STORY.md)** · 🥢 **[Community & Creator Distillation](./docs/COMMUNITY_DISTILLATION.md)** · 🔍 **[Competitive Landscape](./docs/COMPETITIVE_LANDSCAPE.md)**
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [Share & Launch Kit](./docs/SHARE_KIT.md) · [Project Story](./docs/PROJECT_STORY.md)
 
 ---
 
-## Previews (Bilingual `中文 / EN` · `v2.0.0`)
+## 3 Everyday Workflows That Remove Weeknight Friction
 
-### 1. Tonight's Pick (`?tab=tonight&lang=en`)
-*Pick how tired you are (`Exhausted 10m / Normal 20m / Weekend 40m`) + pan limit (`0 / 1 / 2+ pans`) + tap fridge items to prioritize — shows the top 2–3 best-matched creator videos (`✅ All Ready` and spoiling items first), freezer backups, and one-click `"Cooked It"` with a 1-line tweak note.*
+### 1. 3-Second Tonight's Dinner Picker (Energy × Pans × 10s Fridge Setup)
+The hardest part of weeknight cooking isn't technique — it's deciding what to make with what's actually in your fridge before you give up and order takeout.
+- Pick two things: **how tired you are** (`Exhausted 10m / Normal 20m / Weekend 40m`) and **cleanup limit** (`0 / 1 / 2+ pans`).
+- Tap **⚡ 10s Fridge Setup** to toggle what you have on hand, or tap **expiring items** (like 1-day-left bok choy or tofu) to use them first.
+- Hard-capped at **≤ 3 picks** so you never freeze in choice overload — or tap **🎲 Lucky Pick** to let it choose one, with freezer backups & guilt-free takeout at the bottom.
 
-![Tonight's Pick English View](docs/screenshots/hero.webp)
+![Tonight's Dinner English View](docs/screenshots/hero.webp)
 
-### 2. Creator Video Recipe Shelf (`?tab=videos&lang=zh`)
-*27 curated dishes across **美食作家王刚 (Chef Wang)**, **小高姐 Magic Ingredients**, **老饭骨 (Laofangu)**, **村驴 (Cunlv)**, and **J. Kenji López-Alt** with strictly verified video URLs, live `cunlv-menu`-style fridge readiness (`✅ 家里全齐` / `🟡 仅缺 1 样` / `🔵 缺 2 样+`), 3-line steps, pitfall tips, editable personal tweak notes, custom video adding, and JSON export/import.*
+### 2. Shareable `#menu=` Partner Vote Link & 3:4 PNG Menu Cards
+End the daily *"What do you want for dinner?" / "I don't know, whatever"* loop without creating an account or installing an app:
+- **Two-Player `#menu=` Vote Link**: Click **📤 Share Menu** to pack your top 2–3 dinner candidates into a single URL hash. Your partner or roommate opens it, picks their favorite, and copies a 1-tap reply back to chat.
+- **3:4 Vertical PNG Menu Card**: Generate a clean 1080×1440 cookbook-style PNG card locally in your browser (for Tonight's Menu, a single dish, or your Weeknight Survival Top List) ready for WeChat, Xiaohongshu, or X.
+
+### 3. 27 Verified Creator Videos + Personal Tweak Notes + Grocery Checklist
+Curated **27 real dishes** from **Chef Wang (美食作家王刚)**, **Magic Ingredients (小高姐)**, **Laofangu (老饭骨)**, **Cunlv (村驴)**, and **J. Kenji López-Alt** with strictly verified video URLs:
+- Live fridge readiness badges (`✅ All Ready` / `🟡 Missing 1` with inline swaps / `🔵 Missing 2+`), assuming basic pantry staples (oil, salt, soy sauce, garlic) are already on hand.
+- Every card shows **3 concise steps**, a **real kitchen pitfall tip**, and an editable **My Tweak Note** saved locally — plus you can add your own YouTube/Bilibili links.
+- **My Fridge** tracks freezer backups, spoiling items, and a store-grouped, WeChat-copyable grocery checklist.
 
 ![Creator Video Recipe Shelf](docs/screenshots/video-shelf.webp)
-
-### 3. Fridge, Store-Grouped Grocery & `home-ledger-harness` Receipt Sync (`?tab=fridge&lang=zh`)
-*Track freezer backups, spoiling items, and coarse fridge stock alongside a store-grouped grocery list (`Trader Joe's`, `Uwajimaya`, `Costco`, `QFC`) and idempotent `$0.00`-reconciled `home-ledger-harness` receipt JSON import.*
 
 ![Fridge Grocery and Receipt Sync](docs/screenshots/fridge-ledger.webp)
 
 ---
 
-## What's Inside (`v2.0.0`)
+## For Developers & Advanced Usage
 
-1. **Creator Video Recipe Shelf & Fridge Matcher ([`src/low_friction_meals/video_shelf.py`](./src/low_friction_meals/video_shelf.py))**
-   - **27 real dishes** across 5 trusted creators with verified video URLs (`VERIFIED_VIDEO_URLS`).
-   - Canonical ingredient matching (`ings_norm` + default-ON *"Assume basic pantry seasonings on hand"*) instantly tags every dish as `✅ All Ready`, `🟡 Missing 1` (with inline swaps), or `🔵 Missing 2+`.
-   - Browser persistence (`localStorage` + JSON export/import) for custom Bilibili/YouTube videos, favorites, and personal seasoning tweak notes.
-2. **Coarse Kitchen Inventory & Meal Planner ([`inventory.py`](./src/low_friction_meals/inventory.py), [`planner.py`](./src/low_friction_meals/planner.py))**
-   - Keeps track of freezer quick meals (`>= 4` target), coarse fridge stock (`plenty | low | out`) with expiry alerts, a 3-item cap on weekend impulse treats (`Tier3CapError`), and <= 3 picks so weeknights never stall in decision fatigue.
-3. **100% Schema-Compatible `home-ledger-harness` Receipt Bridge ([`ledger_bridge.py`](./src/low_friction_meals/ledger_bridge.py))**
-   - Enforces `$0.00` line-item reconciliation, skips `cancelled_pair` & `daily_dining` slips, deduplicates idempotently by `(receipt_id, line_idx)`, and tags grocery checklists with `whitelist_prices.json` store anchors.
+[![Release v2.1.0](https://img.shields.io/badge/Release-v2.1.0-111827?style=flat-square)](https://github.com/Liyuk/low-friction-meals/releases/tag/v2.1.0)
+[![Python 3.12 Stdlib](https://img.shields.io/badge/Python_3.12-Stdlib_Only-047857?style=flat-square)](#for-developers--advanced-usage)
+[![Strict TypeScript](https://img.shields.io/badge/TypeScript-Strict_Zero--CDN-3178c6?style=flat-square)](#for-developers--advanced-usage)
+[![MIT License](https://img.shields.io/badge/License-MIT-6d28d9?style=flat-square)](./LICENSE)
 
----
-
-## Quickstart
-
-Requirements: **Python 3.12+** (zero pip dependencies) and **Node.js 24+** (`typescript` only).
+- **Zero External Runtime Dependencies**: Backend is 100% Python 3.12 standard library; frontend is strict, framework-free TypeScript compiled into a single zero-CDN HTML file (`docs/index.html`).
+- **`home-ledger-harness` `$0.00` Receipt Sync**: Import `receipt.schema.json` payloads in **My Fridge → ⚙️ Advanced Tools** or via CLI with strict `$0.00` line-item reconciliation, `cancelled_pair` / `daily_dining` filtering, and `(receipt_id, line_idx)` idempotency.
 
 ```bash
 git clone https://github.com/Liyuk/low-friction-meals.git
 cd low-friction-meals
 
-# 1. Install TypeScript devDependency & typecheck strict frontend
-npm ci
-npm run typecheck
-
-# 2. Build deterministic demo dataset & standalone docs/index.html, then run all tests
+# 1. Typecheck & build standalone docs/index.html
+npm ci && npm run typecheck
 python3 scripts/build_demo.py
-PYTHONPATH=src python3 -m unittest discover -s tests -v
 
-# 3. Query creator videos & kitchen state from CLI
-PYTHONPATH=src python3 -m low_friction_meals videos --pick --mood exhausted_10m --max-pans 1
-PYTHONPATH=src python3 -m low_friction_meals status
-PYTHONPATH=src python3 -m low_friction_meals restock
+# 2. Run all tests & verification gates
+python3 -m unittest discover -s tests -v
 PYTHONPATH=src python3 -m low_friction_meals verify
+
+# 3. Query creator videos & restock checklist from CLI
+PYTHONPATH=src python3 -m low_friction_meals videos --pick --mood exhausted_10m --max-pans 1
+PYTHONPATH=src python3 -m low_friction_meals restock
 ```
 
----
-
-## License
-
-MIT — see [`LICENSE`](./LICENSE).
+Further reading: [`PROJECT_STORY.md`](./docs/PROJECT_STORY.md) · [`COMMUNITY_DISTILLATION.md`](./docs/COMMUNITY_DISTILLATION.md) · [`COMPETITIVE_LANDSCAPE.md`](./docs/COMPETITIVE_LANDSCAPE.md) · [`LICENSE`](./LICENSE)

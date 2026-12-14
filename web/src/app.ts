@@ -1,15 +1,20 @@
-// Main browser application bootstrapper, bilingual router (?tab=...&lang=zh|en), and localStorage persistence
+// Main browser application bootstrapper, bilingual router (?tab=...&lang=zh|en), #menu= partner mode, and localStorage persistence
 
 interface Window {
   __LOW_FRICTION_MEALS_BUNDLE__?: DemoBundle;
 }
 
 const STORAGE_KEYS = {
-  lang: 'lfm_lang_v2',
+  lang: 'lfm_lang_v3',
+  theme: 'lfm_theme_v3',
+  pantry: 'lfm_pantry_v3',
+  logs: 'lfm_logs_v3',
   favorites: 'lfm_video_favorites_v2',
   tweaks: 'lfm_video_tweaks_v2',
   customVideos: 'lfm_custom_videos_v2',
 };
+
+const THEME_ORDER: ThemeId[] = ['warm-kitchen', 'clean-light', 'night-kitchen'];
 
 function loadJsonStorage<T>(key: string, fallback: T): T {
   try {
@@ -29,6 +34,14 @@ function saveJsonStorage(key: string, value: unknown): void {
   }
 }
 
+function removeStorageKey(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+}
+
 (function bootstrapApp(): void {
   const initialBundle = window.__LOW_FRICTION_MEALS_BUNDLE__;
   if (!initialBundle) return;
@@ -44,8 +57,31 @@ function saveJsonStorage(key: string, value: unknown): void {
     const params = new URLSearchParams(window.location.search);
     const l = params.get('lang');
     if (l === 'en' || l === 'zh') return l;
-    const saved = loadJsonStorage<string>(STORAGE_KEYS.lang, 'zh');
-    return saved === 'en' ? 'en' : 'zh';
+    try {
+      const savedRaw = window.localStorage.getItem(STORAGE_KEYS.lang);
+      if (savedRaw) {
+        const parsed = JSON.parse(savedRaw) as unknown;
+        if (parsed === 'en' || parsed === 'zh') return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    const navLang = (navigator.language || 'zh').toLowerCase();
+    return navLang.startsWith('zh') ? 'zh' : 'en';
+  }
+
+  function parseThemeFromStorage(): ThemeId {
+    const saved = loadJsonStorage<string>(STORAGE_KEYS.theme, 'warm-kitchen');
+    if (saved === 'clean-light' || saved === 'night-kitchen') return saved;
+    return 'warm-kitchen';
+  }
+
+  function applyThemeToDom(theme: ThemeId): void {
+    if (theme === 'warm-kitchen') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
   }
 
   function parseTabFromUrl(): TabId {
@@ -56,13 +92,23 @@ function saveJsonStorage(key: string, value: unknown): void {
     return 'tonight';
   }
 
+  const savedPantry = loadJsonStorage<PantryState | null>(STORAGE_KEYS.pantry, null);
+  const savedLogs = loadJsonStorage<MealLogEntry[] | null>(STORAGE_KEYS.logs, null);
   const initialFavs = new Set<string>(
-    loadJsonStorage<string[]>(STORAGE_KEYS.favorites, ['wang_tomato_egg', 'gaojie_tomato_egg_calibrated', 'kenji_souped_up_ramen'])
+    loadJsonStorage<string[]>(STORAGE_KEYS.favorites, [
+      'wang_tomato_egg',
+      'gaojie_tomato_egg_calibrated',
+      'kenji_souped_up_ramen',
+    ])
   );
   const initialTweaks = loadJsonStorage<Record<string, string>>(STORAGE_KEYS.tweaks, {});
   const initialCustom = loadJsonStorage<VideoRecipe[]>(STORAGE_KEYS.customVideos, []);
+  const initialTheme = parseThemeFromStorage();
+  applyThemeToDom(initialTheme);
 
-  function persistUserShelf(): void {
+  function persistAllState(): void {
+    saveJsonStorage(STORAGE_KEYS.pantry, ctx.state);
+    saveJsonStorage(STORAGE_KEYS.logs, ctx.logs);
     saveJsonStorage(STORAGE_KEYS.favorites, Array.from(ctx.favorites));
     saveJsonStorage(STORAGE_KEYS.tweaks, ctx.tweakNotes);
     saveJsonStorage(STORAGE_KEYS.customVideos, ctx.customRecipes);
@@ -70,10 +116,12 @@ function saveJsonStorage(key: string, value: unknown): void {
 
   const ctx: AppContext = {
     lang: parseLangFromUrlOrStorage(),
+    theme: initialTheme,
     activeTab: parseTabFromUrl(),
-    state: working.pantry_state,
+    fridgeSubTab: 'pantry',
+    state: savedPantry && Array.isArray(savedPantry.items) ? savedPantry : working.pantry_state,
     blocks: working.meal_blocks,
-    logs: working.meal_logs,
+    logs: Array.isArray(savedLogs) ? savedLogs : working.meal_logs,
     whitelist: working.whitelist_prices,
     config: working.kitchen_config,
     sampleLiveReceipt: working.sample_live_receipt,
@@ -91,6 +139,8 @@ function saveJsonStorage(key: string, value: unknown): void {
     maxPans: 1,
     selectedIngredients: new Set<string>(),
     assumeStaples: true,
+    luckyPickId: null,
+    showQuickFridge: false,
     videoSearch: '',
     videoCreatorFilter: 'all',
     videoMoodFilter: 'all',
@@ -101,13 +151,17 @@ function saveJsonStorage(key: string, value: unknown): void {
     cookingRecipeId: null,
     storeFilter: 'ALL',
     lastBridgeResult: null,
+    partnerMenu: decodePartnerMenuFromHash(window.location.hash),
     onStateMutated: (msg?: string) => {
-      persistUserShelf();
+      persistAllState();
       renderAll();
       if (msg) showToast(msg);
     },
     navigateTab: (tab) => {
       ctx.activeTab = tab;
+      if (tab === 'fridge' && ctx.fridgeSubTab === 'log') {
+        ctx.fridgeSubTab = 'pantry';
+      }
       const url = new URL(window.location.href);
       url.searchParams.set('tab', tab);
       url.searchParams.set('lang', ctx.lang);
@@ -121,6 +175,38 @@ function saveJsonStorage(key: string, value: unknown): void {
       url.searchParams.set('lang', lang);
       window.history.replaceState({}, '', url.toString());
       renderAll();
+    },
+    cycleTheme: () => {
+      const idx = THEME_ORDER.indexOf(ctx.theme);
+      const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+      ctx.theme = next;
+      applyThemeToDom(next);
+      saveJsonStorage(STORAGE_KEYS.theme, next);
+      syncHeader();
+      const label =
+        next === 'warm-kitchen'
+          ? tx(ctx.lang, '已切换：暖纸食谱', 'Theme: Warm Kitchen')
+          : next === 'clean-light'
+            ? tx(ctx.lang, '已切换：清新纯白', 'Theme: Clean Light')
+            : tx(ctx.lang, '已切换：深夜护眼', 'Theme: Late Night');
+      showToast(label);
+    },
+    resetDemo: () => {
+      working = cloneState();
+      ctx.state = working.pantry_state;
+      ctx.blocks = working.meal_blocks;
+      ctx.logs = working.meal_logs;
+      ctx.whitelist = working.whitelist_prices;
+      ctx.waterlineHistory = working.waterline_history;
+      ctx.lastBridgeResult = null;
+      ctx.storeFilter = 'ALL';
+      ctx.selectedIngredients.clear();
+      ctx.editingTweakId = null;
+      ctx.cookingRecipeId = null;
+      ctx.luckyPickId = null;
+      removeStorageKey(STORAGE_KEYS.pantry);
+      removeStorageKey(STORAGE_KEYS.logs);
+      ctx.onStateMutated(tx(ctx.lang, '已恢复初始演示冰箱状态', 'Reset kitchen demo to baseline'));
     },
   };
 
@@ -136,111 +222,90 @@ function saveJsonStorage(key: string, value: unknown): void {
   }
 
   function syncHeader(): void {
-    const wl = computeWaterlineStatus(ctx.state);
-    const t3 = getTier3Status(ctx.state);
-    const alerts = getExpiringAlerts(ctx.state, 3);
     const lang = ctx.lang;
 
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     document.title = tx(
       lang,
-      '低摩擦家常厨房 · 私藏视频菜谱 & 冰箱买菜调度',
-      'Low-Friction Home Kitchen · Creator Video Shelf & Fridge Matcher'
+      '今晚吃啥 · 不动脑厨房 & 27 道博主视频自动配菜',
+      "Tonight's Dinner · Creator Video Shelf & Fridge Matcher"
     );
 
     const titleTextEl = document.getElementById('headerBrandText');
     if (titleTextEl) {
-      titleTextEl.textContent = tx(lang, '低摩擦家常厨房', 'Low-Friction Home Kitchen');
+      titleTextEl.textContent = tx(lang, '今晚吃啥', "Tonight's Dinner");
     }
 
     const subEl = document.getElementById('headerSubText');
     if (subEl) {
       subEl.textContent = tx(
         lang,
-        '今晚少纠结 · 27 道博主视频自动配冰箱现有食材 · 顺手记手感、列买菜清单、同步超市小票',
-        'Less dinner guesswork · 27 creator videos matched to your fridge · tweak notes, grocery list & receipt sync'
-      );
-    }
-
-    const wlPill = document.getElementById('headerWaterlinePill');
-    if (wlPill) {
-      wlPill.className = `status-pill ${wl.ok ? 'ok' : 'warn'}`;
-      wlPill.textContent = tx(
-        lang,
-        `冷冻救急还能顶 ${wl.zero_thought_meals_remaining} 顿`,
-        `Freezer backups: ${wl.zero_thought_meals_remaining} meals`
-      );
-    }
-
-    const alertPill = document.getElementById('headerExpiringPill');
-    if (alertPill) {
-      alertPill.className = `status-pill ${alerts.length ? 'warn' : 'ok'}`;
-      alertPill.textContent = tx(
-        lang,
-        `${alerts.length} 样菜快放坏了`,
-        `${alerts.length} spoiling soon`
-      );
-    }
-
-    const t3Pill = document.getElementById('headerTier3Pill');
-    if (t3Pill) {
-      t3Pill.className = `status-pill ${t3.at_or_over_cap ? 'warn' : 'neutral'}`;
-      t3Pill.textContent = tx(
-        lang,
-        `周末想吃 ${t3.active_count}/${t3.max_items}`,
-        `Weekend treats ${t3.active_count}/${t3.max_items}`
+        '不动脑厨房 · 少洗锅 · 27 道博主视频自动配你家冰箱',
+        'Stop scrolling saved recipes · Pick energy & pans → get ≤3 creator videos from your fridge'
       );
     }
 
     const langBtn = document.getElementById('langToggleBtn');
     if (langBtn) {
-      langBtn.textContent = lang === 'zh' ? '中文 / EN' : 'EN / 中文';
+      langBtn.textContent = lang === 'zh' ? '中/EN' : 'EN/中';
     }
 
-    const resetBtn = document.getElementById('headerResetBtn');
-    if (resetBtn) {
-      resetBtn.textContent = tx(lang, '↺ 恢复默认', '↺ Reset Demo');
+    const themeBtn = document.getElementById('themeCycleBtn');
+    if (themeBtn) {
+      const themeIcon = ctx.theme === 'warm-kitchen' ? '🌅' : ctx.theme === 'clean-light' ? '☀️' : '🌙';
+      const themeLabel =
+        ctx.theme === 'warm-kitchen'
+          ? tx(lang, '暖纸食谱', 'Warm Kitchen')
+          : ctx.theme === 'clean-light'
+            ? tx(lang, '清新纯白', 'Clean Light')
+            : tx(lang, '深夜护眼', 'Late Night');
+      themeBtn.textContent = `${themeIcon} ${themeLabel}`;
     }
 
-    const bannerLeft = document.getElementById('demoBannerLeft');
-    if (bannerLeft) {
-      bannerLeft.innerHTML = tx(
-        lang,
-        '<strong>本地离线厨房助手：</strong>王刚 / 小高姐 / 老饭骨 / 村驴 / Kenji 视频自动对齐冰箱余量 · 数据全存在本地浏览器，支持导入 <code>home-ledger-harness</code> 超市小票',
-        '<strong>Local-First Home Kitchen:</strong> 27 verified creator videos matched to your fridge · Zero external CDN · Pure Python 3.12 + Strict TypeScript · Native <code>home-ledger-harness</code> receipt sync'
-      );
+    const shareLabel = document.getElementById('headerShareMenuLabel');
+    if (shareLabel) {
+      shareLabel.textContent = tx(lang, '甩给TA选', 'Share Menu');
     }
 
-    const bannerRight = document.getElementById('demoBannerRight');
-    if (bannerRight) {
-      bannerRight.textContent = tx(
-        lang,
-        `4 周演示账本 (${working.meta.as_of_date}) · 本地可编辑`,
-        `4-Week Seattle Demo (${working.meta.as_of_date}) · Seed ${working.meta.seed}`
-      );
-    }
-
-    const tabLabels: Record<TabId, string> = {
-      tonight: tx(lang, '1. 今晚吃啥', "1. Tonight's Pick"),
-      videos: tx(lang, '2. 视频收藏夹', '2. Video Recipe Shelf'),
-      fridge: tx(lang, '3. 冰箱与买菜', '3. Fridge & Grocery'),
-      log: tx(lang, '4. 试做复盘本', '4. Cooking Log'),
+    const tabLabels: Record<'tonight' | 'videos' | 'fridge', string> = {
+      tonight: tx(lang, '🍳 今晚吃啥', "🍳 Tonight's Dinner"),
+      videos: tx(lang, '📺 视频收藏', '📺 Video Shelf'),
+      fridge: tx(lang, '🧊 我家冰箱', '🧊 My Fridge'),
     };
 
+    const navEl = document.querySelector<HTMLElement>('nav.tabs');
+    if (navEl) {
+      navEl.style.display = ctx.partnerMenu ? 'none' : 'flex';
+    }
+
     document.querySelectorAll<HTMLButtonElement>('.tab-btn[data-tab]').forEach((btn) => {
-      const t = btn.getAttribute('data-tab') as TabId | null;
+      const t = btn.getAttribute('data-tab') as 'tonight' | 'videos' | 'fridge' | null;
       if (!t) return;
-      const active = t === ctx.activeTab;
+      const active = t === ctx.activeTab || (t === 'fridge' && ctx.activeTab === 'log');
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
       if (tabLabels[t]) btn.textContent = tabLabels[t];
     });
+
+    const footerNote = document.getElementById('footerPrivacyNote');
+    if (footerNote) {
+      footerNote.textContent = tx(
+        lang,
+        '100% 本地离线 · 零追踪 · 零广告 · 开源单文件',
+        '100% local offline · Zero tracking · Single-file open source'
+      );
+    }
   }
 
   function renderAll(): void {
     syncHeader();
     const container = document.getElementById('tabContent');
     if (!container) return;
+
+    if (ctx.partnerMenu) {
+      renderPartnerVoteView(container, ctx);
+      return;
+    }
 
     if (ctx.activeTab === 'tonight') {
       renderTonightTab(container, ctx);
@@ -264,29 +329,17 @@ function saveJsonStorage(key: string, value: unknown): void {
     ctx.setLang(ctx.lang === 'zh' ? 'en' : 'zh');
   });
 
-  document.getElementById('headerResetBtn')?.addEventListener('click', () => {
-    working = cloneState();
-    ctx.state = working.pantry_state;
-    ctx.blocks = working.meal_blocks;
-    ctx.logs = working.meal_logs;
-    ctx.whitelist = working.whitelist_prices;
-    ctx.waterlineHistory = working.waterline_history;
-    ctx.lastBridgeResult = null;
-    ctx.storeFilter = 'ALL';
-    ctx.selectedIngredients.clear();
-    ctx.editingTweakId = null;
-    ctx.cookingRecipeId = null;
-    ctx.onStateMutated(tx(ctx.lang, '已恢复 12-14 初始冰箱演示状态', 'Reset kitchen demo to 2026-12-14 baseline'));
+  document.getElementById('themeCycleBtn')?.addEventListener('click', () => {
+    ctx.cycleTheme();
   });
 
-  const themeSelect = document.getElementById('themeSelect') as HTMLSelectElement | null;
-  themeSelect?.addEventListener('change', () => {
-    const val = themeSelect.value;
-    if (val === 'classic') {
-      document.documentElement.removeAttribute('data-theme');
-    } else {
-      document.documentElement.setAttribute('data-theme', val);
-    }
+  document.getElementById('headerShareMenuBtn')?.addEventListener('click', () => {
+    openShareMenuModal(ctx);
+  });
+
+  window.addEventListener('hashchange', () => {
+    ctx.partnerMenu = decodePartnerMenuFromHash(window.location.hash);
+    renderAll();
   });
 
   renderAll();

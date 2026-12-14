@@ -127,11 +127,50 @@ function buildSampleCancelledPayload(): HomeLedgerPayload {
 
 let draftReceiptText = '';
 
+function renderFridgeSubnavHtml(ctx: AppContext): string {
+  const isPantry = ctx.activeTab === 'fridge' && ctx.fridgeSubTab === 'pantry';
+  const isLog = ctx.activeTab === 'log';
+  const isAdv = ctx.activeTab === 'fridge' && ctx.fridgeSubTab === 'advanced';
+  return `
+    <div class="subnav-bar" role="tablist" aria-label="${escapeHtml(tx(ctx.lang, '冰箱子菜单', 'Fridge Sub-views'))}">
+      <button type="button" class="subnav-btn ${isPantry ? 'active' : ''}" data-fridge-sub="pantry">
+        🧊 ${tx(ctx.lang, '库存与买菜', 'Pantry & Grocery')}
+      </button>
+      <button type="button" class="subnav-btn ${isLog ? 'active' : ''}" data-tab="log" data-fridge-sub="log">
+        📓 ${tx(ctx.lang, '做菜手账', 'Cooking Journal')}
+      </button>
+      <button type="button" class="subnav-btn ${isAdv ? 'active' : ''}" data-fridge-sub="advanced">
+        ⚙️ ${tx(ctx.lang, '高级工具', 'Advanced Tools')}
+      </button>
+    </div>
+  `;
+}
+
+function bindFridgeSubnavEvents(container: HTMLElement, ctx: AppContext): void {
+  container.querySelectorAll<HTMLButtonElement>('button[data-fridge-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sub = btn.getAttribute('data-fridge-sub') as FridgeSubTab | null;
+      if (!sub) return;
+      if (sub === 'log') {
+        ctx.navigateTab('log');
+      } else {
+        ctx.fridgeSubTab = sub;
+        if (ctx.activeTab !== 'fridge') {
+          ctx.navigateTab('fridge');
+        } else {
+          ctx.onStateMutated();
+        }
+      }
+    });
+  });
+}
+
 function renderFridgeTab(container: HTMLElement, ctx: AppContext): void {
   if (!draftReceiptText) {
     draftReceiptText = JSON.stringify(ctx.sampleLiveReceipt, null, 2);
   }
 
+  const subnavHtml = renderFridgeSubnavHtml(ctx);
   const wl = computeWaterlineStatus(ctx.state);
   const t3 = getTier3Status(ctx.state);
   const alerts = getExpiringAlerts(ctx.state, 3);
@@ -507,7 +546,43 @@ function renderFridgeTab(container: HTMLElement, ctx: AppContext): void {
     </div>
   `;
 
-  container.innerHTML = overviewCards + grocerySectionHtml + receiptBridgeHtml + pantryGridHtml;
+  const advancedToolsHtml = `
+    <details id="advancedToolsDrawer" class="panel advanced-drawer" ${ctx.fridgeSubTab === 'advanced' ? 'open' : ''}>
+      <summary class="advanced-summary">
+        <span>⚙️ ${tx(ctx.lang, '高级工具 · 小票导入、数据备份与恢复示例', 'Advanced Tools · Receipt Sync, Backup & Reset Demo')}</span>
+        <span class="badge b-gray mono">${ctx.state.ingested_receipts.length} ${tx(ctx.lang, '张小票', 'receipts')}</span>
+      </summary>
+      <div class="advanced-body">
+        <div class="advanced-backup-row">
+          <div>
+            <strong>${tx(ctx.lang, '厨房数据备份与恢复', 'Backup & Demo Reset')}</strong>
+            <p class="panel-sub">${tx(
+              ctx.lang,
+              '所有冰箱库存、手账与收藏均保存在本地浏览器；可随时导出备份或恢复初始演示数据。',
+              'All fridge stock, journal & favorites live locally in your browser. Export anytime or reset demo.'
+            )}</p>
+          </div>
+          <div class="header-controls">
+            <button type="button" class="btn-secondary" id="exportKitchenBackupBtn">⬇ ${tx(ctx.lang, '导出厨房 JSON', 'Export Kitchen JSON')}</button>
+            <label class="btn-secondary" style="cursor:pointer;">
+              ⬆ ${tx(ctx.lang, '导入厨房 JSON', 'Import Kitchen JSON')}
+              <input type="file" id="importKitchenBackupFile" accept="application/json,.json" style="display:none;" />
+            </label>
+            <button type="button" class="btn-secondary" id="resetDemoBtn">↺ ${tx(ctx.lang, '恢复示例数据', 'Reset Demo')}</button>
+          </div>
+        </div>
+        ${receiptBridgeHtml}
+      </div>
+    </details>
+  `;
+
+  if (ctx.fridgeSubTab === 'advanced') {
+    container.innerHTML = subnavHtml + advancedToolsHtml;
+  } else {
+    container.innerHTML = subnavHtml + overviewCards + grocerySectionHtml + pantryGridHtml + advancedToolsHtml;
+  }
+
+  bindFridgeSubnavEvents(container, ctx);
 
   container.querySelector('#jumpTonightSpoilingBtn')?.addEventListener('click', () => {
     ctx.selectedIngredients.clear();
@@ -556,22 +631,84 @@ function renderFridgeTab(container: HTMLElement, ctx: AppContext): void {
   });
 
   container.querySelector('#copyRestockBtn')?.addEventListener('click', () => {
-    const lines: string[] = [];
+    const lines: string[] = [tx(ctx.lang, '🛒 今晚顺路买菜清单：', '🛒 Grocery Checklist:')];
+    let hasAny = false;
     for (const grp of visibleGroups) {
       const unchecked = grp.items.filter((i) => !checkedSet.has(i.item_id));
       if (!unchecked.length) continue;
-      lines.push(`## ${grp.store} (${fmtUsd(grp.est_total_usd)})`);
-      for (const it of unchecked) {
-        const p = it.baseline_price_usd !== null ? ` · ${fmtUsd(it.baseline_price_usd)} ${it.price_unit}` : '';
-        lines.push(`- [ ] ${tx(ctx.lang, it.name_zh, it.name_en)}${p} [${it.priority_label}]`);
-      }
+      hasAny = true;
       lines.push('');
+      lines.push(`📍 ${grp.store}（${tx(ctx.lang, '预计', 'est.')} ${fmtUsd(grp.est_total_usd)}）`);
+      for (const it of unchecked) {
+        const p = it.baseline_price_usd !== null ? ` · ${fmtUsd(it.baseline_price_usd)}` : '';
+        lines.push(`▫️ ${tx(ctx.lang, it.name_zh, it.name_en)}${p}`);
+      }
     }
-    const text = lines.join('\n').trim() || tx(ctx.lang, '清单已经全部勾完！', 'All items checked off!');
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      void navigator.clipboard.writeText(text);
-    }
-    ctx.onStateMutated(tx(ctx.lang, '已复制未买清单到剪贴板！', 'Copied unchecked grocery list!'));
+    const text = hasAny ? lines.join('\n').trim() : tx(ctx.lang, '✅ 清单已经全部买齐啦！', '✅ All items checked off!');
+    copyTextWithFallback(text);
+    ctx.onStateMutated(tx(ctx.lang, '已复制微信买菜清单！', 'Copied WeChat-friendly grocery list!'));
+  });
+
+  container.querySelector('#resetDemoBtn')?.addEventListener('click', () => {
+    ctx.resetDemo();
+  });
+
+  container.querySelector('#exportKitchenBackupBtn')?.addEventListener('click', () => {
+    const payload = {
+      exported_at: new Date().toISOString(),
+      version: '2.1.0',
+      pantry_state: ctx.state,
+      meal_logs: ctx.logs,
+      favorites: Array.from(ctx.favorites),
+      tweak_notes: ctx.tweakNotes,
+      custom_videos: ctx.customRecipes,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tonights-dinner-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    ctx.onStateMutated(tx(ctx.lang, '已导出厨房完整备份 JSON', 'Exported kitchen backup JSON'));
+  });
+
+  container.querySelector<HTMLInputElement>('#importKitchenBackupFile')?.addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}')) as {
+          pantry_state?: PantryState;
+          meal_logs?: MealLogEntry[];
+          favorites?: string[];
+          tweak_notes?: Record<string, string>;
+          custom_videos?: VideoRecipe[];
+        };
+        if (parsed.pantry_state && Array.isArray(parsed.pantry_state.items)) {
+          ctx.state = parsed.pantry_state;
+        }
+        if (Array.isArray(parsed.meal_logs)) {
+          ctx.logs = parsed.meal_logs;
+        }
+        if (Array.isArray(parsed.favorites)) {
+          ctx.favorites = new Set(parsed.favorites.map(String));
+        }
+        if (parsed.tweak_notes && typeof parsed.tweak_notes === 'object') {
+          ctx.tweakNotes = parsed.tweak_notes;
+        }
+        if (Array.isArray(parsed.custom_videos)) {
+          ctx.customRecipes = parsed.custom_videos;
+        }
+        ctx.onStateMutated(tx(ctx.lang, '已恢复厨房备份数据！', 'Restored kitchen backup!'));
+      } catch {
+        ctx.onStateMutated(tx(ctx.lang, '备份文件格式无效', 'Invalid backup JSON file'));
+      }
+    };
+    reader.readAsText(file);
   });
 
   const editor = container.querySelector<HTMLTextAreaElement>('#receiptJsonEditor');

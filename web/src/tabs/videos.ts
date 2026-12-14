@@ -116,7 +116,8 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
           <button type="button" class="btn-primary-sm" id="toggleAddVideoBtn">
             ${ctx.showAddVideoForm ? tx(ctx.lang, '收起添加表单', 'Close Form') : tx(ctx.lang, '+ 添加我的私藏视频', '+ Add My Video')}
           </button>
-          <button type="button" class="btn-secondary" id="exportShelfBtn">${tx(ctx.lang, '导出收藏夹 JSON', 'Export JSON')}</button>
+          <button type="button" class="btn-secondary" id="exportTopCardBtn">🖼️ ${tx(ctx.lang, '生成 TOP 榜海报', 'Top Menu Card')}</button>
+          <button type="button" class="btn-secondary" id="exportShelfBtn">${tx(ctx.lang, '导出 JSON', 'Export JSON')}</button>
           <label class="btn-secondary" style="cursor:pointer;">
             ${tx(ctx.lang, '导入 JSON', 'Import JSON')}
             <input type="file" id="importShelfFile" accept="application/json,.json" style="display:none;" />
@@ -252,7 +253,7 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
 
   const gridHtml = filtered.length
     ? `<div class="videos-grid">${filtered
-        .map((row) => renderRecipeCardHtml(row.recipe, row.match, ctx, { showDelete: true }))
+        .map((row) => renderRecipeCardHtml(row.recipe, row.match, ctx, { showDelete: true, expandDetails: true }))
         .join('')}</div>`
     : `
       <div class="panel">
@@ -278,6 +279,12 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
   container.querySelector('#toggleAddVideoBtn')?.addEventListener('click', () => {
     ctx.showAddVideoForm = !ctx.showAddVideoForm;
     ctx.onStateMutated();
+  });
+
+  container.querySelector('#exportTopCardBtn')?.addEventListener('click', () => {
+    const favList = allRecipes.filter((r) => ctx.favorites.has(r.recipe_id));
+    const topRecipes = (favList.length >= 3 ? favList : filtered.map((f) => f.recipe)).slice(0, 3);
+    openShareCardModal(ctx, 'top', topRecipes.length ? topRecipes : allRecipes.slice(0, 3));
   });
 
   container.querySelector('#cancelAddVideoBtn')?.addEventListener('click', () => {

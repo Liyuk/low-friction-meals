@@ -2,6 +2,22 @@
 
 All notable changes to `low-friction-meals` are documented in this file.
 
+## [2.1.0] - 2026-12-14
+
+### Added
+- **Human-First Cookbook UI & 3-Second Above-the-Fold Layout (`web/styles.css`, `web/themes.css`)**:
+  - Default **Warm Kitchen (`暖纸食谱`)** theme alongside **Clean Light** and **Late Night (`深夜护眼`)** themes, plus OpenGraph / Twitter Card metadata and inline SVG favicon in `docs/index.html`.
+  - Tightened header and control bar spacing so all `<= 3` dinner cards and their action buttons fit cleanly above the fold (`1440×900`) and render with zero horizontal overflow on mobile (`390×844`).
+- **10-Second Fridge Setup & Lucky Pick (`web/src/tabs/tonight.ts`)**:
+  - Added **⚡ 10s Fridge Setup (`10秒配我的冰箱`)** drawer to toggle common ingredients or clear demo stock cleanly, persisted in `localStorage`.
+  - Added **🎲 Lucky Pick (`盲抽 1 道`)** randomizer button when even 3 choices feel like too much.
+- **Zero-Backend Viral Sharing Engine (`web/src/share.ts`)**:
+  - **Two-Player `#menu=` Partner Vote Mode**: Pack 1–3 dinner candidates into a URL hash (`#menu=...`) with optional sender name & note, plus a 1-tap **"✓ 就吃这道！复制回执发给 TA"** reply flow.
+  - **Native `<canvas>` 3:4 PNG Menu Card Generator**: Client-side 1080×1440 cookbook poster export for Tonight's Menu, a single recipe, or your Weeknight Survival Top List (`#exportTopCardBtn`).
+- **Streamlined Navigation & Distribution Pack**:
+  - Consolidated top navigation into 3 everyday tabs (`🍳 今晚吃啥`, `📺 视频收藏`, `🧊 我家冰箱`), tucking `📓 做菜手账` and `⚙️ 高级工具` (receipt bridge + backup/reset) cleanly under `我家冰箱`.
+  - Added `docs/SHARE_KIT.md` with ready-to-copy templates for Xiaohongshu/Jike, WeChat, Show HN, Reddit, and X.
+
 ## [2.0.0] - 2026-12-14
 
 ### Added

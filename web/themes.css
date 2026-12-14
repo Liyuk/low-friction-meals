@@ -1,44 +1,58 @@
-/* Additional Lightweight Appearance Themes */
-[data-theme="warm-paper"] {
-  --bg: #f8f5ef;
-  --surface: #fffdf8;
-  --surface-2: #f3ede2;
-  --text: #27221c;
-  --muted: #6c6257;
-  --border: #e4dccf;
-  --primary: #b45309;
-  --primary-soft: #fef3c7;
+/* Additional Lightweight Appearance Themes (Default in :root is warm-kitchen) */
+[data-theme="clean-light"] {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f1f4f8;
+  --text: #111827;
+  --muted: #5b6474;
+  --border: #dfe4ec;
+  --primary: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --green: #047857;
+  --green-soft: #ecfdf5;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --red: #b91c1c;
+  --red-soft: #fef2f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
 }
 
-[data-theme="dark-slate"] {
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --surface-2: #283548;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --border: #334155;
-  --primary: #60a5fa;
-  --primary-soft: rgba(59, 130, 246, 0.16);
-  --green: #34d399;
-  --green-soft: rgba(16, 185, 129, 0.15);
+[data-theme="night-kitchen"] {
+  --bg: #141210;
+  --surface: #1f1b18;
+  --surface-2: #2a241f;
+  --text: #f3ede6;
+  --muted: #a89d91;
+  --border: #3a322b;
+  --primary: #e07a47;
+  --primary-soft: rgba(224, 122, 71, 0.16);
+  --green: #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.14);
   --amber: #fbbf24;
-  --amber-soft: rgba(245, 158, 11, 0.16);
+  --amber-soft: rgba(251, 191, 36, 0.14);
   --red: #f87171;
-  --red-soft: rgba(239, 68, 68, 0.16);
+  --red-soft: rgba(248, 113, 113, 0.14);
   --purple: #c084fc;
-  --purple-soft: rgba(168, 85, 247, 0.16);
+  --purple-soft: rgba(192, 132, 252, 0.14);
 }
 
-[data-theme="dark-slate"] .inv-item.is-urgent {
+[data-theme="night-kitchen"] .inv-item.is-urgent {
   background: rgba(245, 158, 11, 0.08);
   border-color: #f59e0b;
 }
 
-[data-theme="dark-slate"] .pitfall-box {
+[data-theme="night-kitchen"] .pitfall-box {
   color: #fde68a;
+  background: rgba(245, 158, 11, 0.12);
 }
 
-[data-theme="dark-slate"] .btn-primary,
-[data-theme="dark-slate"] .btn-primary-sm {
-  color: #0f172a;
+[data-theme="night-kitchen"] .btn-primary,
+[data-theme="night-kitchen"] .btn-primary-sm,
+[data-theme="night-kitchen"] .btn-lucky {
+  color: #141210;
+}
+
+[data-theme="night-kitchen"] .partner-banner {
+  background: linear-gradient(135deg, #2a211b, #1f1b18);
 }

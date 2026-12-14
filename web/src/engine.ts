@@ -685,7 +685,7 @@ function cookVideoRecipeInBrowser(ctx: AppContext, recipe: VideoRecipe, tweakNot
 
   ctx.logs.push({
     log_id: `log_video_${ctx.logs.length + 1}`,
-    date: ctx.state.as_of_date,
+    date: new Date().toISOString().slice(0, 10),
     meal_slot: 'dinner',
     block_id: recipe.recipe_id,
     block_name_en: recipe.title_en,
@@ -722,7 +722,7 @@ function cookFreezerBackupInBrowser(ctx: AppContext, itemId: string): string {
   deductServingsInBrowser(ctx.state, item.item_id, 1.0);
   ctx.logs.push({
     log_id: `log_freezer_${ctx.logs.length + 1}`,
-    date: ctx.state.as_of_date,
+    date: new Date().toISOString().slice(0, 10),
     meal_slot: 'dinner',
     block_id: item.item_id,
     block_name_en: item.name_en,
@@ -739,6 +739,67 @@ function cookFreezerBackupInBrowser(ctx: AppContext, itemId: string): string {
     total_minutes: 8,
   });
   return tx(ctx.lang, `已记录「${item.name_zh}」，扣减 1 顿冷冻存货`, `Logged ${item.name_en} (-1 freezer meal)`);
+}
+
+function clearFridgeToEmptyInBrowser(state: PantryState): void {
+  for (const item of state.items) {
+    item.stock_state = 'out';
+    item.servings_remaining = 0;
+  }
+}
+
+function getItemsMatchingToken(ctx: AppContext, token: string): PantryItem[] {
+  const matched: PantryItem[] = [];
+  for (const item of ctx.state.items) {
+    const toks = new Set<string>(ctx.pantryIdToTokens[item.item_id] || []);
+    for (const tag of item.tags) {
+      for (const mapped of ctx.pantryTagToTokens[tag] || []) {
+        toks.add(mapped);
+      }
+      toks.add(tag);
+    }
+    if (toks.has(token)) {
+      matched.push(item);
+    }
+  }
+  return matched;
+}
+
+function toggleQuickIngredientInBrowser(ctx: AppContext, token: string): boolean {
+  const matching = getItemsMatchingToken(ctx, token);
+  const currentlyAvailable = matching.some((i) => i.stock_state !== 'out' && i.servings_remaining > 0);
+  if (currentlyAvailable) {
+    for (const item of matching) {
+      item.stock_state = 'out';
+      item.servings_remaining = 0;
+    }
+    return false;
+  }
+  if (matching.length > 0) {
+    const primary = matching[0];
+    primary.stock_state = 'plenty';
+    primary.servings_remaining = Math.max(4, primary.servings_remaining);
+    return true;
+  }
+  const info = ctx.ingredientCatalog[token];
+  const isFreezer = token === 'dumpling' || token === 'instant_ramen';
+  if (!ctx.pantryTagToTokens[token]) {
+    ctx.pantryTagToTokens[token] = [token];
+  }
+  ctx.state.items.push({
+    item_id: `quick_${token}`,
+    name_zh: info ? info.zh : token,
+    name_en: info ? info.en : token,
+    tier: isFreezer ? 1 : 2,
+    slot_role: isFreezer ? 'instant_meal' : 'produce_easy',
+    stock_state: 'plenty',
+    servings_remaining: 4,
+    prep_friction: 'rinse_only',
+    prep_window_days: isFreezer ? 90 : 7,
+    unit_cost_usd: 1.5,
+    tags: [token],
+  });
+  return true;
 }
 
 function getWhitelistSkus(whitelist: WhitelistPricesData): WhitelistSku[] {

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "low-friction-meals"
-version = "2.0.0"
+version = "2.1.0"
 description = "Local-first home kitchen scheduler: 27-dish creator video recipe shelf with fridge ingredient matching, personal tweak notes, store-grouped grocery lists, and home-ledger-harness receipt sync."
 readme = "README.md"
 requires-python = ">=3.12"

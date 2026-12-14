@@ -1,10 +1,30 @@
-// Tab 1: 今晚吃啥 / Tonight's Pick — Mood + Pan limit + Fridge Chips -> Top 2-3 Creator Video Picks + Freezer Backups
+// Tab 1: 今晚吃啥 / Tonight's Pick — 3-Second First Screen, 10s Quick Fridge, Lucky Pick & <=3 Scannable Cards
+
+const QUICK_FRIDGE_TOKENS: Array<{ token: string; zh: string; en: string }> = [
+  { token: 'egg', zh: '鸡蛋', en: 'Eggs' },
+  { token: 'tomato', zh: '番茄', en: 'Tomato' },
+  { token: 'bok_choy', zh: '青菜/上海青', en: 'Bok Choy' },
+  { token: 'firm_tofu', zh: '豆腐', en: 'Tofu' },
+  { token: 'cooked_rice', zh: '隔夜米饭', en: 'Cooked Rice' },
+  { token: 'noodles', zh: '挂面/面条', en: 'Noodles' },
+  { token: 'instant_ramen', zh: '方便面', en: 'Instant Ramen' },
+  { token: 'pork_belly', zh: '五花肉', en: 'Pork Belly' },
+  { token: 'chicken_thigh', zh: '鸡腿肉', en: 'Chicken Thigh' },
+  { token: 'potato', zh: '土豆', en: 'Potato' },
+  { token: 'shiitake_mushroom', zh: '香菇', en: 'Shiitake' },
+  { token: 'dumpling', zh: '冷冻饺子', en: 'Frozen Gyoza' },
+  { token: 'shrimp', zh: '虾仁', en: 'Shrimp' },
+  { token: 'ground_beef', zh: '牛肉末', en: 'Ground Beef' },
+  { token: 'spaghetti', zh: '意大利面', en: 'Spaghetti' },
+  { token: 'onion', zh: '洋葱', en: 'Onion' },
+  { token: 'scallion', zh: '葱姜蒜', en: 'Scallion/Garlic' },
+];
 
 function renderRecipeCardHtml(
   recipe: VideoRecipe,
   match: RecipeFridgeMatch,
   ctx: AppContext,
-  opts: { rankIdx?: number; showDelete?: boolean }
+  opts: { rankIdx?: number; showDelete?: boolean; expandDetails?: boolean; isLucky?: boolean }
 ): string {
   const isFav = ctx.favorites.has(recipe.recipe_id);
   const customNote = ctx.tweakNotes[recipe.recipe_id];
@@ -19,7 +39,6 @@ function renderRecipeCardHtml(
   const steps = ctx.lang === 'zh' ? recipe.steps_zh : recipe.steps_en;
   const pitfall = ctx.lang === 'zh' ? recipe.pitfall_zh : recipe.pitfall_en;
   const mainTitle = ctx.lang === 'zh' ? recipe.title_zh : recipe.title_en;
-  const subTitle = ctx.lang === 'zh' ? recipe.title_en : recipe.title_zh;
   const creatorName = ctx.lang === 'zh' ? recipe.creator_zh : recipe.creator_en;
 
   const ingChips = recipe.core_ingredients
@@ -32,7 +51,7 @@ function renderRecipeCardHtml(
     .join(' · ');
 
   const expiringCallout = match.expiring_hits.length
-    ? `<div class="rescue-box">🔥 ${tx(ctx.lang, '顺手消耗快过期食材：', 'Uses spoiling items: ')}${escapeHtml(
+    ? `<div class="rescue-box">🔥 ${tx(ctx.lang, '顺手消耗：', 'Uses soon: ')}${escapeHtml(
         match.expiring_hits
           .map((e) => `${tx(ctx.lang, e.name_zh, e.name_en)} (${tx(ctx.lang, `剩${e.days_left ?? 1}天`, `${e.days_left ?? 1}d`)})`)
           .join('、')
@@ -57,7 +76,7 @@ function renderRecipeCardHtml(
           <button type="button" class="link-btn" data-edit-tweak="${escapeHtml(recipe.recipe_id)}">${activeNote ? tx(ctx.lang, '修改', 'Edit') : tx(ctx.lang, '+ 记一句', '+ Add note')}</button>
         </div>
         <div class="tweak-body ${activeNote ? '' : 'is-empty'}">
-          ${activeNote ? escapeHtml(activeNote) : escapeHtml(tx(ctx.lang, '还没记笔记——下次做完顺手写一句咸淡或火候微调', 'No tweak note yet — save your seasoning or timing tweak after cooking'))}
+          ${activeNote ? escapeHtml(activeNote) : escapeHtml(tx(ctx.lang, '还没记笔记——下次做完顺手写一句咸淡或火候微调', 'No tweak note yet — save your seasoning tweak after cooking'))}
         </div>
       </div>
     `;
@@ -75,18 +94,18 @@ function renderRecipeCardHtml(
     `
     : '';
 
-  const rankPrefix = opts.rankIdx !== undefined ? `${opts.rankIdx + 1}. ` : '';
+  const detailsOpen = opts.expandDetails || isEditing ? 'open' : '';
 
   return `
-    <article class="pick-card ${opts.rankIdx === 0 ? 'top-pick' : ''}" data-recipe-card="${escapeHtml(recipe.recipe_id)}">
-      <div>
+    <article class="pick-card ${opts.rankIdx === 0 ? 'top-pick' : ''} ${opts.isLucky ? 'is-lucky' : ''}" data-recipe-card="${escapeHtml(recipe.recipe_id)}" data-creator="${escapeHtml(recipe.creator_id)}">
+      <div class="card-main-body">
+        ${opts.isLucky ? `<div class="lucky-ribbon">🎲 ${tx(ctx.lang, '盲抽选中！今晚就吃它', 'Lucky Pick! Tonight’s Winner')}</div>` : ''}
         <div class="card-top-row">
           <div class="badge-row">
             <span class="creator-pill ${creatorBadgeCls(recipe.creator_id)}">${escapeHtml(creatorName)}</span>
             <span class="badge ${badgeCls}">${escapeHtml(matchBadge)}</span>
             <span class="badge b-gray">${recipe.total_minutes} ${tx(ctx.lang, '分钟', 'min')}</span>
             <span class="badge b-gray">${escapeHtml(panLabel(recipe.pans_required, ctx.lang))}</span>
-            ${!recipe.knife_required ? `<span class="badge b-green">${tx(ctx.lang, '不用刀', 'No knife')}</span>` : ''}
           </div>
           <div class="card-icon-actions">
             <button type="button" class="star-btn ${isFav ? 'is-fav' : ''}" data-toggle-fav="${escapeHtml(recipe.recipe_id)}" aria-label="${escapeHtml(tx(ctx.lang, '收藏菜谱', 'Toggle favorite'))}" title="${escapeHtml(tx(ctx.lang, '收藏', 'Favorite'))}">${isFav ? '★' : '☆'}</button>
@@ -98,29 +117,34 @@ function renderRecipeCardHtml(
           </div>
         </div>
 
-        <h3 class="pick-title">${rankPrefix}${escapeHtml(mainTitle)}</h3>
-        <p class="pick-title-zh">${escapeHtml(subTitle)}</p>
+        <h3 class="pick-title">${escapeHtml(mainTitle)}</h3>
 
         <div class="ing-chip-row">${ingChips}</div>
-        ${missingHints ? `<div class="sub-hint">🔄 ${tx(ctx.lang, '手边替代：', 'Swap tip: ')}${escapeHtml(missingHints)}</div>` : ''}
+        ${missingHints ? `<div class="sub-hint">🔄 ${tx(ctx.lang, '手边替代：', 'Swap: ')}${escapeHtml(missingHints)}</div>` : ''}
+        ${expiringCallout}
 
-        <ol class="recipe-steps">
-          ${steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
-        </ol>
+        ${pitfall ? `<div class="pitfall-box">💡 <strong>${tx(ctx.lang, '防翻车：', 'Tip: ')}</strong>${escapeHtml(pitfall)}</div>` : ''}
 
-        ${pitfall ? `<div class="pitfall-box">💡 <strong>${tx(ctx.lang, '防翻车关键：', 'Key Tip: ')}</strong>${escapeHtml(pitfall)}</div>` : ''}
+        <details class="steps-details" ${detailsOpen}>
+          <summary class="steps-summary">${tx(ctx.lang, '3 步做法 & 我的手感笔记', '3 Quick Steps & My Tweak Note')}</summary>
+          <ol class="recipe-steps">
+            ${steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
+          </ol>
+          ${tweakHtml}
+        </details>
       </div>
 
       <div class="card-footer-stack">
-        ${expiringCallout}
-        ${tweakHtml}
         ${cookPromptHtml}
         <div class="card-cta-row">
           <a class="btn-video" href="${escapeHtml(recipe.video_url)}" target="_blank" rel="noopener noreferrer">
-            ▶ ${tx(ctx.lang, '打开视频', 'Watch Video')}
+            ▶ ${tx(ctx.lang, '看视频', 'Video')}
           </a>
           <button type="button" class="btn-primary" data-start-cook="${escapeHtml(recipe.recipe_id)}">
-            ✓ ${tx(ctx.lang, '做了这道菜', 'Cooked It')}
+            ✓ ${tx(ctx.lang, '就吃这个', 'Cooked It')}
+          </button>
+          <button type="button" class="btn-card-share" data-card-recipe="${escapeHtml(recipe.recipe_id)}" title="${escapeHtml(tx(ctx.lang, '生成单菜海报图', 'Export PNG Card'))}">
+            🖼️ ${tx(ctx.lang, '出图', 'Card')}
           </button>
         </div>
       </div>
@@ -194,6 +218,15 @@ function bindRecipeCardEvents(container: HTMLElement, ctx: AppContext): void {
     });
   });
 
+  container.querySelectorAll<HTMLButtonElement>('button[data-card-recipe]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rid = btn.getAttribute('data-card-recipe');
+      if (!rid) return;
+      const recipe = getAllVideoRecipes(ctx).find((r) => r.recipe_id === rid);
+      if (recipe) openShareCardModal(ctx, 'single', [recipe]);
+    });
+  });
+
   container.querySelectorAll<HTMLButtonElement>('button[data-delete-custom]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const rid = btn.getAttribute('data-delete-custom');
@@ -207,65 +240,13 @@ function bindRecipeCardEvents(container: HTMLElement, ctx: AppContext): void {
 
 function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
   const wl = computeWaterlineStatus(ctx.state);
-  const alerts = getExpiringAlerts(ctx.state, 3);
-  const result = pickTonightVideosInBrowser(ctx);
-  const picks = result;
+  const picks = pickTonightVideosInBrowser(ctx);
 
   const freezerItems = ctx.state.items.filter(
     (i) => i.tier === 1 && i.stock_state !== 'out' && i.servings_remaining > 0
   );
 
-  const homeLogs = ctx.logs.filter((l) => l.block_id !== 'low_spec_takeout');
-  const avgHomeCost = homeLogs.length
-    ? homeLogs.reduce((s, l) => s + l.est_meal_cost_usd, 0) / homeLogs.length
-    : 0;
-  const takeoutBase = ctx.config.takeout_baseline_usd || 22.5;
-  const totalSaved = Math.max(0, (takeoutBase - avgHomeCost) * homeLogs.length);
-
-  const freezerDesc = freezerItems.length
-    ? freezerItems
-        .map((i) => `${tx(ctx.lang, i.name_zh, i.name_en)} (${Math.round(i.servings_remaining)}${tx(ctx.lang, '顿', '')})`)
-        .join(' · ')
-    : tx(ctx.lang, '冷冻救急已经见底，去买菜清单补一袋煎饺吧', 'Freezer backups empty — pick up gyoza or ramen');
-
-  const kpisHtml = `
-    <div class="kpi-grid kpi-grid-3">
-      <div class="kpi-card">
-        <div class="kpi-label">${tx(ctx.lang, '冷冻救急还剩几顿', 'Freezer Backups')}</div>
-        <div class="kpi-val mono" style="color:${wl.ok ? 'var(--green)' : 'var(--amber)'}">
-          ${tx(ctx.lang, `还能顶 ${wl.zero_thought_meals_remaining} 顿`, `${wl.zero_thought_meals_remaining} meals left`)}
-        </div>
-        <div class="kpi-sub">${escapeHtml(freezerDesc)}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">${tx(ctx.lang, '这几样菜快放坏了', 'Spoiling Soon')}</div>
-        <div class="kpi-val mono" style="color:${alerts.length ? 'var(--amber)' : 'var(--green)'}">
-          ${alerts.length} ${tx(ctx.lang, '样急着吃', 'items soon')}
-        </div>
-        <div class="kpi-sub">${
-          alerts.length
-            ? escapeHtml(
-                alerts
-                  .slice(0, 3)
-                  .map((a) => `${tx(ctx.lang, a.item.name_zh, a.item.name_en)} (${tx(ctx.lang, `剩${a.daysLeft}天`, `${a.daysLeft}d`)})`)
-                  .join(' · ')
-              )
-            : tx(ctx.lang, '近期食材都还新鲜', 'Everything in the fridge is still fresh')
-        }</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">${tx(ctx.lang, '自己做饭比外卖省', 'Home vs Takeout')}</div>
-        <div class="kpi-val mono" style="color:var(--green)">${fmtUsd(avgHomeCost)} / ${tx(ctx.lang, '顿', 'meal')}</div>
-        <div class="kpi-sub">${tx(
-          ctx.lang,
-          `对比外卖 ${fmtUsd(takeoutBase)} · 四周约省 ${fmtUsd(totalSaved)}`,
-          `vs ${fmtUsd(takeoutBase)} takeout · ~${fmtUsd(totalSaved)} saved (28d)`
-        )}</div>
-      </div>
-    </div>
-  `;
-
-  // Tap-to-filter fridge ingredients (prioritize what's actually in the fridge)
+  // Tap-to-filter fridge ingredients (prioritize expiring & available items)
   const { available, tokenMeta } = extractPantryTokensInBrowser(ctx);
   const chipTokens = [
     'bok_choy',
@@ -282,6 +263,8 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
     'noodles',
     'spaghetti',
     'ground_beef',
+    'onion',
+    'scallion',
   ].filter((tok) => available.has(tok));
 
   chipTokens.sort((a, b) => {
@@ -304,37 +287,61 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
     })
     .join('');
 
+  const quickFridgeDrawerHtml = ctx.showQuickFridge
+    ? `
+      <div class="quick-fridge-drawer" id="quickFridgeDrawer">
+        <div class="quick-fridge-head">
+          <div>
+            <strong>⚡ ${tx(ctx.lang, '10秒配我的冰箱：点一下勾选家里现在有的菜', '10-Sec Fridge Setup: Tap what you have right now')}</strong>
+            <span class="quick-fridge-sub">${tx(ctx.lang, '自动保存到本地，下方菜单实时重排。', 'Auto-saved locally — dinner picks update instantly.')}</span>
+          </div>
+          <button type="button" class="btn-secondary-sm" id="clearToEmptyFridgeBtn">
+            🧹 ${tx(ctx.lang, '清空示例，只勾选我家有的菜', 'Clear All & Start Empty')}
+          </button>
+        </div>
+        <div class="quick-fridge-grid">
+          ${QUICK_FRIDGE_TOKENS.map((item) => {
+            const hasIt = available.has(item.token);
+            return `<button type="button" class="quick-ing-btn ${hasIt ? 'active' : ''}" data-quick-ing="${escapeHtml(item.token)}">${hasIt ? '✓ ' : '+ '}${escapeHtml(tx(ctx.lang, item.zh, item.en))}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    `
+    : '';
+
   const controlsHtml = `
     <div class="control-bar">
       <div class="control-row">
         <div class="control-group">
-          <span class="control-label">${tx(ctx.lang, '今晚有多少力气', 'How tired are you?')}</span>
           <div class="seg-group" role="group" aria-label="${escapeHtml(tx(ctx.lang, '今晚精力', 'Energy mood'))}">
-            <button type="button" class="seg-btn ${ctx.mood === 'exhausted_10m' ? 'active' : ''}" data-mood="exhausted_10m">${tx(ctx.lang, '累瘫 10 分钟', 'Exhausted 10m')}</button>
-            <button type="button" class="seg-btn ${ctx.mood === 'normal_20m' ? 'active' : ''}" data-mood="normal_20m">${tx(ctx.lang, '正常 20 分钟', 'Normal 20m')}</button>
-            <button type="button" class="seg-btn ${ctx.mood === 'weekend_40m' ? 'active' : ''}" data-mood="weekend_40m">${tx(ctx.lang, '周末认真做', 'Weekend 40m')}</button>
+            <button type="button" class="seg-btn ${ctx.mood === 'exhausted_10m' ? 'active' : ''}" data-mood="exhausted_10m">😫 ${tx(ctx.lang, '累瘫 10分钟', 'Exhausted 10m')}</button>
+            <button type="button" class="seg-btn ${ctx.mood === 'normal_20m' ? 'active' : ''}" data-mood="normal_20m">🙂 ${tx(ctx.lang, '正常 20分钟', 'Normal 20m')}</button>
+            <button type="button" class="seg-btn ${ctx.mood === 'weekend_40m' ? 'active' : ''}" data-mood="weekend_40m">🧑‍🍳 ${tx(ctx.lang, '周末慢慢做', 'Weekend 40m')}</button>
           </div>
-        </div>
-        <div class="control-group">
-          <span class="control-label">${tx(ctx.lang, '最多愿意洗几口锅', 'Cleanup limit')}</span>
           <div class="seg-group" role="group" aria-label="${escapeHtml(tx(ctx.lang, '洗锅上限', 'Max pans'))}">
-            <button type="button" class="seg-btn ${ctx.maxPans === 0 ? 'active' : ''}" data-pans="0">${tx(ctx.lang, '不用开火 0 锅', '0 pans')}</button>
-            <button type="button" class="seg-btn ${ctx.maxPans === 1 ? 'active' : ''}" data-pans="1">${tx(ctx.lang, '最多洗 1 口锅', '1 pan')}</button>
-            <button type="button" class="seg-btn ${ctx.maxPans === 2 ? 'active' : ''}" data-pans="2">${tx(ctx.lang, '2 口锅以上', '2+ pans')}</button>
+            <button type="button" class="seg-btn ${ctx.maxPans === 0 ? 'active' : ''}" data-pans="0">${tx(ctx.lang, '0 锅', '0 pans')}</button>
+            <button type="button" class="seg-btn ${ctx.maxPans === 1 ? 'active' : ''}" data-pans="1">${tx(ctx.lang, '1 口锅', '1 pan')}</button>
+            <button type="button" class="seg-btn ${ctx.maxPans === 2 ? 'active' : ''}" data-pans="2">${tx(ctx.lang, '2 锅+', '2+ pans')}</button>
           </div>
         </div>
+        <button type="button" class="btn-lucky" id="luckyPickBtn">
+          🎲 ${tx(ctx.lang, '盲抽 1 道', 'Lucky Pick')}
+        </button>
       </div>
       <div class="chip-filter-row">
-        <span class="control-label">${tx(ctx.lang, '点选冰箱里先想吃掉的菜：', 'Tap fridge items to prioritize:')}</span>
-        <div class="chip-wrap">
-          ${filterChipsHtml}
+        <div class="chip-scroll-strip">
+          ${filterChipsHtml || `<span class="chip-empty-hint">${tx(ctx.lang, '冰箱暂无食材，点右侧 10 秒勾选 →', 'Fridge empty — tap 10-sec setup →')}</span>`}
           ${
             ctx.selectedIngredients.size
-              ? `<button type="button" class="link-btn" id="clearIngChipsBtn">${tx(ctx.lang, '清空选择', 'Clear')}</button>`
+              ? `<button type="button" class="link-btn" id="clearIngChipsBtn">${tx(ctx.lang, '清空筛选', 'Clear')}</button>`
               : ''
           }
         </div>
+        <button type="button" class="btn-quick-fridge ${ctx.showQuickFridge ? 'active' : ''}" id="toggleQuickFridgeBtn">
+          ⚡ ${tx(ctx.lang, '10秒配我的冰箱', '10s Fridge Setup')}
+        </button>
       </div>
+      ${quickFridgeDrawerHtml}
     </div>
   `;
 
@@ -347,8 +354,8 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
             <h3 class="panel-title">${tx(ctx.lang, '不想开火（0 锅）时的兜底建议', 'No-Stove (0-Pan) Options')}</h3>
             <p class="panel-sub">${tx(
               ctx.lang,
-              '视频菜谱至少需要一口锅或微波/煮锅；完全不想开火时，可以直接吃水果/酸奶吐司，或直接用下面 1 口锅 8 分钟煮冷冻饺子/泡面。',
-              'All saved cooking videos use 1+ pan. For true 0-stove nights, grab ready-to-eat fruit/yogurt, or tap a 1-pot freezer backup below.'
+              '视频菜谱至少需要一口锅；完全不想开火时，可以直接吃酸奶水果吐司，或点下方 1 口锅 8 分钟煮冷冻饺子/拉面。',
+              'Saved cooking videos use 1+ pan. Grab ready-to-eat yogurt/fruit, or tap a 1-pot freezer backup below.'
             )}</p>
           </div>
           <button type="button" class="btn-secondary" id="switchOnePanBtn">${tx(ctx.lang, '看看 1 口锅 10 分钟快手菜 →', 'Show 1-Pan 10m Videos →')}</button>
@@ -361,24 +368,42 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
         <h3 class="panel-title">${tx(ctx.lang, '当前筛选下没有匹配的收藏视频', 'No matching videos for this filter')}</h3>
         <p class="panel-sub">${tx(
           ctx.lang,
-          '可以取消部分点选的食材标签，或切到「视频收藏夹」看看缺 1 样菜也能做的替代方案。',
-          'Try clearing an ingredient chip or browse the Video Recipe Shelf for 1-missing-item swaps.'
+          '可以取消部分点选的食材标签，或切到「视频收藏」看看缺 1 样菜也能做的替代方案。',
+          'Try clearing an ingredient chip or browse Video Shelf for 1-missing-item swaps.'
         )}</p>
       </div>
     `;
   } else {
+    const luckyRecipe = ctx.luckyPickId ? picks.find((p) => p.recipe.recipe_id === ctx.luckyPickId)?.recipe : null;
+    const luckyBanner = luckyRecipe
+      ? `<div class="lucky-banner">🎲 ${tx(
+          ctx.lang,
+          `盲抽结果：今晚就吃「${luckyRecipe.title_zh}」（${luckyRecipe.creator_zh}）！`,
+          `Lucky Pick: "${luckyRecipe.title_en}" (${luckyRecipe.creator_en})!`
+        )}</div>`
+      : '';
+
     const cards = picks
-      .map((row, idx) => renderRecipeCardHtml(row.recipe, row.match, ctx, { rankIdx: idx }))
+      .map((row, idx) =>
+        renderRecipeCardHtml(row.recipe, row.match, ctx, {
+          rankIdx: idx,
+          isLucky: ctx.luckyPickId === row.recipe.recipe_id,
+        })
+      )
       .join('');
+
     picksHtml = `
       <div class="section-label-row">
-        <span>${tx(
+        <span class="section-heading-text">${tx(
           ctx.lang,
-          `为你挑出最顺手的 ${picks.length} 个做法（优先「家里全齐」和快放坏的菜，不让你在 27 个视频里挑花眼）`,
-          `Top ${picks.length} matches from your saved videos (all-ready & spoiling-soon items ranked first)`
+          `为你挑出最顺手的 ${picks.length} 道菜（优先用掉快放坏的）`,
+          `Top ${picks.length} fridge-matched picks (spoiling items first)`
         )}</span>
-        <button type="button" class="link-btn" id="jumpAllVideosBtn">${tx(ctx.lang, '去收藏夹看全部 →', 'Browse all videos →')}</button>
+        <div class="section-share-actions">
+          <button type="button" class="btn-secondary-sm" id="exportMenuCardBtn">🖼️ ${tx(ctx.lang, '生成菜单卡', 'Menu Card')}</button>
+        </div>
       </div>
+      ${luckyBanner}
       <div class="picks-grid">${cards}</div>
     `;
   }
@@ -386,12 +411,12 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
   const freezerBarHtml = `
     <div class="low-spec-bar">
       <div class="freezer-bar-info">
-        <strong>🧊 ${tx(ctx.lang, `冷冻救急还能顶 ${wl.zero_thought_meals_remaining} 顿`, `Freezer Backups: ${wl.zero_thought_meals_remaining} meals left`)}</strong>
-        <span style="color:var(--muted)">
+        <strong>🧊 ${tx(ctx.lang, '实在不想开火？冷冻救急兜底', 'Too tired to cook? Freezer Rescue')}</strong>
+        <span class="freezer-bar-sub">
           ${tx(
             ctx.lang,
-            '实在累了直接煮一碗，或点份外卖休息一晚——不算破戒，明天继续就行。',
-            'Tired nights are what freezer dumplings and takeout are for. Zero guilt, pick right back up tomorrow.'
+            `冷冻救急还剩 ${wl.zero_thought_meals_remaining} 顿 · 累了直接煮一碗或点外卖，明天继续就行`,
+            `${wl.zero_thought_meals_remaining} freezer backups left · Zero guilt on tired nights`
           )}
         </span>
       </div>
@@ -400,25 +425,26 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
           .slice(0, 2)
           .map(
             (item) =>
-              `<button type="button" class="btn-secondary" data-cook-freezer="${escapeHtml(item.item_id)}">🍲 ${tx(
+              `<button type="button" class="btn-secondary-sm" data-cook-freezer="${escapeHtml(item.item_id)}">🍲 ${tx(
                 ctx.lang,
-                `煮${item.name_zh.replace(/（.*?）/g, '')}`,
-                `Cook ${item.name_en}`
+                `${item.name_zh.replace(/（.*?）/g, '')} (${Math.round(item.servings_remaining)})`,
+                `${item.name_en} (${Math.round(item.servings_remaining)})`
               )}</button>`
           )
           .join('')}
-        <button type="button" id="logLowSpecBtn" class="btn-secondary">🛵 ${tx(ctx.lang, '今晚太累点外卖', 'Ordered Takeout Tonight')}</button>
+        <button type="button" id="logLowSpecBtn" class="btn-secondary-sm">🛵 ${tx(ctx.lang, '今晚点外卖', 'Takeout Night')}</button>
       </div>
     </div>
   `;
 
-  container.innerHTML = kpisHtml + controlsHtml + picksHtml + freezerBarHtml;
+  container.innerHTML = controlsHtml + picksHtml + freezerBarHtml;
 
   container.querySelectorAll<HTMLButtonElement>('button[data-mood]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const val = btn.getAttribute('data-mood') as MoodTier;
       if (val) {
         ctx.mood = val;
+        ctx.luckyPickId = null;
         ctx.onStateMutated();
       }
     });
@@ -427,6 +453,41 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
   container.querySelectorAll<HTMLButtonElement>('button[data-pans]').forEach((btn) => {
     btn.addEventListener('click', () => {
       ctx.maxPans = Number(btn.getAttribute('data-pans')) as 0 | 1 | 2;
+      ctx.luckyPickId = null;
+      ctx.onStateMutated();
+    });
+  });
+
+  container.querySelector('#luckyPickBtn')?.addEventListener('click', () => {
+    if (ctx.maxPans === 0) ctx.maxPans = 1;
+    const currentPicks = pickTonightVideosInBrowser(ctx);
+    if (!currentPicks.length) return;
+    const pool = currentPicks.filter((p) => p.recipe.recipe_id !== ctx.luckyPickId);
+    const chosen = (pool.length ? pool : currentPicks)[Math.floor(Math.random() * (pool.length || currentPicks.length))];
+    ctx.luckyPickId = chosen.recipe.recipe_id;
+    ctx.onStateMutated(
+      tx(ctx.lang, `🎲 盲抽选中：${chosen.recipe.title_zh}！`, `🎲 Lucky Pick: ${chosen.recipe.title_en}!`)
+    );
+  });
+
+  container.querySelector('#toggleQuickFridgeBtn')?.addEventListener('click', () => {
+    ctx.showQuickFridge = !ctx.showQuickFridge;
+    ctx.onStateMutated();
+  });
+
+  container.querySelector('#clearToEmptyFridgeBtn')?.addEventListener('click', () => {
+    clearFridgeToEmptyInBrowser(ctx.state);
+    ctx.selectedIngredients.clear();
+    ctx.luckyPickId = null;
+    ctx.onStateMutated(tx(ctx.lang, '已清空示例库存，请勾选家里现有的菜', 'Cleared demo fridge — tap what you have!'));
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('button[data-quick-ing]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tok = btn.getAttribute('data-quick-ing');
+      if (!tok) return;
+      toggleQuickIngredientInBrowser(ctx, tok);
+      ctx.luckyPickId = null;
       ctx.onStateMutated();
     });
   });
@@ -437,12 +498,14 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
       if (!tok) return;
       if (ctx.selectedIngredients.has(tok)) ctx.selectedIngredients.delete(tok);
       else ctx.selectedIngredients.add(tok);
+      ctx.luckyPickId = null;
       ctx.onStateMutated();
     });
   });
 
   container.querySelector('#clearIngChipsBtn')?.addEventListener('click', () => {
     ctx.selectedIngredients.clear();
+    ctx.luckyPickId = null;
     ctx.onStateMutated();
   });
 
@@ -451,8 +514,8 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
     ctx.onStateMutated();
   });
 
-  container.querySelector('#jumpAllVideosBtn')?.addEventListener('click', () => {
-    ctx.navigateTab('videos');
+  container.querySelector('#exportMenuCardBtn')?.addEventListener('click', () => {
+    openShareCardModal(ctx, 'tonight', picks.map((p) => p.recipe));
   });
 
   container.querySelectorAll<HTMLButtonElement>('button[data-cook-freezer]').forEach((btn) => {
@@ -467,7 +530,7 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
   container.querySelector('#logLowSpecBtn')?.addEventListener('click', () => {
     ctx.logs.push({
       log_id: `log_takeout_${ctx.logs.length + 1}`,
-      date: ctx.state.as_of_date,
+      date: new Date().toISOString().slice(0, 10),
       meal_slot: 'dinner',
       block_id: 'low_spec_takeout',
       block_name_en: 'Takeout / Rest Night',

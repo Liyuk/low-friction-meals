@@ -15,11 +15,11 @@ tags: [open-source, coding-agent, python, typescript, cooking, everyday-life, sy
 translationKey: 2026/12/low-friction-meals
 ---
 
-[GitHub 仓库](https://github.com/Liyuk/low-friction-meals) · [在线体验双语厨房看板](https://liyuk.github.io/low-friction-meals/) · [社区与博主拆解](./COMMUNITY_DISTILLATION.md) · [同类工具对比](./COMPETITIVE_LANDSCAPE.md) · [v2.0.0 发布说明](https://github.com/Liyuk/low-friction-meals/releases/tag/v2.0.0)
+[GitHub 仓库](https://github.com/Liyuk/low-friction-meals) · [在线体验双语厨房看板](https://liyuk.github.io/low-friction-meals/) · [转发与种草文案包](./SHARE_KIT.md) · [社区与博主拆解](./COMMUNITY_DISTILLATION.md) · [同类工具对比](./COMPETITIVE_LANDSCAPE.md)
 
 下班回家决定晚饭吃什么，最怕的从来不是不会做，而是开火前那一串细碎决策：打开视频收藏夹里面躺着几十个 8 分钟教学，标题里写着“神级下饭”，根本看不出到底缺哪样菜；真站在灶台边，还要拿着湿手拖进度条找“生抽放几勺”；好不容易做顺手一次，下次再做又忘了上次是不是嫌咸。
 
-四年前写《一个人吃饭的低摩擦系统》时，我先用文字把日常减负的原则理顺：家里永远留几顿不用动脑的冷冻底牌，买菜先看缺口不靠想象，吃完了不拿“不够自律”怪自己。v1.0.0 先搭起了 `home-ledger-harness` 超市小票到冰箱库存的单向管道；而在 **v2.0.0** 里，我把大家真正每天在用的**私藏做菜视频收藏夹**接进了这套系统。
+四年前写《一个人吃饭的低摩擦系统》时，我先用文字把日常减负的原则理顺：家里永远留几顿不用动脑的冷冻底牌，买菜先看缺口不靠想象，吃完了不拿“不够自律”怪自己。v1.0.0 先搭起了 `home-ledger-harness` 超市小票到冰箱库存的单向管道；v2.0.0 把大家真正每天在用的**私藏做菜视频收藏夹**接进了这套系统；而在最新的 **v2.1.0** 里，我把界面彻底从“工程师看板”改成了打开即用的**暖纸风生活工具**：去掉首页工程术语，加入**10 秒配冰箱**、**盲抽 1 道**、**`#menu=` 两人点菜链接**以及**浏览器本地 3:4 菜单海报图**。
 
 ## 从“收藏夹吃灰”到“看冰箱直接开工”
 
@@ -34,7 +34,10 @@ translationKey: 2026/12/low-friction-meals
 4. **把小票、买菜和试做复盘串成一条线**：
    在「**冰箱与买菜**」里，买菜清单依然直接读取 `home-ledger-harness` 的 `whitelist_prices.json` 常买低价店（Trader Joe's / Uwajimaya / Costco / QFC）；在「**试做复盘本**」里，不再摆冰冷的指标表，而是记“12-14 照着王刚做了蛋炒饭 · 隔夜米饭提前捏散 10 分钟搞定”这样能直接拿来复用的流水账。
 
-## 4 周西雅图演示实测（`v2.0.0`）
+5. **零后端「甩给 TA 选」与 3:4 菜单海报图（v2.1.0 新增）**：
+   两个人住最常卡在“今晚吃什么——随便”。点一下「**📤 甩给 TA 选**」，系统把这 ≤3 道候选菜打包成纯前端 `#menu=...` 链接发进微信，对方不用登录就能直接翻牌并复制回执；点「**🖼️ 生成菜单卡**」，浏览器 `<canvas>` 直接渲染出 1080×1440 的 3:4 暖纸风 PNG 海报图，长按就能发小红书或朋友圈。
+
+## 真实界面实测（`v2.1.0`）
 
 ### 1. 今晚吃啥：按精力和洗锅数自动配视频
 

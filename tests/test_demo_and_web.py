@@ -75,9 +75,37 @@ class TestDemoAndWebBundle(unittest.TestCase):
         for banned in BANNED_UI_JARGON:
             self.assertNotIn(banned, html, f"Found banned AI-PM jargon in docs/index.html: {banned}")
 
-        # Verify all 4 v2.0.0 tab hooks exist
+        # Verify all 4 v2.1.0 tab hooks exist
         for tab_id in ("tonight", "videos", "fridge", "log"):
             self.assertIn(f'data-tab="{tab_id}"', html)
+
+        # Extract static HTML shell (everything before <script>)
+        script_idx = html.find("<script>")
+        self.assertGreater(script_idx, 0, "Expected <script> tag in docs/index.html")
+        static_shell = html[:script_idx]
+
+        for forbidden_shell_text in (
+            "Swiss Light",
+            "4-Week Seattle Demo",
+            "Seed 20261214",
+            "Zero external CDN",
+        ):
+            self.assertNotIn(
+                forbidden_shell_text,
+                static_shell,
+                f"Found engineering/demo jargon in static HTML shell: {forbidden_shell_text}",
+            )
+
+        # Verify OpenGraph & Twitter Card meta tags in <head>
+        head_match = re.search(r"<head>([\s\S]*?)</head>", static_shell)
+        self.assertIsNotNone(head_match, "Expected <head> section in docs/index.html")
+        head_html = head_match.group(1) if head_match else ""
+        for meta_tag in ('property="og:title"', 'property="og:description"', 'property="og:image"', 'name="twitter:card"'):
+            self.assertIn(meta_tag, head_html, f"Missing {meta_tag} in <head>")
+
+        # Verify share.ts / compiled share.js is bundled cleanly in docs/index.html
+        for share_symbol in ("encodePartnerMenuHash", "decodePartnerMenuFromHash", "generateShareCardDataUrl"):
+            self.assertIn(share_symbol, html, f"Missing share.ts symbol in docs/index.html: {share_symbol}")
 
         # Verify bundle video URLs strictly match verified allowlist
         bundle = json.loads(json_path.read_text(encoding="utf-8"))

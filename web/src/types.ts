@@ -2,6 +2,8 @@
 
 type Lang = 'zh' | 'en';
 type TabId = 'tonight' | 'videos' | 'fridge' | 'log';
+type ThemeId = 'warm-kitchen' | 'clean-light' | 'night-kitchen';
+type FridgeSubTab = 'pantry' | 'log' | 'advanced';
 type MoodTier = 'exhausted_10m' | 'normal_20m' | 'weekend_40m';
 type StockState = 'plenty' | 'low' | 'out';
 type PrepFriction = 'zero_prep' | 'rinse_only' | 'chop_required';
@@ -436,9 +438,21 @@ interface BridgeImportResult {
   waterline_after: number;
 }
 
+interface PartnerMenuPayload {
+  v: 1;
+  l: Lang;
+  m: string;
+  p: number;
+  r: string[];
+  n?: string;
+  f?: string;
+}
+
 interface AppContext {
   lang: Lang;
+  theme: ThemeId;
   activeTab: TabId;
+  fridgeSubTab: FridgeSubTab;
   state: PantryState;
   blocks: MealBlock[];
   logs: MealLogEntry[];
@@ -459,6 +473,8 @@ interface AppContext {
   maxPans: 0 | 1 | 2;
   selectedIngredients: Set<string>;
   assumeStaples: boolean;
+  luckyPickId: string | null;
+  showQuickFridge: boolean;
   videoSearch: string;
   videoCreatorFilter: string;
   videoMoodFilter: string;
@@ -469,7 +485,10 @@ interface AppContext {
   cookingRecipeId: string | null;
   storeFilter: string;
   lastBridgeResult: BridgeImportResult | null;
+  partnerMenu: PartnerMenuPayload | null;
   onStateMutated: (toastMsg?: string) => void;
   navigateTab: (tab: TabId) => void;
   setLang: (lang: Lang) => void;
+  cycleTheme: () => void;
+  resetDemo: () => void;
 }

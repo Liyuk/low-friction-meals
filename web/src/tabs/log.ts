@@ -1,6 +1,7 @@
 // Tab 4: 试做复盘本 / Cooking Log — Warm Human Cooking Journal & Weekly 5-Min Reflection
 
 function renderLogTab(container: HTMLElement, ctx: AppContext): void {
+  const subnavHtml = renderFridgeSubnavHtml(ctx);
   const homeLogs = ctx.logs.filter((l) => l.block_id !== 'low_spec_takeout');
   const takeoutCount = ctx.logs.filter((l) => l.block_id === 'low_spec_takeout').length;
   const avgHomeCost = homeLogs.length
@@ -34,14 +35,17 @@ function renderLogTab(container: HTMLElement, ctx: AppContext): void {
     <form class="panel" id="quickJournalForm">
       <div class="panel-head">
         <div>
-          <h3 class="panel-title">📓 ${tx(ctx.lang, '试做复盘本 · 顺手记一笔手感', 'Cooking Log · Quick Journal Entry')}</h3>
+          <h3 class="panel-title">📓 ${tx(ctx.lang, '做菜手账 · 顺手记一笔手感', 'Cooking Journal · Quick Entry')}</h3>
           <p class="panel-sub">${tx(
             ctx.lang,
             '不用记卡路里，只记「今天照谁的视频做的、盐放多放少、锅好不好洗」——下次翻出来就能直接复用。',
             'No calorie math — just jot down what you made, how it tasted, and any seasoning tweaks for next time.'
           )}</p>
         </div>
-        <span class="badge b-green mono">${homeLogs.length} ${tx(ctx.lang, '顿在家做', 'home meals')} · ${takeoutCount} ${tx(ctx.lang, '顿外卖休息', 'takeout')}</span>
+        <div class="header-controls">
+          <span class="badge b-green mono">${homeLogs.length} ${tx(ctx.lang, '顿在家做', 'home meals')} · ${takeoutCount} ${tx(ctx.lang, '顿外卖休息', 'takeout')}</span>
+          <button type="button" class="btn-secondary-sm" id="exportLogTopCardBtn">🖼️ ${tx(ctx.lang, '生成 TOP 榜海报', 'Top Menu Card')}</button>
+        </div>
       </div>
       <div class="journal-form-row">
         <input type="text" id="journalDishInput" class="text-input" required placeholder="${escapeHtml(tx(ctx.lang, '今天做了什么（如：照王刚做了番茄炒蛋）', 'What did you cook? (e.g. Chef Wang Tomato & Eggs)'))}" />
@@ -158,7 +162,15 @@ function renderLogTab(container: HTMLElement, ctx: AppContext): void {
     </section>
   `;
 
-  container.innerHTML = quickNoteForm + retroSummaryHtml;
+  container.innerHTML = subnavHtml + quickNoteForm + retroSummaryHtml;
+  bindFridgeSubnavEvents(container, ctx);
+
+  container.querySelector('#exportLogTopCardBtn')?.addEventListener('click', () => {
+    const allRecipes = getAllVideoRecipes(ctx);
+    const favList = allRecipes.filter((r) => ctx.favorites.has(r.recipe_id));
+    const topRecipes = (favList.length >= 3 ? favList : allRecipes).slice(0, 3);
+    openShareCardModal(ctx, 'top', topRecipes);
+  });
 
   container.querySelector<HTMLFormElement>('#quickJournalForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -168,7 +180,7 @@ function renderLogTab(container: HTMLElement, ctx: AppContext): void {
     if (!dish) return;
     ctx.logs.push({
       log_id: `log_journal_${ctx.logs.length + 1}`,
-      date: ctx.state.as_of_date,
+      date: new Date().toISOString().slice(0, 10),
       meal_slot: 'dinner',
       block_id: 'custom_journal',
       block_name_en: dish,

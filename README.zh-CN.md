@@ -1,64 +1,65 @@
-# 🍳 Low-Friction Home Kitchen（低摩擦家常厨房）
+# 🍳 今晚吃啥 · 不动脑厨房（`low-friction-meals`）
 
-**本地优先的日常做饭与私藏视频收藏夹助手：把 **美食作家王刚、小高姐 Magic Ingredients、老饭骨、村驴、J. Kenji López-Alt** 的 27 道实操视频直接对齐你家冰箱余量，顺手记手感笔记、列按超市分组的买菜清单，并直连 `home-ledger-harness` 超市小票自动入库。**
+**下班累到不想动脑？选一下今晚有多累、最多愿意洗几口锅，立刻从你收藏的 27 道博主做菜视频里挑出「冰箱现有食材就能做」的 ≤3 道菜——不用纠结、不买一堆新菜，还能一键甩给对象/室友翻牌，或生成小红书/朋友圈 3:4 菜单海报图。**
 
-[![在线体验 Demo](https://img.shields.io/badge/Live_Demo-双语离线厨房看板-1d4ed8?style=for-the-badge)](https://liyuk.github.io/low-friction-meals/)
-[![版本 v2.0.0](https://img.shields.io/badge/Release-v2.0.0-111827?style=for-the-badge)](https://github.com/Liyuk/low-friction-meals/releases/tag/v2.0.0)
-[![Python 3.12 零依赖](https://img.shields.io/badge/Python_3.12-Stdlib_Only-047857?style=for-the-badge)](#快速开始)
-[![严格模式 TS](https://img.shields.io/badge/TypeScript-Strict_Zero--CDN-3178c6?style=for-the-badge)](#快速开始)
-[![MIT 协议](https://img.shields.io/badge/License-MIT-6d28d9?style=for-the-badge)](./LICENSE)
+> 👉 **[立即打开网页版（手机电脑零安装 · 打开即用 · 100% 本地离线）](https://liyuk.github.io/low-friction-meals/)**
 
-[English](./README.md) · [简体中文](./README.zh-CN.md)
-
-👉 **[在线打开中英双语厨房看板（单文件零 CDN）](https://liyuk.github.io/low-friction-meals/)**  
-📖 **[项目故事与设计取舍（`PROJECT_STORY.md`）](./docs/PROJECT_STORY.md)** · 🥢 **[社区与博主方法拆解](./docs/COMMUNITY_DISTILLATION.md)** · 🔍 **[同类工具对比](./docs/COMPETITIVE_LANDSCAPE.md)**
+[简体中文](./README.zh-CN.md) · [English](./README.md) · [转发与种草文案包](./docs/SHARE_KIT.md) · [项目故事](./docs/PROJECT_STORY.md)
 
 ---
 
-## 界面预览（`中文 / EN` 双语切换 · `v2.0.0`）
+## 为什么大家每天都在用它？
 
-### 1. 今晚吃啥（`?tab=tonight&lang=zh`）
-选择今晚精力（`累瘫 10 分钟 / 正常 20 分钟 / 周末认真做`）与洗锅上限（`不用开火 0 锅 / 最多洗 1 口锅 / 2 口锅以上`），点选冰箱里先想消耗掉的菜——立刻挑出最顺手的 2–3 道博主视频（优先 **`✅ 家里全齐`** 和快放坏的食材），外加冷冻救急（煎饺/拉面）与一键「做了这道菜」记手感扣库存。
+### 1. 3 秒搞定「今晚吃啥」：精力 × 洗锅数 × 10 秒配冰箱
+下班回家最怕的不是不会做，而是面对几十个“收藏从未停止”的视频不知道先做哪个。
+- 只选两件事：**今晚有多累**（`累瘫 10 分钟 / 正常 20 分钟 / 周末慢慢做`）+ **最多洗几口锅**（`0 锅 / 1 口锅 / 2 锅+`）。
+- 点一下 **「⚡ 10秒配我的冰箱」** 勾选家里现有的几样菜，或者直接点**快放坏的食材**（例如还剩 1 天的上海青、老豆腐）。
+- 界面永远**只给你 ≤3 个最顺手的选项**，选择困难症还可以点 **「🎲 盲抽 1 道」**；实在累到不想开火，底部直接备好冷冻煎饺/拉面和外卖休息夜兜底。
 
 ![今晚吃啥中文界面](docs/screenshots/hero-zh.webp)
 
-### 2. 私藏做菜视频收藏夹（`?tab=videos&lang=zh`）
-收录 **美食作家王刚、小高姐、老饭骨、村驴、J. Kenji López-Alt** 共 27 道高频家常菜（全部使用经过核验的真实视频链接），每张卡片展示 **`✅ 家里全齐` / `🟡 仅缺 1 样` / `🔵 缺 2 样+`** 实时配菜状态、3 步快手做法、防翻车关键提醒、可随时编辑保存的 **「我的手感笔记」**，支持自己粘贴 B 站 / YouTube 链接添菜，并通过 `localStorage` + JSON 导入导出长期保留。
+### 2. 一键「📤 甩给 TA 选」+ 生成 3:4 高清菜单卡
+解决情侣、夫妻、合租室友每天灵魂拷问 *“今晚吃什么？——随便”*：
+- **两人点菜链接（`#menu=`）**：点一下 **「甩给 TA 选」**，把这 2–3 道候选菜打包成纯前端链接发进微信。对方点开不用登录、不用装 App，直接点 **「✓ 就吃这道！复制回执发给 TA」** 就能回传。
+- **3:4 竖版 PNG 菜单卡**：浏览器本地直接渲染 1080×1440 暖纸风海报图（支持「今日翻牌菜单」和「我的下班保命菜谱 TOP 榜」），长按保存就能发小红书、即刻或朋友圈。
+
+### 3. 27 道真博主视频收藏夹 + 手感笔记 + 微信买菜清单
+收录 **美食作家王刚、小高姐 Magic Ingredients、老饭骨、村驴、J. Kenji López-Alt** 共 27 道高频家常菜（全部使用经过核验的真实视频链接）：
+- 实时标出 **`✅ 家里全齐` / `🟡 仅缺 1 样（附手边替代）` / `🔵 缺 2 样+`**，默认油盐糖酱醋葱姜蒜常备调料都有，不被半勺蚝油挡在门外。
+- 每张卡片自带 **3 步短做法 + 一句防翻车提醒 + 可编辑的「我的手感笔记」**（如 *“少放半勺盐刚好”*），也能自己粘贴 B 站 / YouTube 链接添菜。
+- 在 **「🧊 我家冰箱」** 里一眼看清快放坏的菜、冷冻救急还剩几顿，以及按超市分好、可一键复制发微信的买菜清单。
 
 ![私藏做菜视频收藏夹截图](docs/screenshots/video-shelf.webp)
-
-### 3. 冰箱与买菜 · `home-ledger-harness` 超市小票同步（`?tab=fridge&lang=zh`）
-一眼看清「冷冻救急还能顶几顿」「这几样菜快放坏了」，按 `Trader Joe's` / `Uwajimaya` / `Costco` / `QFC` 分好买菜清单和常态基准价，并在浏览器里直接粘贴 `home-ledger-harness` 小票 JSON 幂等同步进冰箱。
 
 ![冰箱买菜与小票导入截图](docs/screenshots/fridge-ledger.webp)
 
 ---
 
-## 快速开始
+## 开发者与进阶用法（For Developers）
 
-环境要求：**Python 3.12+**（零 pip 第三方依赖）与 **Node.js 24+**（仅开发期依赖 `typescript`）。
+[![Release v2.1.0](https://img.shields.io/badge/Release-v2.1.0-111827?style=flat-square)](https://github.com/Liyuk/low-friction-meals/releases/tag/v2.1.0)
+[![Python 3.12 Stdlib](https://img.shields.io/badge/Python_3.12-Stdlib_Only-047857?style=flat-square)](#开发者与进阶用法for-developers)
+[![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict_Zero--CDN-3178c6?style=flat-square)](#开发者与进阶用法for-developers)
+[![MIT License](https://img.shields.io/badge/License-MIT-6d28d9?style=flat-square)](./LICENSE)
+
+- **零外部运行时依赖**：后端全部基于 Python 3.12 标准库；前端采用严格模式无框架 TypeScript，编译为单个零 CDN 离线文件 `docs/index.html`。
+- **直连 `home-ledger-harness` 超市小票**：在「我家冰箱 → ⚙️ 高级工具」或 CLI 中导入符合 `receipt.schema.json` 的小票 JSON，强制执行 `$0.00` 对账校验、自动跳过退货单与外食单，并按 `(receipt_id, line_idx)` 幂等去重入库。
 
 ```bash
 git clone https://github.com/Liyuk/low-friction-meals.git
 cd low-friction-meals
 
-# 1. 安装 TypeScript 并执行严格类型检查
-npm ci
-npm run typecheck
-
-# 2. 生成演示数据、编译单文件 docs/index.html 并运行全部测试
+# 1. 前端类型检查与单文件打包
+npm ci && npm run typecheck
 python3 scripts/build_demo.py
-PYTHONPATH=src python3 -m unittest discover -s tests -v
+
+# 2. 运行全部单元测试与验证门禁
+python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m low_friction_meals verify
 
 # 3. 命令行直接按冰箱库存匹配今晚可做的博主视频
 PYTHONPATH=src python3 -m low_friction_meals videos --pick --mood exhausted_10m --max-pans 1
-PYTHONPATH=src python3 -m low_friction_meals status
 PYTHONPATH=src python3 -m low_friction_meals restock
-PYTHONPATH=src python3 -m low_friction_meals verify
 ```
 
----
-
-## 开源协议
-
-MIT — 详见 [`LICENSE`](./LICENSE)。
+更多设计与竞品拆解：[`PROJECT_STORY.md`](./docs/PROJECT_STORY.md) · [`COMMUNITY_DISTILLATION.md`](./docs/COMMUNITY_DISTILLATION.md) · [`COMPETITIVE_LANDSCAPE.md`](./docs/COMPETITIVE_LANDSCAPE.md) · [`LICENSE`](./LICENSE)
