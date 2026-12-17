@@ -543,6 +543,10 @@ main {
 .c-laofangu { background: #FBEFD9; color: #8A510F; }
 .c-cunlv { background: #E4EFE2; color: #365732; }
 .c-kenji { background: #EAE4DC; color: #3D352E; }
+.c-amanda { background: #FCE9F1; color: #8C3057; }
+.c-suipo { background: #E5EDF6; color: #2B4E72; }
+.c-meishitai { background: #E6F3EE; color: #25614C; }
+.c-shangshi { background: #F9EBDD; color: #7C4716; }
 .c-custom { background: #F6EFF4; color: #6E3B5B; }
 
 .badge {
@@ -1780,3 +1784,184 @@ th {
     padding: 12px 14px 36px;
   }
 }
+
+/* v2.2.0 MECE 9-Category Bar & Personal Bookmark Folders */
+.shelf-row-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.folder-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 9px 0;
+  border-top: 1px dashed var(--border);
+}
+
+.folder-pills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.folder-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.folder-btn:hover {
+  border-color: var(--primary);
+}
+
+.folder-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFDF9;
+}
+
+.folder-count {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(41, 37, 36, 0.08);
+}
+
+.folder-btn.active .folder-count {
+  background: rgba(255, 253, 249, 0.24);
+  color: #FFFDF9;
+}
+
+.mece-section {
+  padding: 10px 0 11px;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 10px;
+}
+
+.mece-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.mece-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.mece-cat-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 7px 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mece-cat-btn:hover {
+  border-color: #DF9E8E;
+  background: var(--surface-2);
+}
+
+.mece-cat-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 2px 6px rgba(201, 74, 50, 0.12);
+}
+
+.mece-cat-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.mece-cat-btn.active .mece-cat-name {
+  color: var(--primary);
+}
+
+.mece-cat-meta {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.mece-ready-pill {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.mece-ready-pill.has-ready {
+  color: var(--green);
+}
+
+.folder-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.folder-pill {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.folder-pill:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.folder-pill.is-tagged {
+  background: var(--amber-soft);
+  border-color: #E2B870;
+  color: var(--amber);
+}
+
+@media (max-width: 1020px) {
+  .mece-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .mece-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+

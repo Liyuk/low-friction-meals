@@ -49,9 +49,31 @@ function creatorBadgeCls(creatorId: string): string {
       return 'c-cunlv';
     case 'kenji':
       return 'c-kenji';
+    case 'amanda':
+      return 'c-amanda';
+    case 'suipo':
+      return 'c-suipo';
+    case 'meishitai':
+      return 'c-meishitai';
+    case 'shangshi':
+      return 'c-shangshi';
     default:
       return 'c-custom';
   }
+}
+
+function groupBadgeLabel(groupId: IngredientGroupId | undefined, groups: IngredientGroupInfo[], lang: Lang): string {
+  if (!groupId) return '';
+  const g = groups.find((x) => x.group_id === groupId);
+  if (!g) return groupId;
+  return `${g.icon} ${tx(lang, g.name_zh, g.name_en)}`;
+}
+
+function methodLabel(methodId: CookingMethodId | undefined, methods: CookingMethodInfo[], lang: Lang): string {
+  if (!methodId) return '';
+  const m = methods.find((x) => x.method_id === methodId);
+  if (!m) return methodId;
+  return tx(lang, m.name_zh, m.name_en);
 }
 
 function urgencyBadge(urgency: string, daysLeft: number | null, lang: Lang): string {

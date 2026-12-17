@@ -2,6 +2,19 @@
 
 All notable changes to `low-friction-meals` are documented in this file.
 
+## [2.2.0] - 2026-12-17
+
+### Added
+- **104 Real Verified Dishes with Strict 9-Category MECE Main-Ingredient Taxonomy (`src/low_friction_meals/video_shelf.py`)**:
+  - Expanded catalog from 27 → **104 verified dishes** (`VERIFIED_VIDEO_URLS`) across **美食作家王刚 (Chef Wang)**, **小高姐 Magic Ingredients**, **老饭骨 (Laofangu)**, **村驴 (Cunlv)**, **J. Kenji López-Alt**, **曼食慢语 (Amanda Tastes)**, **特厨隋坡 (Chef Sui Po)**, **美食台 (Foodvideo)**, and **尚食厨房 (Shangshi Kitchen)**.
+  - Every dish belongs to **exact ONE** of the **9 MECE `INGREDIENT_GROUPS`**: `🥚 蛋类快手` (`eggs`, 10), `🐷 猪肉经典` (`pork`, 15), `🐔 鸡鸭禽肉` (`poultry`, 10), `🥩 牛肉羊肉` (`beef_lamb`, 10), `🦐 虾鱼海鲜` (`seafood`, 10), `🧈 豆腐豆制品` (`tofu`, 10), `🥬 素菜菌菇` (`veggies`, 13), `🍜 粉面饭主食` (`staples`, 17), `🥣 汤羹炖煲` (`soups`, 9).
+  - Added `cooking_method` (`stir_fry` / `braise_stew` / `steam_boil` / `one_pot_staple` / `cold_no_cook`) and expanded `INGREDIENT_CATALOG` / `PANTRY_ID_TO_TOKENS` / `PANTRY_TAG_TO_TOKENS`.
+  - CLI `videos` subcommand now supports `--group` and `--method` filters plus all 9 creators.
+- **9-Cell MECE Category Bar & Personal Multi-Folder Bookmarks (`web/src/tabs/videos.ts`, `web/src/tabs/tonight.ts`, `web/src/app.ts`, `web/styles.css`)**:
+  - 9-cell MECE ingredient category bar displaying BOTH total recipe count AND live `✅ 家里全齐 N 道` count per category.
+  - Personal bookmark folders (`全部菜谱` | `★ 我的收藏` | `🔥 拿手常做` | `📌 周末想试` | `⚡ 10分钟救急` | `＋ 我的自添`) persisted in `localStorage` (`lfm_video_folders_v22`) with 1-click folder tagging pills on every recipe card and `v2.2.0` JSON export/import.
+  - Filter by Creator + Cooking Method (`全部做法 / 快炒 / 焖炖 / 蒸煮 / 一锅主食 / 凉拌`) + Mood + Pans + Fridge Match.
+
 ## [2.1.0] - 2026-12-17
 
 ### Added

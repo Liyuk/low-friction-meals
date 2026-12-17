@@ -21,8 +21,10 @@ from .inventory import (
 from .ledger_bridge import ingest_receipts_payload, validate_receipt_record
 from .planner import compute_weekly_retro, cook_meal, log_low_spec_night, pick_meals
 from .video_shelf import (
+    COOKING_METHODS,
     CREATORS,
     INGREDIENT_CATALOG,
+    INGREDIENT_GROUPS,
     PANTRY_ID_TO_TOKENS,
     PANTRY_STAPLES,
     PANTRY_TAG_TO_TOKENS,
@@ -1554,6 +1556,8 @@ def generate_demo_dataset(
         "picks_by_mode": picks_by_mode,
         "waterline_history": waterline_history,
         "creators": CREATORS,
+        "ingredient_groups": INGREDIENT_GROUPS,
+        "cooking_methods": COOKING_METHODS,
         "video_recipes": get_creator_catalog(),
         "ingredient_catalog": INGREDIENT_CATALOG,
         "pantry_staples": sorted(PANTRY_STAPLES),

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "low-friction-meals"
-version = "2.1.0"
-description = "Local-first home kitchen scheduler: 27-dish creator video recipe shelf with fridge ingredient matching, Blank Kitchen Mode, Mobile Stove Mode with Wake Lock, store-grouped grocery lists, and home-ledger-harness receipt sync."
+version = "2.2.0"
+description = "Local-first home kitchen scheduler: 104-dish creator video recipe shelf across 9 MECE main-ingredient categories with personal bookmark folders, fridge ingredient matching, Blank Kitchen Mode, Mobile Stove Mode with Wake Lock, and home-ledger-harness receipt sync."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }

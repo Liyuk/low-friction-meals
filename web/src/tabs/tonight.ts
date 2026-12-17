@@ -75,6 +75,28 @@ function renderRecipeCardHtml(
     `
     : '';
 
+  const groupText = groupBadgeLabel(recipe.ingredient_group, ctx.ingredientGroups, ctx.lang);
+  const methodText = methodLabel(recipe.cooking_method, ctx.cookingMethods, ctx.lang);
+  const categoryPill = groupText
+    ? `<span class="badge b-gray">${escapeHtml(methodText ? `${groupText} · ${methodText}` : groupText)}</span>`
+    : '';
+
+  const folderButtons: Array<{ key: UserFolderKey; label: string }> = [
+    { key: 'signature', label: tx(ctx.lang, '🔥 拿手', '🔥 Go-To') },
+    { key: 'weekend_try', label: tx(ctx.lang, '📌 周末试', '📌 Try Later') },
+    { key: 'emergency_10m', label: tx(ctx.lang, '⚡ 救急', '⚡ 10m') },
+  ];
+  const folderRowHtml = `
+    <div class="folder-tag-row" role="group" aria-label="${escapeHtml(tx(ctx.lang, '加入收藏夹分组', 'Assign to folder'))}">
+      ${folderButtons
+        .map((fb) => {
+          const on = ctx.folders[fb.key].has(recipe.recipe_id);
+          return `<button type="button" class="folder-pill ${on ? 'is-tagged' : ''}" data-folder-toggle="${fb.key}" data-recipe-id="${escapeHtml(recipe.recipe_id)}" aria-pressed="${on ? 'true' : 'false'}">${escapeHtml(fb.label)}</button>`;
+        })
+        .join('')}
+    </div>
+  `;
+
   const rankPrefix = opts.rankIdx !== undefined ? `${opts.rankIdx + 1}. ` : '';
 
   return `
@@ -86,6 +108,7 @@ function renderRecipeCardHtml(
             <span class="badge ${badgeCls}">${escapeHtml(matchBadge)}</span>
             <span class="badge b-gray">${recipe.total_minutes} ${tx(ctx.lang, '分钟', 'min')}</span>
             <span class="badge b-gray">${escapeHtml(panLabel(recipe.pans_required, ctx.lang))}</span>
+            ${categoryPill}
             ${!recipe.knife_required ? `<span class="badge b-green">${tx(ctx.lang, '不用刀', 'No knife')}</span>` : ''}
           </div>
           <div class="card-icon-actions">
@@ -114,6 +137,7 @@ function renderRecipeCardHtml(
       <div class="card-footer-stack">
         ${expiringCallout}
         ${tweakHtml}
+        ${folderRowHtml}
         ${cookPromptHtml}
         <div class="card-cta-row">
           <button type="button" class="btn-stove" data-stove-mode="${escapeHtml(recipe.recipe_id)}">
@@ -145,6 +169,17 @@ function bindRecipeCardEvents(container: HTMLElement, ctx: AppContext): void {
       if (!rid) return;
       if (ctx.favorites.has(rid)) ctx.favorites.delete(rid);
       else ctx.favorites.add(rid);
+      ctx.onStateMutated();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('button[data-folder-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const fk = btn.getAttribute('data-folder-toggle') as UserFolderKey | null;
+      const rid = btn.getAttribute('data-recipe-id');
+      if (!fk || !rid || !ctx.folders[fk]) return;
+      if (ctx.folders[fk].has(rid)) ctx.folders[fk].delete(rid);
+      else ctx.folders[fk].add(rid);
       ctx.onStateMutated();
     });
   });
@@ -324,7 +359,7 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
       <div class="panel blank-starter-panel" id="blankKitchenStarter">
         <div class="panel-head">
           <div>
-            <h3 class="panel-title">🍳 ${tx(ctx.lang, '已切到你自己的空白厨房（27 道博主视频已保留）', 'Your Blank Kitchen Is Ready (27 Creator Videos Kept)')}</h3>
+            <h3 class="panel-title">🍳 ${tx(ctx.lang, `已切到你自己的空白厨房（${ctx.builtinRecipes.length} 道博主视频已保留）`, `Your Blank Kitchen Is Ready (${ctx.builtinRecipes.length} Creator Videos Kept)`)}</h3>
             <p class="panel-sub">${tx(
               ctx.lang,
               '点几下冰箱里现成的常备菜，立刻亮出「家里全齐」的做法；也可以去「冰箱与买菜」导入小票或自由添加食材。',
@@ -420,8 +455,8 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
       <div class="section-label-row">
         <span>${tx(
           ctx.lang,
-          `为你挑出最顺手的 ${picks.length} 个做法（优先「家里全齐」和快放坏的菜，不让你在 27 个视频里挑花眼）`,
-          `Top ${picks.length} matches from your saved videos (all-ready & spoiling-soon items ranked first)`
+          `为你挑出最顺手的 ${picks.length} 个做法（优先「家里全齐」和快放坏的菜，不让你在 ${ctx.builtinRecipes.length} 个视频里挑花眼）`,
+          `Top ${picks.length} matches from ${ctx.builtinRecipes.length} saved videos (all-ready & spoiling-soon items ranked first)`
         )}</span>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <button type="button" class="link-btn" id="exportTonightCardBtn">🖼️ ${tx(ctx.lang, '生成菜单卡', 'Menu Card')}</button>

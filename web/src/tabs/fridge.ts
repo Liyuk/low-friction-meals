@@ -481,8 +481,8 @@ function renderFridgeTab(container: HTMLElement, ctx: AppContext): void {
           <h3 class="panel-title">🧺 ${tx(ctx.lang, '快速装满我的冰箱（支持空白模式自建）', 'Stock Your Fridge (Quick Add & Custom Items)')}</h3>
           <p class="panel-sub">${tx(
             ctx.lang,
-            '点一下常用食材立刻放进冰箱，自动匹配 27 道博主视频；也可以自建任意食材。',
-            'Tap common staples to stock your fridge in seconds and light up matched creator videos, or add a custom item.'
+            `点一下常用食材立刻放进冰箱，自动匹配 ${ctx.builtinRecipes.length} 道博主视频；也可以自建任意食材。`,
+            `Tap common staples to stock your fridge in seconds and light up ${ctx.builtinRecipes.length} creator videos, or add a custom item.`
           )}</p>
         </div>
         <button type="button" class="btn-secondary" id="toggleAddFridgeBtn">

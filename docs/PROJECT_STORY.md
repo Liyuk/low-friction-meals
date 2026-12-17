@@ -1,7 +1,7 @@
 ---
 title: "low-friction-meals：把私藏做菜视频接上自家冰箱的调度系统"
 seoTitle: "low-friction-meals：私藏做菜视频与冰箱配菜系统"
-description: "不再让 B站/YouTube 收藏夹吃灰：把王刚、小高姐、老饭骨、村驴和 Kenji 的 27 道高频家常视频对齐自家冰箱余量，支持空白自建厨房、手机灶台防息屏模式、手感笔记、按超市分组买菜清单与 home-ledger-harness 小票同步。"
+description: "不再让 B站/YouTube 收藏夹吃灰：按 9 大 MECE 主食材分类收录 104 道博主实操视频并对齐自家冰箱余量，支持多分组个人收藏夹、空白自建厨房、手机灶台防息屏模式、手感笔记、按超市分组买菜清单与 home-ledger-harness 小票同步。"
 primaryQuery: "私藏做菜视频收藏夹 冰箱现有食材自动配菜"
 searchIntent: project
 relatedQueries: ["独居怎样建立低摩擦做饭系统", "B站做菜视频收藏夹吃灰怎么办", "手机灶台防息屏做菜笔记", "家庭冰箱库存与超市买菜清单", "home-ledger-harness 小票同步厨房"]
@@ -16,11 +16,11 @@ tags: [open-source, coding-agent, python, typescript, cooking, everyday-life, sy
 translationKey: 2026/12/low-friction-meals
 ---
 
-[GitHub 仓库](https://github.com/Liyuk/low-friction-meals) · [在线体验双语厨房看板](https://liyuk.github.io/low-friction-meals/) · [社区与博主拆解](./COMMUNITY_DISTILLATION.md) · [同类工具对比](./COMPETITIVE_LANDSCAPE.md) · [v2.1.0 发布说明](https://github.com/Liyuk/low-friction-meals/releases/tag/v2.1.0)
+[GitHub 仓库](https://github.com/Liyuk/low-friction-meals) · [在线体验双语厨房看板](https://liyuk.github.io/low-friction-meals/) · [社区与博主拆解](./COMMUNITY_DISTILLATION.md) · [同类工具对比](./COMPETITIVE_LANDSCAPE.md) · [v2.2.0 发布说明](https://github.com/Liyuk/low-friction-meals/releases/tag/v2.2.0)
 
 下班回家决定晚饭吃什么，卡住人的从来不是厨艺，而是开火前那一连串琐碎判断：打开视频收藏夹，里面躺着几十个 8 分钟教学，封面写着“神级下饭”，点开前根本不知道缺不缺那一勺豆瓣酱；真的系上围裙站在灶台边，手机隔半分钟自动息屏，湿着手还要划屏幕解锁、拖进度条找“生抽放几勺”；好不容易做顺手一次，隔两周再做又忘了上次到底是盐多还是糖少。拖过十分钟决定窗口，手就顺势点开了 \$22.50 一份的外卖。
 
-四年前写《一个人吃饭的低摩擦系统》时，我先用文字把日常做饭减负的底线理顺：家里永远留几顿不用动脑的冷冻底牌，买菜只补真实缺口不靠想象，实在累了点外卖也不拿“不够自律”怪自己。后来写完家庭账本 [home-ledger-harness](https://github.com/Liyuk/home-ledger-harness)，超市小票已经有了 `$0.00` 对账后的结构化 JSON 明细，于是我在 `v1.0.0` 先搭起小票到冰箱库存的单向管道；在 `v2.0.0` 把大家真正每天打开的视频收藏夹接了进来；到了 **`v2.1.0`**，我补上了从“演示看板”变成“自家灶台日常工具”的最后三块拼图：**一键清空演示的空白厨房模式**、**支持浏览器防息屏的手机灶台模式**，以及脱胎自蓝白记账风格的**暖陶亚麻食谱质感重绘**。
+四年前写《一个人吃饭的低摩擦系统》时，我先用文字把日常做饭减负的底线理顺：家里永远留几顿不用动脑的冷冻底牌，买菜只补真实缺口不靠想象，实在累了点外卖也不拿“不够自律”怪自己。后来写完家庭账本 [home-ledger-harness](https://github.com/Liyuk/home-ledger-harness)，超市小票已经有了 `$0.00` 对账后的结构化 JSON 明细，于是我在 `v1.0.0` 先搭起小票到冰箱库存的单向管道；在 `v2.0.0` 把大家真正每天打开的视频收藏夹接了进来；在 `v2.1.0` 补上**空白自建厨房**、**手机灶台防息屏模式**与**暖陶亚麻食谱质感重绘**；到了 **`v2.2.0`**，针对“菜品不够多、缺少按食材 MECE 分类和个人收藏夹分组”的反馈，我把核验菜谱库从 27 道直接扩充到 **104 道（覆盖 9 位中外博主）**，并重构了 **9 大 MECE 主食材分类格**与**多分组个人收藏夹**。
 
 ## 从开源社区和五位博主里留三样、舍三样
 
@@ -151,7 +151,7 @@ flowchart LR
 | **AnyList** | 闭源 SaaS；免费 / **`\$9.99–\$14.99/yr`** | 买菜清单品类头部 | 多人实时同步买菜清单 + 菜谱盒 | 零服务端（iOS/Android/Mac/Web） | 闭源云同步 | 夫妻/室友进超市实时划掉清单的行业标杆 | 没有冰箱存量与临期过期提醒 |
 | **Eat This Much** | 闭源 SaaS；免费（1 天）/ **`\$5/mo`** | 600 万+ 规划用户 | 自动按热量与宏量营养素排餐 | 零服务端（托管 Web / App） | 闭源美国云端服务 | 健身减脂人群一键生成达标配餐极其省事 | 英文菜谱为主，热衷卡路里表格，不像真人下厨 |
 | **Samsung Food** | 闭源 SaaS；免费 / **Food+ `\$6.99/mo`** | **4.8★**（双平台应用商店） | 社交菜谱社区、三星冰箱联动与 AI 排餐 | 零服务端 + 生态硬件 | 闭源三星账号生态 | 免费海量菜谱、浏览器插件抓取强 | 脱离三星硬件后库存全靠手填，无小票 SKU 同步 |
-| **`low-friction-meals`** | **MIT** 开源免费 | **`v2.1.0`** | **三层冰箱库存 + 27 道博主视频匹配 + 手机灶台模式 + 小票同步** | **零服务端**：Python 3.12 标准库 + 离线单文件 `docs/index.html` | **100% 本地**：`localStorage` + gitignored `local_data/` | 空白模式开箱自建、防息屏灶台模式、`$0.00` 小票零重录、硬限 ≤3 项选择 | 刻意不做 500 篇网页菜谱爬虫、卡路里计算和多人云端同步 |
+| **`low-friction-meals`** | **MIT** 开源免费 | **`v2.2.0`** | **三层冰箱库存 + 104 道 MECE 分类视频 + 多分组收藏夹 + 灶台模式 + 小票同步** | **零服务端**：Python 3.12 标准库 + 离线单文件 `docs/index.html` | **100% 本地**：`localStorage` + gitignored `local_data/` | 9 类 MECE 食材分类、多分组收藏夹、防息屏灶台模式、`$0.00` 小票零重录、硬限 ≤3 项 | 刻意不做 500 篇网页菜谱爬虫、卡路里计算和多人云端同步 |
 
 如果你明确需要下面这几类能力，直接选上面更专业的工具会省事得多：
 
@@ -168,4 +168,4 @@ flowchart LR
 2. **前端严格模式、无框架、零 CDN**：[`package.json`](https://github.com/Liyuk/low-friction-meals/blob/main/package.json) 里只有 `typescript` 一个开发依赖，[`tsconfig.json`](https://github.com/Liyuk/low-friction-meals/blob/main/tsconfig.json) 开启 `strict: true`、`noImplicitAny: true`、`noUnusedLocals: true` 与 `noUnusedParameters: true`。[`scripts/build_demo.py`](https://github.com/Liyuk/low-friction-meals/blob/main/scripts/build_demo.py) 把编译后的 JS 与暖陶亚麻 CSS 内联打进单个 `docs/index.html`，双击本地打开或托管在 GitHub Pages 上都能在完全离线环境下运行。
 3. **AI Coding Agent 友好（`AGENTS.md` + `SKILL.md`）**：真正的个人厨房 JSON 目录（`local_data/`、`data/`、`inbox/`）默认在 `.gitignore` 里与代码仓库隔离。你可以一边把浏览器当做灶台边随手用的食谱看板，一边在终端里让身边的 Coding Agent 读一遍 `AGENTS.md`，用一句自然语言把 `home-ledger-harness` 的新小票同步进 `--data-dir local_data`、处理新增的 `unmapped_skus` 或运行每周 5 分钟不内疚复盘。
 
-仓库以 MIT 协议开源，现已更新至 **`v2.1.0`**。你可以直接打开 [在线双语厨房看板](https://liyuk.github.io/low-friction-meals/) 点击 **「开始我自己的厨房（清空演示）」** 试着点几样手边的食材、在手机上开一轮「灶台模式」，或者克隆仓库把你最常看的那几个 B 站 / YouTube 菜谱视频加进来；如果遇到好菜谱想分享，也可以直接用仓库里的 [Video Recipe Submission 模板](https://github.com/Liyuk/low-friction-meals/issues/new?template=submit-cooking-video.yml) 提一条 Issue。
+仓库以 MIT 协议开源，现已更新至 **`v2.2.0`**（104 道经过真实链接核验的视频菜谱、9 大 MECE 主食材分类格与多分组个人收藏夹）。你可以直接打开 [在线双语厨房看板](https://liyuk.github.io/low-friction-meals/) 点击 **「开始我自己的厨房（清空演示）」** 试着点几样手边的食材、在手机上开一轮「灶台模式」，或者克隆仓库把你最常看的那几个 B 站 / YouTube 菜谱视频加进来；如果遇到好菜谱想分享，也可以直接用仓库里的 [Video Recipe Submission 模板](https://github.com/Liyuk/low-friction-meals/issues/new?template=submit-cooking-video.yml) 提一条 Issue。

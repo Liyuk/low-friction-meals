@@ -19,7 +19,15 @@ from .inventory import (
 )
 from .ledger_bridge import ingest_ledger_dir, ingest_receipts_payload, load_whitelist_index, validate_receipt_record
 from .planner import ENERGY_LEVELS, MAX_PICK_CHOICES, compute_weekly_retro, cook_meal, pick_meals
-from .video_shelf import MOOD_TIERS, get_creator_catalog, match_recipe_to_fridge, pick_tonight_videos
+from .video_shelf import (
+    COOKING_METHOD_IDS,
+    CREATORS,
+    INGREDIENT_GROUP_IDS,
+    MOOD_TIERS,
+    get_creator_catalog,
+    match_recipe_to_fridge,
+    pick_tonight_videos,
+)
 
 DEFAULT_DEMO_DIR = Path(__file__).resolve().parents[2] / "demo_data"
 
@@ -224,6 +232,10 @@ def _cmd_videos(args: argparse.Namespace) -> int:
     catalog = get_creator_catalog()
     if args.creator:
         catalog = [r for r in catalog if r["creator_id"] == args.creator]
+    if args.group:
+        catalog = [r for r in catalog if r["ingredient_group"] == args.group]
+    if args.method:
+        catalog = [r for r in catalog if r["cooking_method"] == args.method]
 
     if args.pick:
         res = pick_tonight_videos(
@@ -282,8 +294,8 @@ def _cmd_verify(args: argparse.Namespace) -> int:
             errors.append(f"Pick cap violated for {mode}: {len(res['picks'])}")
 
     catalog = get_creator_catalog()
-    if len(catalog) < 25:
-        errors.append(f"Expected >= 25 creator video dishes, got {len(catalog)}")
+    if len(catalog) < 95:
+        errors.append(f"Expected >= 95 creator video dishes, got {len(catalog)}")
 
     if errors:
         print("VERIFICATION FAILED:")
@@ -328,7 +340,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_videos = sub.add_parser("videos", help="Match creator video recipe shelf against fridge stock")
     p_videos.add_argument("--data-dir", default=None)
-    p_videos.add_argument("--creator", choices=["wang", "gaojie", "laofangu", "cunlv", "kenji"], default=None)
+    p_videos.add_argument("--creator", choices=[c["creator_id"] for c in CREATORS], default=None)
+    p_videos.add_argument("--group", choices=INGREDIENT_GROUP_IDS, default=None)
+    p_videos.add_argument("--method", choices=COOKING_METHOD_IDS, default=None)
     p_videos.add_argument("--mood", choices=MOOD_TIERS, default="exhausted_10m")
     p_videos.add_argument("--max-pans", type=int, choices=[0, 1, 2], default=1)
     p_videos.add_argument("--pick", action="store_true", help="Show top <=3 picks for mood & pans")

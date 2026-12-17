@@ -71,6 +71,7 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
     wl = bundle["waterline"]
     t3 = bundle["tier3"]
     alerts_count = len(bundle["expiring_alerts"])
+    recipe_count = len(bundle["video_recipes"])
 
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -78,15 +79,15 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>低摩擦家常厨房 · 私藏视频菜谱 &amp; 冰箱买菜调度</title>
-<meta name="description" content="把王刚、小高姐、老饭骨、村驴和 Kenji 的 27 道实操视频直接对齐你家冰箱余量，支持空白自建厨房、手机灶台防息屏模式、两人点菜链接和超市小票同步。" />
+<meta name="description" content="把王刚、小高姐、老饭骨、村驴、曼食慢语、特厨隋坡、美食台、尚食厨房和 Kenji 的 {recipe_count} 道实操视频按 9 大食材分类对齐你家冰箱余量，支持收藏夹分组、空白自建厨房、手机灶台防息屏模式、两人点菜链接和超市小票同步。" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="低摩擦家常厨房 · 今晚吃啥" />
-<meta property="og:description" content="不用下载 App：27 道博主视频自动配冰箱现有食材 · 支持空白自建厨房、手机灶台防息屏模式、两人点菜与 3:4 菜单海报。" />
+<meta property="og:description" content="不用下载 App：{recipe_count} 道博主视频按 9 大食材分类自动配冰箱 · 支持多分组收藏夹、空白自建厨房、手机灶台防息屏与 3:4 菜单海报。" />
 <meta property="og:url" content="https://liyuk.github.io/low-friction-meals/" />
 <meta property="og:image" content="https://liyuk.github.io/low-friction-meals/screenshots/hero-zh.webp" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Low-Friction Home Kitchen · Tonight's Pick" />
-<meta name="twitter:description" content="27 creator cooking videos matched to your fridge with Blank Kitchen Mode, Mobile Stove Mode (Wake Lock), and receipt sync." />
+<meta name="twitter:description" content="{recipe_count} verified creator cooking videos in 9 MECE ingredient groups matched to your fridge with bookmark folders, Blank Kitchen Mode, Mobile Stove Mode, and receipt sync." />
 <meta name="twitter:image" content="https://liyuk.github.io/low-friction-meals/screenshots/hero.webp" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C94A32' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11h18'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0'/%3E%3Cpath d='M8 7V4'/%3E%3Cpath d='M12 7V3'/%3E%3Cpath d='M16 7V4'/%3E%3C/svg%3E" />
 <style>
@@ -103,7 +104,7 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M8 7V4"/><path d="M12 7V3"/><path d="M16 7V4"/></svg>
           <span id="headerBrandText">低摩擦家常厨房</span>
         </h1>
-        <p id="headerSubText">今晚少纠结 · 27 道博主视频自动配冰箱现有食材 · 支持手机灶台防息屏、手感笔记与小票同步</p>
+        <p id="headerSubText">今晚少纠结 · {recipe_count} 道博主视频按 9 大食材分类自动配冰箱 · 支持收藏夹分组、手机灶台防息屏与小票同步</p>
       </div>
       <div class="header-controls">
         <span id="headerWaterlinePill" class="status-pill warn">冷冻救急还能顶 {wl["zero_thought_meals_remaining"]} 顿</span>
@@ -128,7 +129,7 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
 </header>
 <main>
   <div class="workspace-bar">
-    <span id="demoBannerLeft"><strong>📖 示例厨房预览：</strong>当前展示西雅图家庭参考冰箱与 27 道精选视频；随时点击右侧按钮清空演示，换上你自己的冰箱与 B站/YouTube 收藏。</span>
+    <span id="demoBannerLeft"><strong>📖 示例厨房预览：</strong>当前展示西雅图家庭参考冰箱与 {recipe_count} 道精选视频（9 大食材分类）；随时点击右侧按钮清空演示，换上你自己的冰箱与 B站/YouTube 收藏。</span>
     <div class="workspace-actions">
       <button type="button" id="startBlankKitchenBtn" class="mode-btn mode-btn-primary">开始我自己的厨房（清空演示）</button>
       <button type="button" id="loadSampleKitchenBtn" class="mode-btn is-current-mode">恢复示例厨房</button>

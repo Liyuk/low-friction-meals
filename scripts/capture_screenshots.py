@@ -86,16 +86,51 @@ def main() -> None:
             page.goto(f"{base_url}?tab=videos&lang=zh", wait_until="networkidle")
             page.wait_for_selector(".videos-grid .pick-card")
             total_cards = page.locator(".videos-grid .pick-card").count()
-            assert total_cards >= 27, f"Expected >= 27 video cards, got {total_cards}"
+            assert total_cards >= 95, f"Expected >= 95 video cards, got {total_cards}"
             page.evaluate("document.getElementById('toastEl')?.classList.remove('show')")
             page.screenshot(path=str(SCREENSHOTS_DIR / "video-shelf.png"), full_page=False)
 
-            # Test creator filter and custom video form
+            # Test all 9 MECE ingredient categories
+            for gid, min_cnt in [
+                ("eggs", 10),
+                ("pork", 14),
+                ("poultry", 10),
+                ("beef_lamb", 10),
+                ("seafood", 9),
+                ("tofu", 9),
+                ("veggies", 12),
+                ("staples", 15),
+                ("soups", 8),
+            ]:
+                page.click(f'button[data-group-filter="{gid}"]')
+                page.wait_for_timeout(60)
+                cnt = page.locator(".videos-grid .pick-card").count()
+                assert cnt >= min_cnt, f"Expected >= {min_cnt} cards in MECE group {gid}, got {cnt}"
+            page.click('button[data-group-filter="all"]')
+            page.wait_for_timeout(60)
+
+            # Test bookmark folders + 1-click folder tagging inside card
+            page.locator('button[data-folder-toggle="signature"]').first.click()
+            page.wait_for_timeout(60)
+            for fid in ("favorites", "signature", "weekend_try", "emergency_10m"):
+                page.click(f'button[data-folder-filter="{fid}"]')
+                page.wait_for_timeout(60)
+                assert page.locator(".videos-grid .pick-card").count() >= 1, f"Folder {fid} should have >= 1 card"
+            page.click('button[data-folder-filter="all"]')
+            page.wait_for_timeout(60)
+
+            # Test cooking method select + creator filter + custom video form
+            page.select_option("#videoMethodSelect", "cold_no_cook")
+            page.wait_for_timeout(60)
+            assert page.locator(".videos-grid .pick-card").count() >= 3
+            page.select_option("#videoMethodSelect", "all")
+            page.wait_for_timeout(60)
+
             page.click('button[data-creator-filter="wang"]')
-            page.wait_for_timeout(100)
-            assert page.locator(".videos-grid .pick-card").count() == 6
+            page.wait_for_timeout(60)
+            assert page.locator(".videos-grid .pick-card").count() >= 20
             page.click('button[data-creator-filter="all"]')
-            page.wait_for_timeout(100)
+            page.wait_for_timeout(60)
 
             page.click("#toggleAddVideoBtn")
             page.fill("#newVideoTitleZh", "蒜香黄油口蘑")
@@ -169,7 +204,7 @@ def main() -> None:
     for name in ["hero", "hero-zh", "video-shelf", "fridge-ledger", "mobile-stove"]:
         png = SCREENSHOTS_DIR / f"{name}.png"
         webp = SCREENSHOTS_DIR / f"{name}.webp"
-        subprocess.run(["cwebp", "-q", "88", str(png), "-o", str(webp)], check=True)
+        subprocess.run(["cwebp", "-q", "85", str(png), "-o", str(webp)], check=True)
         print(f"Captured {png.name} ({png.stat().st_size:,} B) -> {webp.name} ({webp.stat().st_size:,} B)")
 
 

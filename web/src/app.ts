@@ -14,6 +14,7 @@ interface PersistedWorkspace {
 const STORAGE_KEYS = {
   lang: 'lfm_lang_v2',
   favorites: 'lfm_video_favorites_v2',
+  folders: 'lfm_video_folders_v22',
   tweaks: 'lfm_video_tweaks_v2',
   customVideos: 'lfm_custom_videos_v2',
   workspace: 'lfm_kitchen_workspace_v21',
@@ -80,11 +81,26 @@ function saveJsonStorage(key: string, value: unknown): void {
   const initialFavs = new Set<string>(
     loadJsonStorage<string[]>(STORAGE_KEYS.favorites, ['wang_tomato_egg', 'gaojie_tomato_egg_calibrated', 'kenji_souped_up_ramen'])
   );
+  const savedFolders = loadJsonStorage<Partial<Record<UserFolderKey, string[]>>>(STORAGE_KEYS.folders, {
+    signature: ['wang_tomato_egg', 'cunlv_hand_torn_cabbage'],
+    weekend_try: ['laofangu_braised_pork', 'gaojie_scallion_pancakes'],
+    emergency_10m: ['kenji_souped_up_ramen', 'gaojie_all_thumbs_flatbread'],
+  });
+  const initialFolders: Record<UserFolderKey, Set<string>> = {
+    signature: new Set<string>(Array.isArray(savedFolders.signature) ? savedFolders.signature : []),
+    weekend_try: new Set<string>(Array.isArray(savedFolders.weekend_try) ? savedFolders.weekend_try : []),
+    emergency_10m: new Set<string>(Array.isArray(savedFolders.emergency_10m) ? savedFolders.emergency_10m : []),
+  };
   const initialTweaks = loadJsonStorage<Record<string, string>>(STORAGE_KEYS.tweaks, {});
   const initialCustom = loadJsonStorage<VideoRecipe[]>(STORAGE_KEYS.customVideos, []);
 
   function persistUserShelf(): void {
     saveJsonStorage(STORAGE_KEYS.favorites, Array.from(ctx.favorites));
+    saveJsonStorage(STORAGE_KEYS.folders, {
+      signature: Array.from(ctx.folders.signature),
+      weekend_try: Array.from(ctx.folders.weekend_try),
+      emergency_10m: Array.from(ctx.folders.emergency_10m),
+    });
     saveJsonStorage(STORAGE_KEYS.tweaks, ctx.tweakNotes);
     saveJsonStorage(STORAGE_KEYS.customVideos, ctx.customRecipes);
     const workspace: PersistedWorkspace = {
@@ -164,9 +180,12 @@ function saveJsonStorage(key: string, value: unknown): void {
     sampleLiveReceipt: working.sample_live_receipt,
     waterlineHistory: working.waterline_history,
     creators: working.creators || [],
+    ingredientGroups: working.ingredient_groups || [],
+    cookingMethods: working.cooking_methods || [],
     builtinRecipes: working.video_recipes || [],
     customRecipes: initialCustom,
     favorites: initialFavs,
+    folders: initialFolders,
     tweakNotes: initialTweaks,
     ingredientCatalog: working.ingredient_catalog || {},
     pantryStaples: new Set<string>(working.pantry_staples || []),
@@ -177,6 +196,9 @@ function saveJsonStorage(key: string, value: unknown): void {
     selectedIngredients: new Set<string>(),
     assumeStaples: true,
     videoSearch: '',
+    videoFolderFilter: 'all',
+    videoIngredientGroup: 'all',
+    videoMethodFilter: 'all',
     videoCreatorFilter: 'all',
     videoMoodFilter: 'all',
     videoPanFilter: 'all',
@@ -236,8 +258,8 @@ function saveJsonStorage(key: string, value: unknown): void {
       ctx.onStateMutated(
         tx(
           ctx.lang,
-          '已清空演示食材并切到你自己的厨房，27 道博主视频已全部保留！',
-          'Cleared sample pantry — your own blank kitchen is ready with all 27 creator videos kept!'
+          `已清空演示食材并切到你自己的厨房，${ctx.builtinRecipes.length} 道博主视频已全部保留！`,
+          `Cleared sample pantry — your own blank kitchen is ready with all ${ctx.builtinRecipes.length} creator videos kept!`
         )
       );
     },
@@ -354,6 +376,7 @@ function saveJsonStorage(key: string, value: unknown): void {
     const t3 = getTier3Status(ctx.state);
     const alerts = getExpiringAlerts(ctx.state, 3);
     const lang = ctx.lang;
+    const totalBuiltIn = ctx.builtinRecipes.length;
 
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     document.title = tx(
@@ -371,8 +394,8 @@ function saveJsonStorage(key: string, value: unknown): void {
     if (subEl) {
       subEl.textContent = tx(
         lang,
-        '今晚少纠结 · 27 道博主视频自动配冰箱现有食材 · 支持手机灶台防息屏、手感笔记与小票同步',
-        'Less dinner guesswork · 27 creator videos matched to your fridge · stove mode & receipt sync'
+        `今晚少纠结 · ${totalBuiltIn} 道博主视频按 9 大食材分类自动配冰箱 · 支持收藏夹分组、手机灶台防息屏与小票同步`,
+        `Less dinner guesswork · ${totalBuiltIn} creator videos in 9 MECE ingredient groups · bookmark folders, stove mode & receipt sync`
       );
     }
 
@@ -417,13 +440,13 @@ function saveJsonStorage(key: string, value: unknown): void {
         ctx.kitchenMode === 'blank'
           ? tx(
               lang,
-              '<strong>🍳 我的专属厨房（空白自建模式）：</strong>已清空演示食材 · 27 道博主视频已保留，你添加的冰箱食材、自添视频与手感笔记仅保存在本机浏览器。',
-              '<strong>🍳 My Own Kitchen (Blank Mode):</strong> Sample pantry cleared · 27 creator videos kept · your fridge, custom videos & notes live locally in this browser.'
+              `<strong>🍳 我的专属厨房（空白自建模式）：</strong>已清空演示食材 · ${totalBuiltIn} 道博主视频已保留，你添加的冰箱食材、收藏夹分组与手感笔记仅保存在本机浏览器。`,
+              `<strong>🍳 My Own Kitchen (Blank Mode):</strong> Sample pantry cleared · ${totalBuiltIn} creator videos kept · your fridge, folders & notes live locally in this browser.`
             )
           : tx(
               lang,
-              '<strong>📖 示例厨房预览：</strong>当前展示西雅图家庭参考冰箱与 27 道精选视频；随时点击右侧按钮清空演示，换上你自己的冰箱与 B站/YouTube 收藏。',
-              '<strong>📖 Sample Kitchen Preview:</strong> Showing a sample pantry with 27 curated creator videos — clear anytime to build your own fridge & video shelf.'
+              `<strong>📖 示例厨房预览：</strong>当前展示西雅图家庭参考冰箱与 ${totalBuiltIn} 道精选视频（9 大食材分类）；随时点击右侧按钮清空演示，换上你自己的冰箱与 B站/YouTube 收藏。`,
+              `<strong>📖 Sample Kitchen Preview:</strong> Showing a sample pantry with ${totalBuiltIn} curated creator videos across 9 ingredient groups — clear anytime to build your own fridge & shelf.`
             );
     }
 

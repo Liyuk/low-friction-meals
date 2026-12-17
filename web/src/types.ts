@@ -1,10 +1,23 @@
-// Strict TypeScript domain contracts for Low-Friction Meals v2.1.0
+// Strict TypeScript domain contracts for Low-Friction Meals v2.2.0
 
 type Lang = 'zh' | 'en';
 type TabId = 'tonight' | 'videos' | 'fridge' | 'log';
 type KitchenMode = 'sample' | 'blank';
 type WakeLockStatus = 'idle' | 'active' | 'off' | 'unsupported';
 type MoodTier = 'exhausted_10m' | 'normal_20m' | 'weekend_40m';
+type IngredientGroupId =
+  | 'eggs'
+  | 'pork'
+  | 'poultry'
+  | 'beef_lamb'
+  | 'seafood'
+  | 'tofu'
+  | 'veggies'
+  | 'staples'
+  | 'soups';
+type CookingMethodId = 'stir_fry' | 'braise_stew' | 'steam_boil' | 'one_pot_staple' | 'cold_no_cook';
+type UserFolderKey = 'signature' | 'weekend_try' | 'emergency_10m';
+type BookmarkFolderId = 'all' | 'favorites' | UserFolderKey | 'custom';
 type StockState = 'plenty' | 'low' | 'out';
 type PrepFriction = 'zero_prep' | 'rinse_only' | 'chop_required';
 type SlotRole =
@@ -155,6 +168,19 @@ interface CreatorInfo {
   style_en: string;
 }
 
+interface IngredientGroupInfo {
+  group_id: IngredientGroupId;
+  icon: string;
+  name_zh: string;
+  name_en: string;
+}
+
+interface CookingMethodInfo {
+  method_id: CookingMethodId;
+  name_zh: string;
+  name_en: string;
+}
+
 interface IngredientInfo {
   zh: string;
   en: string;
@@ -169,6 +195,8 @@ interface VideoRecipe {
   creator_en: string;
   title_zh: string;
   title_en: string;
+  ingredient_group?: IngredientGroupId;
+  cooking_method?: CookingMethodId;
   mood_tier: MoodTier;
   prep_minutes: number;
   cook_minutes: number;
@@ -323,6 +351,8 @@ interface DemoBundle {
   sample_live_receipt: HomeLedgerPayload;
   waterline_history: WaterlineHistoryPoint[];
   creators: CreatorInfo[];
+  ingredient_groups: IngredientGroupInfo[];
+  cooking_methods: CookingMethodInfo[];
   video_recipes: VideoRecipe[];
   ingredient_catalog: Record<string, IngredientInfo>;
   pantry_staples: string[];
@@ -472,9 +502,12 @@ interface AppContext {
   sampleLiveReceipt: HomeLedgerPayload;
   waterlineHistory: WaterlineHistoryPoint[];
   creators: CreatorInfo[];
+  ingredientGroups: IngredientGroupInfo[];
+  cookingMethods: CookingMethodInfo[];
   builtinRecipes: VideoRecipe[];
   customRecipes: VideoRecipe[];
   favorites: Set<string>;
+  folders: Record<UserFolderKey, Set<string>>;
   tweakNotes: Record<string, string>;
   ingredientCatalog: Record<string, IngredientInfo>;
   pantryStaples: Set<string>;
@@ -485,6 +518,9 @@ interface AppContext {
   selectedIngredients: Set<string>;
   assumeStaples: boolean;
   videoSearch: string;
+  videoFolderFilter: BookmarkFolderId;
+  videoIngredientGroup: 'all' | IngredientGroupId;
+  videoMethodFilter: 'all' | CookingMethodId;
   videoCreatorFilter: string;
   videoMoodFilter: string;
   videoPanFilter: string;

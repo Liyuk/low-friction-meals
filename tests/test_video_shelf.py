@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,8 +13,12 @@ if str(SRC) not in sys.path:
 from low_friction_meals.cli import main as cli_main  # noqa: E402
 from low_friction_meals.demo_gen import DEMO_AS_OF_DATE, generate_demo_dataset  # noqa: E402
 from low_friction_meals.video_shelf import (  # noqa: E402
+    COOKING_METHOD_IDS,
     CREATORS,
     CREATOR_CATALOG,
+    INGREDIENT_CATALOG,
+    INGREDIENT_GROUPS,
+    INGREDIENT_GROUP_IDS,
     VERIFIED_VIDEO_URLS,
     match_recipe_to_fridge,
     pick_tonight_videos,
@@ -21,10 +26,40 @@ from low_friction_meals.video_shelf import (  # noqa: E402
 
 
 class TestVideoShelf(unittest.TestCase):
-    def test_catalog_has_27_verified_dishes_across_5_creators(self) -> None:
-        self.assertEqual(len(CREATOR_CATALOG), 27)
+    def test_catalog_has_95_to_105_verified_dishes_with_strict_mece_groups(self) -> None:
+        self.assertGreaterEqual(len(CREATOR_CATALOG), 95)
+        self.assertLessEqual(len(CREATOR_CATALOG), 105)
+
+        ids = [r["recipe_id"] for r in CREATOR_CATALOG]
+        urls = [r["video_url"] for r in CREATOR_CATALOG]
+        self.assertEqual(len(ids), len(set(ids)), "Duplicate recipe_id found in CREATOR_CATALOG")
+        self.assertEqual(len(urls), len(set(urls)), "Duplicate video_url found in CREATOR_CATALOG")
+
         creator_ids = {r["creator_id"] for r in CREATOR_CATALOG}
         self.assertEqual(creator_ids, {c["creator_id"] for c in CREATORS})
+
+        self.assertEqual(len(INGREDIENT_GROUPS), 9)
+        group_counts = Counter(r["ingredient_group"] for r in CREATOR_CATALOG)
+        self.assertEqual(set(group_counts.keys()), set(INGREDIENT_GROUP_IDS))
+
+        min_per_group = {
+            "eggs": 10,
+            "pork": 14,
+            "poultry": 10,
+            "beef_lamb": 10,
+            "seafood": 9,
+            "tofu": 9,
+            "veggies": 12,
+            "staples": 15,
+            "soups": 8,
+        }
+        for gid, min_cnt in min_per_group.items():
+            self.assertGreaterEqual(
+                group_counts[gid],
+                min_cnt,
+                f"MECE group '{gid}' has {group_counts[gid]} dishes, expected >= {min_cnt}",
+            )
+
         for recipe in CREATOR_CATALOG:
             self.assertIn(recipe["video_url"], VERIFIED_VIDEO_URLS)
             self.assertTrue(
@@ -32,10 +67,14 @@ class TestVideoShelf(unittest.TestCase):
                 or recipe["video_url"].startswith("https://www.bilibili.com/video/BV"),
                 f"Unexpected video URL format: {recipe['video_url']}",
             )
+            self.assertIn(recipe["ingredient_group"], INGREDIENT_GROUP_IDS)
+            self.assertIn(recipe["cooking_method"], COOKING_METHOD_IDS)
             self.assertEqual(len(recipe["steps_zh"]), 3)
             self.assertEqual(len(recipe["steps_en"]), 3)
             self.assertTrue(recipe["pitfall_zh"])
             self.assertTrue(recipe["pitfall_en"])
+            for tok in recipe["core_ingredients"] + recipe["pantry_staples"] + recipe["optional_ingredients"]:
+                self.assertIn(tok, INGREDIENT_CATALOG, f"Unregistered token '{tok}' in {recipe['recipe_id']}")
 
     def test_cunlv_style_three_tier_fridge_matching(self) -> None:
         bundle = generate_demo_dataset(out_dir=None)
@@ -96,7 +135,8 @@ class TestVideoShelf(unittest.TestCase):
 
     def test_cli_videos_command(self) -> None:
         self.assertEqual(cli_main(["videos", "--pick", "--mood", "exhausted_10m", "--max-pans", "1"]), 0)
-        self.assertEqual(cli_main(["videos", "--creator", "wang", "--json"]), 0)
+        self.assertEqual(cli_main(["videos", "--creator", "wang", "--group", "eggs", "--json"]), 0)
+        self.assertEqual(cli_main(["videos", "--method", "cold_no_cook", "--json"]), 0)
 
 
 if __name__ == "__main__":

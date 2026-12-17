@@ -1,8 +1,8 @@
 {
   "name": "low-friction-meals",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
-  "description": "Local-first home kitchen scheduler, Mobile Stove Mode & creator video recipe shelf matched to your fridge + home-ledger-harness receipt sync",
+  "description": "Local-first home kitchen scheduler: 104-dish MECE video recipe shelf, bookmark folders, Mobile Stove Mode & home-ledger-harness receipt sync",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build:web": "tsc",

@@ -1,4 +1,4 @@
-// Tab 2: 视频收藏夹 / Video Recipe Shelf — Search, Filter by Creator/Mood/Pans/Fridge Match, Add Custom Video, JSON Export/Import
+// Tab 2: 视频收藏夹 / Video Recipe Shelf — 9-Cell MECE Ingredient Categories + Personal Bookmark Folders + Creator/Method/Mood/Fridge Filters
 
 function parseIngredientTokensInput(raw: string, catalog: Record<string, IngredientInfo>): string[] {
   const parts = raw
@@ -23,6 +23,25 @@ function parseIngredientTokensInput(raw: string, catalog: Record<string, Ingredi
   return Array.from(new Set(tokens));
 }
 
+function inferGroupFromTokens(tokens: string[]): IngredientGroupId {
+  const s = new Set(tokens);
+  if (s.has('egg') && !s.has('cooked_rice') && !s.has('noodles') && !s.has('spaghetti')) return 'eggs';
+  if (s.has('pork_belly') || s.has('pork_loin') || s.has('pork_shoulder') || s.has('pork_tenderloin') || s.has('pork_ribs') || s.has('pork_liver')) return 'pork';
+  if (s.has('chicken_thigh') || s.has('chicken_wings')) return 'poultry';
+  if (s.has('beef_brisket') || s.has('beef_flank') || s.has('sliced_beef') || s.has('ground_beef') || s.has('lamb_slices')) return 'beef_lamb';
+  if (s.has('shrimp') || s.has('fish_fillet') || s.has('whole_fish')) return 'seafood';
+  if (s.has('firm_tofu')) return 'tofu';
+  if (s.has('cooked_rice') || s.has('noodles') || s.has('spaghetti') || s.has('instant_ramen') || s.has('all_purpose_flour') || s.has('rice_noodles')) return 'staples';
+  return 'veggies';
+}
+
+function matchesBookmarkFolder(recipe: VideoRecipe, folder: BookmarkFolderId, ctx: AppContext): boolean {
+  if (folder === 'all') return true;
+  if (folder === 'favorites') return ctx.favorites.has(recipe.recipe_id);
+  if (folder === 'custom') return Boolean(recipe.is_custom);
+  return ctx.folders[folder].has(recipe.recipe_id);
+}
+
 function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
   const allRecipes = getAllVideoRecipes(ctx);
   const enriched = allRecipes.map((recipe) => ({
@@ -33,18 +52,31 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
   const readyCount = enriched.filter((e) => e.match.missing_count === 0).length;
   const missingOneCount = enriched.filter((e) => e.match.missing_count === 1).length;
 
+  // Live MECE ingredient category counts (total + ready in fridge)
+  const groupStats = new Map<string, { total: number; ready: number }>();
+  groupStats.set('all', { total: enriched.length, ready: readyCount });
+  for (const g of ctx.ingredientGroups) {
+    groupStats.set(g.group_id, { total: 0, ready: 0 });
+  }
+  for (const row of enriched) {
+    const gid = row.recipe.ingredient_group || 'veggies';
+    const cur = groupStats.get(gid) || { total: 0, ready: 0 };
+    cur.total += 1;
+    if (row.match.missing_count === 0) cur.ready += 1;
+    groupStats.set(gid, cur);
+  }
+
   const q = ctx.videoSearch.trim().toLowerCase();
   const filtered = enriched.filter(({ recipe, match }) => {
-    if (ctx.videoCreatorFilter === 'favorites' && !ctx.favorites.has(recipe.recipe_id)) return false;
-    if (ctx.videoCreatorFilter === 'custom' && !recipe.is_custom) return false;
-    if (
-      ctx.videoCreatorFilter !== 'all' &&
-      ctx.videoCreatorFilter !== 'favorites' &&
-      ctx.videoCreatorFilter !== 'custom' &&
-      recipe.creator_id !== ctx.videoCreatorFilter
-    ) {
-      return false;
-    }
+    if (!matchesBookmarkFolder(recipe, ctx.videoFolderFilter, ctx)) return false;
+
+    const rGroup = recipe.ingredient_group || 'veggies';
+    if (ctx.videoIngredientGroup !== 'all' && rGroup !== ctx.videoIngredientGroup) return false;
+
+    if (ctx.videoCreatorFilter !== 'all' && recipe.creator_id !== ctx.videoCreatorFilter) return false;
+
+    const rMethod = recipe.cooking_method || 'stir_fry';
+    if (ctx.videoMethodFilter !== 'all' && rMethod !== ctx.videoMethodFilter) return false;
 
     if (ctx.videoMoodFilter !== 'all' && recipe.mood_tier !== ctx.videoMoodFilter) return false;
     if (ctx.videoPanFilter === '0' && recipe.pans_required !== 0) return false;
@@ -62,6 +94,8 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
           return info ? `${t} ${info.zh} ${info.en}` : t;
         })
         .join(' ');
+      const grpLabel = groupBadgeLabel(recipe.ingredient_group, ctx.ingredientGroups, ctx.lang);
+      const methLabel = methodLabel(recipe.cooking_method, ctx.cookingMethods, ctx.lang);
       const haystack = [
         recipe.title_zh,
         recipe.title_en,
@@ -69,6 +103,8 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
         recipe.creator_en,
         recipe.pitfall_zh,
         recipe.pitfall_en,
+        grpLabel,
+        methLabel,
         note,
         ingLabels,
         ...recipe.steps_zh,
@@ -88,27 +124,67 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
     return a.recipe.total_minutes - b.recipe.total_minutes;
   });
 
+  const folderTabs: Array<{ id: BookmarkFolderId; icon: string; label: string; count: number }> = [
+    { id: 'all', icon: '📚', label: tx(ctx.lang, '全部菜谱', 'All Recipes'), count: allRecipes.length },
+    { id: 'favorites', icon: '★', label: tx(ctx.lang, '我的收藏', 'Favorites'), count: ctx.favorites.size },
+    { id: 'signature', icon: '🔥', label: tx(ctx.lang, '拿手常做', 'Go-To Hits'), count: ctx.folders.signature.size },
+    { id: 'weekend_try', icon: '📌', label: tx(ctx.lang, '周末想试', 'Weekend Try'), count: ctx.folders.weekend_try.size },
+    { id: 'emergency_10m', icon: '⚡', label: tx(ctx.lang, '10分钟救急', '10m Rescue'), count: ctx.folders.emergency_10m.size },
+    { id: 'custom', icon: '＋', label: tx(ctx.lang, '我的自添', 'My Custom'), count: ctx.customRecipes.length },
+  ];
+
+  const allStats = groupStats.get('all') || { total: allRecipes.length, ready: readyCount };
+  const meceCellsHtml = [
+    `
+      <button type="button" class="mece-cat-btn ${ctx.videoIngredientGroup === 'all' ? 'active' : ''}" data-group-filter="all">
+        <span class="mece-cat-top"><span class="mece-cat-icon">🍱</span><span class="mece-cat-name">${tx(ctx.lang, '全部食材', 'All Ingredients')}</span></span>
+        <span class="mece-cat-meta"><span class="mono">${allStats.total}</span> · <span class="mece-ready-pill">✅ ${allStats.ready} ${tx(ctx.lang, '齐', 'ready')}</span></span>
+      </button>
+    `,
+    ...ctx.ingredientGroups.map((g) => {
+      const st = groupStats.get(g.group_id) || { total: 0, ready: 0 };
+      const active = ctx.videoIngredientGroup === g.group_id;
+      return `
+        <button type="button" class="mece-cat-btn ${active ? 'active' : ''}" data-group-filter="${escapeHtml(g.group_id)}">
+          <span class="mece-cat-top"><span class="mece-cat-icon">${escapeHtml(g.icon)}</span><span class="mece-cat-name">${escapeHtml(tx(ctx.lang, g.name_zh, g.name_en))}</span></span>
+          <span class="mece-cat-meta"><span class="mono">${st.total}</span> · <span class="mece-ready-pill ${st.ready > 0 ? 'has-ready' : ''}">✅ ${st.ready} ${tx(ctx.lang, '齐', 'ready')}</span></span>
+        </button>
+      `;
+    }),
+  ].join('');
+
+  const creatorCounts = new Map<string, number>();
+  for (const r of allRecipes) {
+    creatorCounts.set(r.creator_id, (creatorCounts.get(r.creator_id) || 0) + 1);
+  }
   const creatorOptions: Array<{ id: string; label: string }> = [
     { id: 'all', label: `${tx(ctx.lang, '全部博主', 'All Creators')} (${allRecipes.length})` },
-    { id: 'wang', label: tx(ctx.lang, '美食作家王刚', 'Chef Wang') },
-    { id: 'gaojie', label: tx(ctx.lang, '小高姐', 'Magic Ingredients') },
-    { id: 'laofangu', label: tx(ctx.lang, '老饭骨', 'Laofangu') },
-    { id: 'cunlv', label: tx(ctx.lang, '村驴', 'Cunlv') },
-    { id: 'kenji', label: 'J. Kenji López-Alt' },
-    { id: 'custom', label: `${tx(ctx.lang, '我的自添', 'My Custom')} (${ctx.customRecipes.length})` },
-    { id: 'favorites', label: `★ ${tx(ctx.lang, '我的收藏', 'Favorites')} (${ctx.favorites.size})` },
+    ...ctx.creators.map((c) => ({
+      id: c.creator_id,
+      label: `${tx(ctx.lang, c.name_zh.replace(' Magic Ingredients', ''), c.name_en)} (${creatorCounts.get(c.creator_id) || 0})`,
+    })),
   ];
+
+  const hasActiveSubFilters =
+    ctx.videoFolderFilter !== 'all' ||
+    ctx.videoIngredientGroup !== 'all' ||
+    ctx.videoCreatorFilter !== 'all' ||
+    ctx.videoMethodFilter !== 'all' ||
+    ctx.videoMoodFilter !== 'all' ||
+    ctx.videoPanFilter !== 'all' ||
+    ctx.videoMatchFilter !== 'all' ||
+    Boolean(q);
 
   const headerPanel = `
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h3 class="panel-title">📺 ${tx(ctx.lang, '私藏做菜视频收藏夹', 'Creator Video Recipe Shelf')}</h3>
+          <h3 class="panel-title">📺 ${tx(ctx.lang, '私藏做菜视频收藏夹 · 9 大食材分类', 'Creator Video Shelf · 9 MECE Ingredient Groups')}</h3>
           <p class="panel-sub">
             ${tx(
               ctx.lang,
-              `共收录 ${allRecipes.length} 道高频家常视频 · 当前冰箱：✅ 家里全齐 ${readyCount} 道 · 🟡 仅缺 1 样 ${missingOneCount} 道`,
-              `${allRecipes.length} curated home-cooking videos · Your fridge now: ✅ ${readyCount} all ready · 🟡 ${missingOneCount} missing 1 item`
+              `共收录 ${allRecipes.length} 道实操视频 · 当前筛选 ${filtered.length} 道 · 冰箱现配：✅ 家里全齐 ${readyCount} 道 · 🟡 仅缺 1 样 ${missingOneCount} 道`,
+              `${allRecipes.length} curated videos · ${filtered.length} shown · Your fridge: ✅ ${readyCount} ready · 🟡 ${missingOneCount} missing 1`
             )}
           </p>
         </div>
@@ -130,13 +206,43 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
           type="search"
           class="text-input"
           value="${escapeHtml(ctx.videoSearch)}"
-          placeholder="${escapeHtml(tx(ctx.lang, '搜菜名、UP主、食材或自己的手感笔记（例如：番茄、王刚、土豆、少放盐）...', 'Search dish, creator, ingredient, or tweak note (e.g. tomato, Kenji, potato)...'))}"
+          placeholder="${escapeHtml(tx(ctx.lang, '搜菜名、UP主、食材或自己的手感笔记（例如：番茄、排骨、豆腐、少放盐）...', 'Search dish, creator, ingredient, or tweak note (e.g. tomato, tofu, Kenji)...'))}"
           aria-label="${escapeHtml(tx(ctx.lang, '搜索视频收藏夹', 'Search video recipes'))}"
         />
         <label class="toggle-check">
           <input type="checkbox" id="assumeStaplesToggle" ${ctx.assumeStaples ? 'checked' : ''} />
           <span>${tx(ctx.lang, '常备调料默认都有（油盐糖酱醋淀粉葱姜蒜）', 'Assume basic pantry seasonings on hand')}</span>
         </label>
+      </div>
+
+      <div class="folder-bar" role="group" aria-label="${escapeHtml(tx(ctx.lang, '个人收藏夹分组', 'Personal bookmark folders'))}">
+        <span class="shelf-row-label">📁 ${tx(ctx.lang, '收藏夹：', 'Folders:')}</span>
+        <div class="folder-pills-wrap">
+          ${folderTabs
+            .map(
+              (f) => `
+              <button type="button" class="folder-btn ${ctx.videoFolderFilter === f.id ? 'active' : ''}" data-folder-filter="${escapeHtml(f.id)}">
+                <span>${f.icon} ${escapeHtml(f.label)}</span>
+                <span class="folder-count mono">${f.count}</span>
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="mece-section">
+        <div class="mece-section-head">
+          <span class="shelf-row-label">🧭 ${tx(ctx.lang, '按主食材分类（MECE 9 类 · 实时统计家里全齐道数）：', 'Main Ingredient Categories (MECE 9 · Live Fridge Match):')}</span>
+          ${
+            hasActiveSubFilters
+              ? `<button type="button" class="link-btn" id="resetShelfFiltersBtn">${tx(ctx.lang, '重置全部筛选', 'Reset All Filters')}</button>`
+              : ''
+          }
+        </div>
+        <div class="mece-grid" role="group" aria-label="${escapeHtml(tx(ctx.lang, '按食材主分类筛选', 'Filter by main ingredient category'))}">
+          ${meceCellsHtml}
+        </div>
       </div>
 
       <div class="shelf-filter-stack">
@@ -150,6 +256,16 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
         </div>
 
         <div class="shelf-subfilters">
+          <select id="videoMethodSelect" class="theme-select" aria-label="${escapeHtml(tx(ctx.lang, '做法分类筛选', 'Filter by cooking method'))}">
+            <option value="all" ${ctx.videoMethodFilter === 'all' ? 'selected' : ''}>${tx(ctx.lang, '全部做法', 'All methods')}</option>
+            ${ctx.cookingMethods
+              .map(
+                (m) =>
+                  `<option value="${escapeHtml(m.method_id)}" ${ctx.videoMethodFilter === m.method_id ? 'selected' : ''}>${escapeHtml(tx(ctx.lang, m.name_zh, m.name_en))}</option>`
+              )
+              .join('')}
+          </select>
+
           <select id="videoMoodSelect" class="theme-select" aria-label="${escapeHtml(tx(ctx.lang, '精力时间筛选', 'Filter by mood'))}">
             <option value="all" ${ctx.videoMoodFilter === 'all' ? 'selected' : ''}>${tx(ctx.lang, '全部时间精力', 'All energy moods')}</option>
             <option value="exhausted_10m" ${ctx.videoMoodFilter === 'exhausted_10m' ? 'selected' : ''}>${tx(ctx.lang, '累瘫 10 分钟', 'Exhausted 10m')}</option>
@@ -179,7 +295,7 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
         <div class="panel-head">
           <div>
             <h3 class="panel-title">+ ${tx(ctx.lang, '添加我自己的 B站 / YouTube 做菜视频', 'Add Your Own Bilibili / YouTube Cooking Video')}</h3>
-            <p class="panel-sub">${tx(ctx.lang, '保存在浏览器 localStorage 中，可随时导出 JSON 备份，自动参与今晚吃啥匹配。', 'Saved locally in your browser (exportable as JSON) and matched against your fridge automatically.')}</p>
+            <p class="panel-sub">${tx(ctx.lang, '保存在浏览器 localStorage 中，可随时导出 JSON 备份，自动参与今晚吃啥匹配与分类筛选。', 'Saved locally in your browser (exportable as JSON) and matched against your fridge automatically.')}</p>
           </div>
         </div>
         <div class="form-grid-2">
@@ -202,6 +318,28 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
         </div>
         <div class="form-grid-3" style="margin-top:10px;">
           <label class="form-field">
+            <span>${tx(ctx.lang, '主食材分类（MECE 9类）', 'Ingredient Category')}</span>
+            <select id="newVideoGroup" class="text-input">
+              ${ctx.ingredientGroups
+                .map(
+                  (g) =>
+                    `<option value="${escapeHtml(g.group_id)}">${escapeHtml(`${g.icon} ${tx(ctx.lang, g.name_zh, g.name_en)}`)}</option>`
+                )
+                .join('')}
+            </select>
+          </label>
+          <label class="form-field">
+            <span>${tx(ctx.lang, '做法类型', 'Cooking Method')}</span>
+            <select id="newVideoMethod" class="text-input">
+              ${ctx.cookingMethods
+                .map(
+                  (m) =>
+                    `<option value="${escapeHtml(m.method_id)}">${escapeHtml(tx(ctx.lang, m.name_zh, m.name_en))}</option>`
+                )
+                .join('')}
+            </select>
+          </label>
+          <label class="form-field">
             <span>${tx(ctx.lang, '精力档位', 'Mood Tier')}</span>
             <select id="newVideoMood" class="text-input">
               <option value="exhausted_10m">${tx(ctx.lang, '累瘫 10 分钟', 'Exhausted 10m')}</option>
@@ -209,6 +347,8 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
               <option value="weekend_40m">${tx(ctx.lang, '周末认真做', 'Weekend 40m')}</option>
             </select>
           </label>
+        </div>
+        <div class="form-grid-3" style="margin-top:10px;">
           <label class="form-field">
             <span>${tx(ctx.lang, '总用时（分钟）', 'Total Minutes')}</span>
             <input type="number" id="newVideoMins" class="text-input" min="1" max="180" value="15" />
@@ -221,25 +361,25 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
               <option value="2">${tx(ctx.lang, '2 口锅+', '2+ pans')}</option>
             </select>
           </label>
-        </div>
-        <div class="form-grid-2" style="margin-top:10px;">
           <label class="form-field">
             <span>${tx(ctx.lang, '核心食材（逗号分隔，自动对齐冰箱）*', 'Core Ingredients (comma-separated)*')}</span>
             <input type="text" id="newVideoIngs" class="text-input" required placeholder="${escapeHtml(tx(ctx.lang, '例如：鸡蛋, 番茄, 嫩豆腐', 'e.g. egg, tomato, tofu'))}" />
           </label>
+        </div>
+        <div class="form-grid-2" style="margin-top:10px;">
           <label class="form-field">
             <span>${tx(ctx.lang, '防翻车一句话提醒（可选）', 'Key Pitfall Tip (Optional)')}</span>
             <input type="text" id="newVideoPitfall" class="text-input" placeholder="${escapeHtml(tx(ctx.lang, '例如：先小火煎蛋再放番茄出汁', 'e.g. Don’t crowd the pan'))}" />
           </label>
-        </div>
-        <div class="form-grid-2" style="margin-top:10px;">
-          <label class="form-field">
-            <span>${tx(ctx.lang, '3 步快手做法（每行一步，可选）', '3 Quick Steps (one per line, optional)')}</span>
-            <textarea id="newVideoSteps" class="text-input" rows="3" placeholder="${escapeHtml(tx(ctx.lang, '1. 备菜切片\n2. 中火下锅翻炒\n3. 调味出锅', '1. Prep items\n2. Sear in pan\n3. Season & serve'))}"></textarea>
-          </label>
           <label class="form-field">
             <span>${tx(ctx.lang, '我的手感笔记（可选）', 'My Tweak Note (Optional)')}</span>
-            <textarea id="newVideoTweak" class="text-input" rows="3" placeholder="${escapeHtml(tx(ctx.lang, '例如：少放半勺生抽刚好，加一把葱花更香', 'e.g. Half the soy sauce works best for me'))}"></textarea>
+            <input type="text" id="newVideoTweak" class="text-input" placeholder="${escapeHtml(tx(ctx.lang, '例如：少放半勺生抽刚好，加一把葱花更香', 'e.g. Half the soy sauce works best for me'))}" />
+          </label>
+        </div>
+        <div style="margin-top:10px;">
+          <label class="form-field">
+            <span>${tx(ctx.lang, '3 步快手做法（每行一步，可选）', '3 Quick Steps (one per line, optional)')}</span>
+            <textarea id="newVideoSteps" class="text-input" rows="2" placeholder="${escapeHtml(tx(ctx.lang, '1. 备菜切片\n2. 中火下锅翻炒\n3. 调味出锅', '1. Prep items\n2. Sear in pan\n3. Season & serve'))}"></textarea>
           </label>
         </div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
@@ -257,7 +397,7 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
     : `
       <div class="panel">
         <h3 class="panel-title">${tx(ctx.lang, '没有找到匹配的菜谱视频', 'No matching videos found')}</h3>
-        <p class="panel-sub">${tx(ctx.lang, '换个关键词或放宽筛选项试试，也可以直接点击右上角添加你自己的收藏视频。', 'Try clearing filters or add your own Bilibili/YouTube video above.')}</p>
+        <p class="panel-sub">${tx(ctx.lang, '换个食材分类、清空筛选或点击右上角添加你自己的收藏视频。', 'Try resetting filters or add your own Bilibili/YouTube video above.')}</p>
       </div>
     `;
 
@@ -290,11 +430,42 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
     ctx.onStateMutated();
   });
 
+  container.querySelectorAll<HTMLButtonElement>('button[data-folder-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ctx.videoFolderFilter = (btn.getAttribute('data-folder-filter') || 'all') as BookmarkFolderId;
+      ctx.onStateMutated();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('button[data-group-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ctx.videoIngredientGroup = (btn.getAttribute('data-group-filter') || 'all') as 'all' | IngredientGroupId;
+      ctx.onStateMutated();
+    });
+  });
+
   container.querySelectorAll<HTMLButtonElement>('button[data-creator-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       ctx.videoCreatorFilter = btn.getAttribute('data-creator-filter') || 'all';
       ctx.onStateMutated();
     });
+  });
+
+  container.querySelector('#resetShelfFiltersBtn')?.addEventListener('click', () => {
+    ctx.videoSearch = '';
+    ctx.videoFolderFilter = 'all';
+    ctx.videoIngredientGroup = 'all';
+    ctx.videoCreatorFilter = 'all';
+    ctx.videoMethodFilter = 'all';
+    ctx.videoMoodFilter = 'all';
+    ctx.videoPanFilter = 'all';
+    ctx.videoMatchFilter = 'all';
+    ctx.onStateMutated();
+  });
+
+  container.querySelector<HTMLSelectElement>('#videoMethodSelect')?.addEventListener('change', (e) => {
+    ctx.videoMethodFilter = (e.target as HTMLSelectElement).value as 'all' | CookingMethodId;
+    ctx.onStateMutated();
   });
 
   container.querySelector<HTMLSelectElement>('#videoMoodSelect')?.addEventListener('change', (e) => {
@@ -315,8 +486,13 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
   container.querySelector('#exportShelfBtn')?.addEventListener('click', () => {
     const payload = {
       exported_at: new Date().toISOString(),
-      version: '2.1.0',
+      version: '2.2.0',
       favorites: Array.from(ctx.favorites),
+      folders: {
+        signature: Array.from(ctx.folders.signature),
+        weekend_try: Array.from(ctx.folders.weekend_try),
+        emergency_10m: Array.from(ctx.folders.emergency_10m),
+      },
       tweak_notes: ctx.tweakNotes,
       custom_videos: ctx.customRecipes,
     };
@@ -330,7 +506,7 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    ctx.onStateMutated(tx(ctx.lang, '已导出收藏夹与手感笔记 JSON', 'Exported shelf & tweak notes JSON'));
+    ctx.onStateMutated(tx(ctx.lang, '已导出收藏夹分组与手感笔记 JSON', 'Exported folders, shelf & tweak notes JSON'));
   });
 
   container.querySelector<HTMLInputElement>('#importShelfFile')?.addEventListener('change', (e) => {
@@ -341,11 +517,20 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
       try {
         const parsed = JSON.parse(String(reader.result || '{}')) as {
           favorites?: unknown;
+          folders?: Partial<Record<UserFolderKey, unknown>>;
           tweak_notes?: unknown;
           custom_videos?: unknown;
         };
         if (Array.isArray(parsed.favorites)) {
           parsed.favorites.forEach((id) => ctx.favorites.add(String(id)));
+        }
+        if (parsed.folders && typeof parsed.folders === 'object') {
+          (['signature', 'weekend_try', 'emergency_10m'] as UserFolderKey[]).forEach((fk) => {
+            const arr = parsed.folders?.[fk];
+            if (Array.isArray(arr)) {
+              arr.forEach((id) => ctx.folders[fk].add(String(id)));
+            }
+          });
         }
         if (parsed.tweak_notes && typeof parsed.tweak_notes === 'object') {
           Object.entries(parsed.tweak_notes as Record<string, unknown>).forEach(([k, v]) => {
@@ -358,6 +543,8 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
             const r = raw as VideoRecipe;
             if (r && r.recipe_id && r.video_url && !existingIds.has(r.recipe_id)) {
               r.is_custom = true;
+              if (!r.ingredient_group) r.ingredient_group = inferGroupFromTokens(r.core_ingredients || []);
+              if (!r.cooking_method) r.cooking_method = 'stir_fry';
               ctx.customRecipes.push(r);
               existingIds.add(r.recipe_id);
             }
@@ -377,13 +564,15 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
     const titleEn = (container.querySelector<HTMLInputElement>('#newVideoTitleEn')?.value || '').trim() || titleZh;
     const url = (container.querySelector<HTMLInputElement>('#newVideoUrl')?.value || '').trim();
     const creator = (container.querySelector<HTMLInputElement>('#newVideoCreator')?.value || '').trim();
+    const groupVal = (container.querySelector<HTMLSelectElement>('#newVideoGroup')?.value || 'veggies') as IngredientGroupId;
+    const methodVal = (container.querySelector<HTMLSelectElement>('#newVideoMethod')?.value || 'stir_fry') as CookingMethodId;
     const mood = (container.querySelector<HTMLSelectElement>('#newVideoMood')?.value || 'normal_20m') as MoodTier;
     const mins = Math.max(1, Number(container.querySelector<HTMLInputElement>('#newVideoMins')?.value || 15));
     const pans = Number(container.querySelector<HTMLSelectElement>('#newVideoPans')?.value || 1);
     const ingsRaw = container.querySelector<HTMLInputElement>('#newVideoIngs')?.value || '';
     const pitfall = (container.querySelector<HTMLInputElement>('#newVideoPitfall')?.value || '').trim();
     const stepsRaw = container.querySelector<HTMLTextAreaElement>('#newVideoSteps')?.value || '';
-    const tweak = (container.querySelector<HTMLTextAreaElement>('#newVideoTweak')?.value || '').trim();
+    const tweak = (container.querySelector<HTMLInputElement>('#newVideoTweak')?.value || '').trim();
 
     if (!titleZh || !url || !creator) return;
     const parsedIngs = parseIngredientTokensInput(ingsRaw, ctx.ingredientCatalog);
@@ -403,6 +592,8 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
       creator_en: creator,
       title_zh: titleZh,
       title_en: titleEn,
+      ingredient_group: groupVal,
+      cooking_method: methodVal,
       mood_tier: mood,
       prep_minutes: Math.max(1, Math.round(mins * 0.4)),
       cook_minutes: Math.max(1, Math.round(mins * 0.6)),

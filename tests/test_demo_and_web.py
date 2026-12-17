@@ -36,7 +36,9 @@ class TestDemoAndWebBundle(unittest.TestCase):
         self.assertEqual(a["waterline"]["zero_thought_meals_remaining"], 3)
         self.assertEqual(a["tier3"]["active_count"], 2)
         self.assertEqual(a["tier3"]["max_items"], 3)
-        self.assertEqual(len(a["video_recipes"]), 27)
+        self.assertGreaterEqual(len(a["video_recipes"]), 95)
+        self.assertEqual(len(a["ingredient_groups"]), 9)
+        self.assertEqual(len(a["cooking_methods"]), 5)
 
     def test_cli_end_to_end_isolated_dir(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -79,7 +81,7 @@ class TestDemoAndWebBundle(unittest.TestCase):
         for tab_id in ("tonight", "videos", "fridge", "log"):
             self.assertIn(f'data-tab="{tab_id}"', html)
 
-        # Verify v2.1.0 Blank Kitchen Mode & Mobile Stove Mode hooks
+        # Verify v2.1.0 & v2.2.0 hooks (Blank Kitchen, Stove Mode, MECE Categories, Bookmark Folders)
         for hook in (
             "startBlankKitchenBtn",
             "loadSampleKitchenBtn",
@@ -87,6 +89,10 @@ class TestDemoAndWebBundle(unittest.TestCase):
             "data-stove-mode",
             "stoveModeOverlay",
             "wakeLock",
+            "data-group-filter",
+            "data-folder-filter",
+            "data-folder-toggle",
+            "videoMethodSelect",
         ):
             self.assertIn(hook, html)
 
@@ -107,7 +113,7 @@ class TestDemoAndWebBundle(unittest.TestCase):
 
         # Verify bundle video URLs strictly match verified allowlist
         bundle = json.loads(json_path.read_text(encoding="utf-8"))
-        self.assertGreaterEqual(len(bundle["video_recipes"]), 25)
+        self.assertGreaterEqual(len(bundle["video_recipes"]), 95)
         for vr in bundle["video_recipes"]:
             self.assertIn(vr["video_url"], VERIFIED_VIDEO_URLS)
 
