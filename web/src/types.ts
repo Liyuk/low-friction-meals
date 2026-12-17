@@ -450,6 +450,16 @@ interface NavigatorWithWakeLock {
   };
 }
 
+interface PartnerMenuPayload {
+  v: 1;
+  l: Lang;
+  m: string;
+  p: number;
+  r: string[];
+  n?: string;
+  f?: string;
+}
+
 interface AppContext {
   lang: Lang;
   activeTab: TabId;
@@ -491,6 +501,7 @@ interface AppContext {
   timerRunning: boolean;
   storeFilter: string;
   lastBridgeResult: BridgeImportResult | null;
+  partnerMenu: PartnerMenuPayload | null;
   onStateMutated: (toastMsg?: string) => void;
   navigateTab: (tab: TabId) => void;
   setLang: (lang: Lang) => void;

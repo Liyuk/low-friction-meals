@@ -24,6 +24,7 @@ DOCS_DIR = PROJECT_ROOT / "docs"
 JS_ORDER = [
     "components.js",
     "engine.js",
+    "share.js",
     "stove.js",
     "tabs/tonight.js",
     "tabs/videos.js",
@@ -77,6 +78,17 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>低摩擦家常厨房 · 私藏视频菜谱 &amp; 冰箱买菜调度</title>
+<meta name="description" content="把王刚、小高姐、老饭骨、村驴和 Kenji 的 27 道实操视频直接对齐你家冰箱余量，支持空白自建厨房、手机灶台防息屏模式、两人点菜链接和超市小票同步。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="低摩擦家常厨房 · 今晚吃啥" />
+<meta property="og:description" content="不用下载 App：27 道博主视频自动配冰箱现有食材 · 支持空白自建厨房、手机灶台防息屏模式、两人点菜与 3:4 菜单海报。" />
+<meta property="og:url" content="https://liyuk.github.io/low-friction-meals/" />
+<meta property="og:image" content="https://liyuk.github.io/low-friction-meals/screenshots/hero-zh.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Low-Friction Home Kitchen · Tonight's Pick" />
+<meta name="twitter:description" content="27 creator cooking videos matched to your fridge with Blank Kitchen Mode, Mobile Stove Mode (Wake Lock), and receipt sync." />
+<meta name="twitter:image" content="https://liyuk.github.io/low-friction-meals/screenshots/hero.webp" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C94A32' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11h18'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0'/%3E%3Cpath d='M8 7V4'/%3E%3Cpath d='M12 7V3'/%3E%3Cpath d='M16 7V4'/%3E%3C/svg%3E" />
 <style>
 {styles_css}
 {themes_css}
@@ -98,6 +110,7 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
         <span id="headerExpiringPill" class="status-pill warn">{alerts_count} 样菜快放坏了</span>
         <span id="headerTier3Pill" class="status-pill neutral">周末想吃 {t3["active_count"]}/{t3["max_items"]}</span>
         <button type="button" id="langToggleBtn" class="header-btn lang-btn" title="Switch Chinese / English">中文 / EN</button>
+        <button type="button" id="headerShareMenuBtn" class="header-btn share-header-btn" title="Share menu for partner vote"><span id="headerShareMenuLabel">甩给TA选</span></button>
         <select id="themeSelect" class="theme-select" aria-label="Appearance theme">
           <option value="ceramic-linen">Ceramic &amp; Linen</option>
           <option value="sage-parchment">Sage Parchment</option>
@@ -123,6 +136,10 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
   </div>
   <div id="tabContent"></div>
 </main>
+<footer class="site-footer">
+  <span>100% 本地离线存储 · 无追踪 · 无广告</span>
+  <a href="https://github.com/Liyuk/low-friction-meals" target="_blank" rel="noopener noreferrer">GitHub · Liyuk/low-friction-meals</a>
+</footer>
 <div id="stoveModeRoot"></div>
 <div id="toastEl" class="toast" role="status" aria-live="polite"></div>
 <script>

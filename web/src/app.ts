@@ -193,6 +193,7 @@ function saveJsonStorage(key: string, value: unknown): void {
     timerRunning: false,
     storeFilter: 'ALL',
     lastBridgeResult: null,
+    partnerMenu: decodePartnerMenuFromHash(window.location.hash),
     onStateMutated: (msg?: string) => {
       persistUserShelf();
       renderAll();
@@ -438,6 +439,11 @@ function saveJsonStorage(key: string, value: unknown): void {
       sampleBtn.classList.toggle('is-current-mode', ctx.kitchenMode === 'sample');
     }
 
+    const shareLabel = document.getElementById('headerShareMenuLabel');
+    if (shareLabel) {
+      shareLabel.textContent = tx(lang, '甩给TA选', 'Ask Partner');
+    }
+
     const tabLabels: Record<TabId, string> = {
       tonight: tx(lang, '1. 今晚吃啥', "1. Tonight's Pick"),
       videos: tx(lang, '2. 视频收藏夹', '2. Video Recipe Shelf'),
@@ -460,7 +466,9 @@ function saveJsonStorage(key: string, value: unknown): void {
     const container = document.getElementById('tabContent');
     if (!container) return;
 
-    if (ctx.activeTab === 'tonight') {
+    if (ctx.partnerMenu) {
+      renderPartnerVoteView(container, ctx);
+    } else if (ctx.activeTab === 'tonight') {
       renderTonightTab(container, ctx);
     } else if (ctx.activeTab === 'videos') {
       renderVideosTab(container, ctx);
@@ -474,6 +482,7 @@ function saveJsonStorage(key: string, value: unknown): void {
 
   document.querySelectorAll<HTMLButtonElement>('.tab-btn[data-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      ctx.partnerMenu = null;
       const tab = btn.getAttribute('data-tab') as TabId | null;
       if (tab) ctx.navigateTab(tab);
     });
@@ -483,12 +492,24 @@ function saveJsonStorage(key: string, value: unknown): void {
     ctx.setLang(ctx.lang === 'zh' ? 'en' : 'zh');
   });
 
+  document.getElementById('headerShareMenuBtn')?.addEventListener('click', () => {
+    openShareMenuModal(ctx);
+  });
+
   document.getElementById('startBlankKitchenBtn')?.addEventListener('click', () => {
     ctx.enterBlankMode();
   });
 
   document.getElementById('loadSampleKitchenBtn')?.addEventListener('click', () => {
     ctx.loadSampleKitchen();
+  });
+
+  window.addEventListener('hashchange', () => {
+    const nextPm = decodePartnerMenuFromHash(window.location.hash);
+    if (nextPm) {
+      ctx.partnerMenu = nextPm;
+      renderAll();
+    }
   });
 
   const themeSelect = document.getElementById('themeSelect') as HTMLSelectElement | null;

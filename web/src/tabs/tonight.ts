@@ -423,7 +423,10 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
           `为你挑出最顺手的 ${picks.length} 个做法（优先「家里全齐」和快放坏的菜，不让你在 27 个视频里挑花眼）`,
           `Top ${picks.length} matches from your saved videos (all-ready & spoiling-soon items ranked first)`
         )}</span>
-        <button type="button" class="link-btn" id="jumpAllVideosBtn">${tx(ctx.lang, '去收藏夹看全部 →', 'Browse all videos →')}</button>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="link-btn" id="exportTonightCardBtn">🖼️ ${tx(ctx.lang, '生成菜单卡', 'Menu Card')}</button>
+          <button type="button" class="link-btn" id="jumpAllVideosBtn">${tx(ctx.lang, '去收藏夹看全部 →', 'Browse all videos →')}</button>
+        </div>
       </div>
       <div class="picks-grid">${cards}</div>
     `;
@@ -495,6 +498,14 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
   container.querySelector('#switchOnePanBtn')?.addEventListener('click', () => {
     ctx.maxPans = 1;
     ctx.onStateMutated();
+  });
+
+  container.querySelector('#exportTonightCardBtn')?.addEventListener('click', () => {
+    openShareCardModal(
+      ctx,
+      'tonight',
+      picks.map((p) => p.recipe)
+    );
   });
 
   container.querySelector('#jumpAllVideosBtn')?.addEventListener('click', () => {
