@@ -2,6 +2,22 @@
 
 All notable changes to `low-friction-meals` are documented in this file.
 
+## [2.3.0] - 2026-12-17
+
+### Changed & Added
+- **Strict Orthogonal 2D MECE Taxonomy (`src/low_friction_meals/video_shelf.py`, `src/low_friction_meals/demo_gen.py`, `web/src/`)**:
+  - Replaced mixed ingredient/format `INGREDIENT_GROUPS` (`staples`, `soups`) with **10 strict raw primary-ingredient groups**: `pork` (`20`), `beef_lamb` (`16`), `poultry` (`21`), `seafood` (`25`), `eggs_dairy` (`19`), `tofu_soy` (`21`), `vegetables` (`24`), `mushrooms` (`16`), `cured_frozen_pantry` (`22`), `grains_noodles` (`23`) — zero dish-format leakage.
+  - Replaced mixed `cooking_method` with **5 strict orthogonal `DISH_FORMATS`**: `stir_fry` (`🔥 下饭炒菜`, 67), `braise_steam` (`🍲 蒸煮炖焖`, 64), `soup_hotpot` (`🥣 汤羹暖锅`, 30), `one_pot_staple` (`🍚 一锅主食`, 30), `cold_no_cook` (`🥗 凉拌免开火`, 16).
+  - Reclassified cross-category dishes orthogonally (e.g. `红烧牛肉面` → `beef_lamb × one_pot_staple`, `玉米排骨汤` → `pork × soup_hotpot`, `番茄煎蛋汤` → `eggs_dairy × soup_hotpot`).
+- **Deduplicated & Expanded 207-Dish Starter Pack (`VERIFIED_VIDEO_URLS`)**:
+  - Removed 18 near-duplicate variants from the `v2.2.0` catalog and expanded via verified YouTube/Bilibili tutorials across 11 creators/channels (adding `田园时光美食` & `家常精选厨房`) to **207 unique dishes** with every ingredient group `>= 16` and every dish format `>= 16`.
+  - Expanded `INGREDIENT_CATALOG`, `PANTRY_ID_TO_TOKENS`, and `PANTRY_TAG_TO_TOKENS` for salmon, cod, squid, clams, scallops, oysters, duck, century/salted/quail eggs, milk, tofu skin/fuzhu/dougan/bean sprouts, 6 mushroom varieties, cauliflower/broccoli/zucchini/yam/lotus root/pumpkin/spinach, Chinese sausage/cured pork/spam/kimchi/frozen dumplings/canned tuna & sardines/fish balls/meatballs/zhacai.
+- **First-Class Batch Bilibili / YouTube URL Importer & 2D Orthogonal UI (`web/src/tabs/videos.ts`, `web/styles.css`)**:
+  - Reframed Tab 2 honestly as **Starter Pack (207 verified videos) + My Bilibili/YouTube Shelf**.
+  - Added Row 1 (10-cell primary ingredient grid with live `✅ N ready` fridge counts) + Row 2 (5-pill orthogonal dish format bar).
+  - Added **`＋ 批量导入 B站/YouTube 收藏`** modal parsing multi-line Bilibili share snippets (`【菜名】 https://www.bilibili.com/video/BV...`), YouTube watch/shorts/youtu.be links, and `URL | Title` lines with auto-inferred group/format/ingredients, editable preview rows, and batch save to `localStorage`.
+  - Updated CLI `videos --group` (10 choices) and `--format` (preserving `--method` alias), plus `verify` thresholds (`>= 180` dishes, `>= 12` per group, `>= 8` per format).
+
 ## [2.2.0] - 2026-12-17
 
 ### Added

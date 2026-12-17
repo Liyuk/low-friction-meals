@@ -1,9 +1,9 @@
 # 🍳 Low-Friction Home Kitchen (`low-friction-meals`)
 
-**Local-first home kitchen planner & creator video recipe shelf: match **104 curated cooking videos** across **9 MECE main-ingredient categories** (**Chef Wang / Magic Ingredients / Laofangu / Cunlv / J. Kenji López-Alt / Amanda Tastes / Chef Sui Po / Foodvideo / Shangshi Kitchen**) directly to your fridge, organize dishes into personal bookmark folders, switch to Blank Kitchen Mode to build your own fridge & shelf, cook hands-free in Mobile Stove Mode (with Screen Wake Lock + timer), and sync `home-ledger-harness` receipts.**
+**Local-first home kitchen planner & creator video recipe shelf: pair a **207-video Starter Pack** across **10 strict MECE raw-ingredient groups × 5 orthogonal dish formats** with a **Batch Bilibili/YouTube URL Importer**, match dishes directly to your fridge, organize personal bookmark folders, switch to Blank Kitchen Mode, cook hands-free in Mobile Stove Mode (Screen Wake Lock + timer), and sync `home-ledger-harness` receipts.**
 
 [![Live Kitchen Dashboard](https://img.shields.io/badge/Live_Demo-Interactive_Kitchen_Dashboard-C94A32?style=for-the-badge)](https://liyuk.github.io/low-friction-meals/)
-[![Release v2.2.0](https://img.shields.io/badge/Release-v2.2.0-292524?style=for-the-badge)](https://github.com/Liyuk/low-friction-meals/releases/tag/v2.2.0)
+[![Release v2.3.0](https://img.shields.io/badge/Release-v2.3.0-292524?style=for-the-badge)](https://github.com/Liyuk/low-friction-meals/releases/tag/v2.3.0)
 [![Python 3.12 Stdlib](https://img.shields.io/badge/Python_3.12-Stdlib_Only-486B43?style=for-the-badge)](#quickstart)
 [![Strict TypeScript](https://img.shields.io/badge/TypeScript-Strict_Zero--CDN-B46914?style=for-the-badge)](#quickstart)
 [![License: MIT](https://img.shields.io/badge/License-MIT-7B4B6A?style=for-the-badge)](./LICENSE)
@@ -15,10 +15,10 @@
 
 ---
 
-## Previews (Warm Ceramic & Linen Cookbook · Bilingual `中文 / EN` · `v2.2.0`)
+## Previews (Warm Ceramic & Linen Cookbook · Bilingual `中文 / EN` · `v2.3.0`)
 
 ### 1. Tonight's Pick & Blank Kitchen Switcher (`?tab=tonight&lang=en`)
-*Start with the sample kitchen or tap **Start My Own Kitchen (Blank Mode)** to clear the sample pantry while keeping all 104 curated videos. Pick your energy (`Exhausted 10m / Normal 20m / Weekend 40m`) + pan limit (`0 / 1 / 2+ pans`) + tap fridge items to prioritize — shows the top 2–3 best-matched creator videos (`✅ All Ready` and spoiling items first), freezer backups, and Mobile Stove Mode.*
+*Start with the sample kitchen or tap **Start My Own Kitchen (Blank Mode)** to clear the sample pantry while keeping all 207 Starter Pack videos. Pick your energy (`Exhausted 10m / Normal 20m / Weekend 40m`) + pan limit (`0 / 1 / 2+ pans`) + tap fridge items to prioritize — shows the top 2–3 best-matched creator videos (`✅ All Ready` and spoiling items first), freezer backups, and Mobile Stove Mode.*
 
 ![Tonight's Pick English View](docs/screenshots/hero.webp)
 
@@ -27,8 +27,8 @@
 
 <img src="docs/screenshots/mobile-stove.webp" alt="Mobile Stove Mode 390x844 View" width="390" />
 
-### 3. Creator Video Recipe Shelf · 9 MECE Ingredient Groups & Bookmark Folders (`?tab=videos&lang=zh`)
-*104 curated dishes strictly partitioned into **9 MECE main-ingredient categories** (`🥚 Eggs`, `🐷 Pork`, `🐔 Poultry`, `🥩 Beef & Lamb`, `🦐 Seafood`, `🧈 Tofu & Soy`, `🥬 Veggies`, `🍜 Staples`, `🥣 Soups`) with live `✅ All Ready` counts per category, **personal bookmark folders** (`★ Favorites`, `🔥 Go-To Hits`, `📌 Weekend Try`, `⚡ 10m Rescue`, `＋ My Custom`) with 1-click card tagging, creator & cooking-method filters, editable personal tweak notes, custom Bilibili/YouTube adding, and JSON export/import.*
+### 3. Starter Pack (10×5 Orthogonal Taxonomy) + Batch URL Importer (`?tab=videos&lang=zh`)
+*207 deduplicated, verified cooking videos partitioned into **10 strict raw-ingredient groups** (`🐷 Pork`, `🥩 Beef & Lamb`, `🐔 Chicken & Duck`, `🦐 Fish, Shrimp & Shellfish`, `🥚 Eggs & Dairy`, `🧈 Tofu & Soy`, `🥬 Greens, Melons & Roots`, `🍄 Mushrooms`, `🥫 Cured, Frozen & Pantry`, `🍜 Plain Grains & Noodles`) intersected orthogonally with **5 dish formats** (`🔥 Stir-Fry`, `🍲 Braise & Steam`, `🥣 Soups & Hotpots`, `🍚 One-Pot Staples`, `🥗 Cold & No-Cook`). Paste multi-line Bilibili share snippets or YouTube URLs into the **Batch URL Importer** to auto-detect platform, infer group/format/ingredients, and save into `localStorage`.*
 
 ![Creator Video Recipe Shelf](docs/screenshots/video-shelf.webp)
 
@@ -39,18 +39,19 @@
 
 ---
 
-## What's Inside (`v2.2.0`)
+## What's Inside (`v2.3.0`)
 
-1. **9-Category MECE Video Shelf & Multi-Folder Bookmarks ([`web/src/tabs/videos.ts`](./web/src/tabs/videos.ts), [`web/src/tabs/tonight.ts`](./web/src/tabs/tonight.ts))**
-   - **9 mutually exclusive ingredient groups** showing both total dish counts and live `✅ N ready` counts from your fridge.
+1. **Orthogonal 10×5 MECE Video Shelf & Batch URL Importer ([`web/src/tabs/videos.ts`](./web/src/tabs/videos.ts), [`web/src/tabs/tonight.ts`](./web/src/tabs/tonight.ts))**
+   - **Row 1: 10 mutually exclusive raw-ingredient groups** (`>= 16` verified dishes per group) showing total counts and live `✅ N ready` counts from your fridge.
+   - **Row 2: 5 orthogonal dish-format pills** (`Stir-Fry`, `Braise & Steam`, `Soups & Hotpots`, `One-Pot Rice & Noodles`, `Cold & No-Cook`) intersecting cleanly with Row 1 with zero cross-category leakage.
+   - **Batch Bilibili/YouTube URL Importer**: paste multi-line URLs, `【Title】 https://...` Bilibili shares, or `URL | Title` lines -> auto-parses platform, infers raw ingredient group & dish format, previews editable rows, and batch-saves to `localStorage`.
    - **Personal bookmark folders** (`Favorites`, `Go-To Hits`, `Weekend Try`, `10m Rescue`, `My Custom`) persisted in `localStorage` with 1-click tagging buttons and full JSON backup/restore.
-   - **Creator + Cooking Method (`Stir-Fry / Braise & Stew / Steam & Boil / One-Pot Staple / Cold & No-Cook`) + Mood + Pans + Fridge Match** filtering.
 2. **Blank Kitchen Mode + Warm Ceramic & Linen Cookbook UI ([`web/src/`](./web/src/), [`web/styles.css`](./web/styles.css))**
-   - One-click **"Start My Own Kitchen (Blank Mode)"** clears sample pantry/logs while keeping all 104 curated creator videos, and persists your custom fridge items, custom videos, folders, and tweak notes in browser `localStorage`.
+   - One-click **"Start My Own Kitchen (Blank Mode)"** clears sample pantry/logs while keeping all 207 Starter Pack videos, and persists your custom fridge items, imported videos, folders, and tweak notes in browser `localStorage`.
 3. **Mobile Stove Mode (`web/src/stove.ts`)**
    - Available on every dish card: arm's-length typography, one-hand tap ingredient/step checkboxes, quick timer with chime, inline tweak capture, and browser Screen Wake Lock (`navigator.wakeLock?.request('screen')`) with clear status & fallback.
-4. **Verified 104-Dish Creator Catalog & Fridge Matcher ([`src/low_friction_meals/video_shelf.py`](./src/low_friction_meals/video_shelf.py))**
-   - **104 real dishes** across 9 trusted creators with verified video URLs (`VERIFIED_VIDEO_URLS`).
+4. **Verified 207-Dish Starter Pack & Fridge Matcher ([`src/low_friction_meals/video_shelf.py`](./src/low_friction_meals/video_shelf.py))**
+   - **207 unique verified dishes** across 11 trusted creators/channels (`VERIFIED_VIDEO_URLS`) with zero duplicates and expanded real-fridge protagonists (salmon, cod, clams, squid, duck, mushrooms, tofu skin/fuzhu/dougan/bean sprouts, century/salted eggs, Chinese sausage, kimchi, frozen dumplings).
    - Canonical ingredient matching (`ings_norm` + default-ON *"Assume basic pantry seasonings on hand"*) instantly tags every dish as `✅ All Ready`, `🟡 Missing 1` (with inline swaps), or `🔵 Missing 2+`.
 5. **Coarse Kitchen Inventory & `home-ledger-harness` Receipt Bridge ([`inventory.py`](./src/low_friction_meals/inventory.py), [`planner.py`](./src/low_friction_meals/planner.py), [`ledger_bridge.py`](./src/low_friction_meals/ledger_bridge.py))**
    - Tracks freezer quick meals (`>= 4` target), coarse fridge stock (`plenty | low | out`) with expiry alerts, a 3-item cap on weekend impulse treats (`Tier3CapError`), `<= 3` anti-paralysis picks, and idempotent `$0.00`-reconciled receipt ingestion.
@@ -75,7 +76,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 # 3. Query creator videos & kitchen state from CLI
 PYTHONPATH=src python3 -m low_friction_meals videos --pick --mood exhausted_10m --max-pans 1
-PYTHONPATH=src python3 -m low_friction_meals videos --group eggs --method stir_fry
+PYTHONPATH=src python3 -m low_friction_meals videos --group eggs_dairy --format stir_fry
 PYTHONPATH=src python3 -m low_friction_meals status
 PYTHONPATH=src python3 -m low_friction_meals restock
 PYTHONPATH=src python3 -m low_friction_meals verify

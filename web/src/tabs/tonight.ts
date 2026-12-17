@@ -76,9 +76,9 @@ function renderRecipeCardHtml(
     : '';
 
   const groupText = groupBadgeLabel(recipe.ingredient_group, ctx.ingredientGroups, ctx.lang);
-  const methodText = methodLabel(recipe.cooking_method, ctx.cookingMethods, ctx.lang);
+  const formatText = formatBadgeLabel(recipe.dish_format, ctx.dishFormats, ctx.lang);
   const categoryPill = groupText
-    ? `<span class="badge b-gray">${escapeHtml(methodText ? `${groupText} · ${methodText}` : groupText)}</span>`
+    ? `<span class="badge b-gray">${escapeHtml(formatText ? `${groupText} · ${formatText}` : groupText)}</span>`
     : '';
 
   const folderButtons: Array<{ key: UserFolderKey; label: string }> = [
@@ -318,15 +318,20 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
   const { available, tokenMeta } = extractPantryTokensInBrowser(ctx);
   const chipTokens = [
     'bok_choy',
+    'spinach',
+    'broccoli',
     'firm_tofu',
     'cooked_rice',
     'shiitake_mushroom',
     'egg',
+    'milk',
     'tomato',
     'potato',
     'pork_belly',
     'chicken_thigh',
+    'salmon',
     'shrimp',
+    'frozen_dumplings',
     'instant_ramen',
     'noodles',
     'spaghetti',

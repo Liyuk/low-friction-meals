@@ -13,9 +13,10 @@ if str(SRC) not in sys.path:
 from low_friction_meals.cli import main as cli_main  # noqa: E402
 from low_friction_meals.demo_gen import DEMO_AS_OF_DATE, generate_demo_dataset  # noqa: E402
 from low_friction_meals.video_shelf import (  # noqa: E402
-    COOKING_METHOD_IDS,
     CREATORS,
     CREATOR_CATALOG,
+    DISH_FORMATS,
+    DISH_FORMAT_IDS,
     INGREDIENT_CATALOG,
     INGREDIENT_GROUPS,
     INGREDIENT_GROUP_IDS,
@@ -26,9 +27,9 @@ from low_friction_meals.video_shelf import (  # noqa: E402
 
 
 class TestVideoShelf(unittest.TestCase):
-    def test_catalog_has_95_to_105_verified_dishes_with_strict_mece_groups(self) -> None:
-        self.assertGreaterEqual(len(CREATOR_CATALOG), 95)
-        self.assertLessEqual(len(CREATOR_CATALOG), 105)
+    def test_catalog_has_180_plus_verified_dishes_with_orthogonal_10x5_mece(self) -> None:
+        self.assertGreaterEqual(len(CREATOR_CATALOG), 180)
+        self.assertLessEqual(len(CREATOR_CATALOG), 215)
 
         ids = [r["recipe_id"] for r in CREATOR_CATALOG]
         urls = [r["video_url"] for r in CREATOR_CATALOG]
@@ -38,26 +39,45 @@ class TestVideoShelf(unittest.TestCase):
         creator_ids = {r["creator_id"] for r in CREATOR_CATALOG}
         self.assertEqual(creator_ids, {c["creator_id"] for c in CREATORS})
 
-        self.assertEqual(len(INGREDIENT_GROUPS), 9)
-        group_counts = Counter(r["ingredient_group"] for r in CREATOR_CATALOG)
-        self.assertEqual(set(group_counts.keys()), set(INGREDIENT_GROUP_IDS))
+        expected_groups = (
+            "pork",
+            "beef_lamb",
+            "poultry",
+            "seafood",
+            "eggs_dairy",
+            "tofu_soy",
+            "vegetables",
+            "mushrooms",
+            "cured_frozen_pantry",
+            "grains_noodles",
+        )
+        expected_formats = ("stir_fry", "braise_steam", "soup_hotpot", "one_pot_staple", "cold_no_cook")
+        self.assertEqual(len(INGREDIENT_GROUPS), 10)
+        self.assertEqual(INGREDIENT_GROUP_IDS, expected_groups)
+        self.assertEqual(len(DISH_FORMATS), 5)
+        self.assertEqual(DISH_FORMAT_IDS, expected_formats)
 
-        min_per_group = {
-            "eggs": 10,
-            "pork": 14,
-            "poultry": 10,
-            "beef_lamb": 10,
-            "seafood": 9,
-            "tofu": 9,
-            "veggies": 12,
-            "staples": 15,
-            "soups": 8,
-        }
-        for gid, min_cnt in min_per_group.items():
+        group_counts = Counter(r["ingredient_group"] for r in CREATOR_CATALOG)
+        format_counts = Counter(r["dish_format"] for r in CREATOR_CATALOG)
+        self.assertEqual(set(group_counts.keys()), set(INGREDIENT_GROUP_IDS))
+        self.assertEqual(set(format_counts.keys()), set(DISH_FORMAT_IDS))
+
+        # Zero cross-axis leakage from legacy mixed groups/formats
+        for legacy in ("eggs", "tofu", "veggies", "staples", "soups", "braise_stew", "steam_boil"):
+            self.assertNotIn(legacy, group_counts)
+            self.assertNotIn(legacy, format_counts)
+
+        for gid in INGREDIENT_GROUP_IDS:
             self.assertGreaterEqual(
                 group_counts[gid],
-                min_cnt,
-                f"MECE group '{gid}' has {group_counts[gid]} dishes, expected >= {min_cnt}",
+                12,
+                f"MECE group '{gid}' has {group_counts[gid]} dishes, expected >= 12",
+            )
+        for fid in DISH_FORMAT_IDS:
+            self.assertGreaterEqual(
+                format_counts[fid],
+                8,
+                f"Dish format '{fid}' has {format_counts[fid]} dishes, expected >= 8",
             )
 
         for recipe in CREATOR_CATALOG:
@@ -68,7 +88,8 @@ class TestVideoShelf(unittest.TestCase):
                 f"Unexpected video URL format: {recipe['video_url']}",
             )
             self.assertIn(recipe["ingredient_group"], INGREDIENT_GROUP_IDS)
-            self.assertIn(recipe["cooking_method"], COOKING_METHOD_IDS)
+            self.assertIn(recipe["dish_format"], DISH_FORMAT_IDS)
+            self.assertNotIn("cooking_method", recipe)
             self.assertEqual(len(recipe["steps_zh"]), 3)
             self.assertEqual(len(recipe["steps_en"]), 3)
             self.assertTrue(recipe["pitfall_zh"])
@@ -135,7 +156,8 @@ class TestVideoShelf(unittest.TestCase):
 
     def test_cli_videos_command(self) -> None:
         self.assertEqual(cli_main(["videos", "--pick", "--mood", "exhausted_10m", "--max-pans", "1"]), 0)
-        self.assertEqual(cli_main(["videos", "--creator", "wang", "--group", "eggs", "--json"]), 0)
+        self.assertEqual(cli_main(["videos", "--creator", "wang", "--group", "eggs_dairy", "--json"]), 0)
+        self.assertEqual(cli_main(["videos", "--format", "cold_no_cook", "--json"]), 0)
         self.assertEqual(cli_main(["videos", "--method", "cold_no_cook", "--json"]), 0)
 
 

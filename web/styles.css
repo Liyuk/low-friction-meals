@@ -547,6 +547,8 @@ main {
 .c-suipo { background: #E5EDF6; color: #2B4E72; }
 .c-meishitai { background: #E6F3EE; color: #25614C; }
 .c-shangshi { background: #F9EBDD; color: #7C4716; }
+.c-tiantian { background: #E9F3DF; color: #365C26; }
+.c-homecook { background: #ECE9F2; color: #4A3D6E; }
 .c-custom { background: #F6EFF4; color: #6E3B5B; }
 
 .badge {
@@ -1862,7 +1864,7 @@ th {
 
 .mece-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
   gap: 7px;
 }
 
@@ -1923,6 +1925,103 @@ th {
   color: var(--green);
 }
 
+.format-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.format-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.format-pill:hover {
+  border-color: var(--primary);
+}
+
+.format-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.format-pill.active .folder-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.modal-card-wide {
+  max-width: 780px;
+}
+
+.batch-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  max-height: 330px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.batch-preview-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.batch-preview-row.is-excluded {
+  opacity: 0.55;
+}
+
+.batch-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.batch-title-input {
+  flex: 1 1 220px;
+  min-width: 160px;
+}
+
+.batch-url-chip {
+  font-size: 11px;
+  color: var(--muted);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.batch-row-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 7px;
+}
+
 .folder-tag-row {
   display: flex;
   align-items: center;
@@ -1962,6 +2061,9 @@ th {
 @media (max-width: 600px) {
   .mece-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .batch-row-controls {
+    grid-template-columns: 1fr;
   }
 }
 

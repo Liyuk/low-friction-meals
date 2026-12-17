@@ -34,9 +34,15 @@ from .planner import (
     pick_meals,
 )
 from .video_shelf import (
+    COOKING_METHOD_IDS,
+    COOKING_METHODS,
     CREATORS,
     CREATOR_CATALOG,
+    DISH_FORMAT_IDS,
+    DISH_FORMATS,
     INGREDIENT_CATALOG,
+    INGREDIENT_GROUP_IDS,
+    INGREDIENT_GROUPS,
     MOOD_TIERS,
     PANTRY_STAPLES,
     VERIFIED_VIDEO_URLS,
@@ -46,13 +52,21 @@ from .video_shelf import (
     pick_tonight_videos,
 )
 
+__version__ = "2.3.0"
+
 __all__ = [
     "ARCHETYPES",
     "BRIDGE_FOOD_CATEGORIES",
+    "COOKING_METHODS",
+    "COOKING_METHOD_IDS",
     "CREATORS",
     "CREATOR_CATALOG",
+    "DISH_FORMATS",
+    "DISH_FORMAT_IDS",
     "ENERGY_LEVELS",
     "INGREDIENT_CATALOG",
+    "INGREDIENT_GROUPS",
+    "INGREDIENT_GROUP_IDS",
     "MAX_PICK_CHOICES",
     "MOOD_TIERS",
     "PANTRY_STAPLES",
@@ -60,6 +74,7 @@ __all__ = [
     "STOCK_STATES",
     "Tier3CapError",
     "VERIFIED_VIDEO_URLS",
+    "__version__",
     "add_or_restock_item",
     "classify_urgency",
     "compute_restock_checklist",

@@ -86,60 +86,89 @@ def main() -> None:
             page.goto(f"{base_url}?tab=videos&lang=zh", wait_until="networkidle")
             page.wait_for_selector(".videos-grid .pick-card")
             total_cards = page.locator(".videos-grid .pick-card").count()
-            assert total_cards >= 95, f"Expected >= 95 video cards, got {total_cards}"
+            assert total_cards >= 180, f"Expected >= 180 starter-pack video cards, got {total_cards}"
             page.evaluate("document.getElementById('toastEl')?.classList.remove('show')")
             page.screenshot(path=str(SCREENSHOTS_DIR / "video-shelf.png"), full_page=False)
 
-            # Test all 9 MECE ingredient categories
-            for gid, min_cnt in [
-                ("eggs", 10),
-                ("pork", 14),
-                ("poultry", 10),
-                ("beef_lamb", 10),
-                ("seafood", 9),
-                ("tofu", 9),
-                ("veggies", 12),
-                ("staples", 15),
-                ("soups", 8),
-            ]:
+            # Test all 10 MECE raw-ingredient groups
+            for gid in (
+                "pork",
+                "beef_lamb",
+                "poultry",
+                "seafood",
+                "eggs_dairy",
+                "tofu_soy",
+                "vegetables",
+                "mushrooms",
+                "cured_frozen_pantry",
+                "grains_noodles",
+            ):
                 page.click(f'button[data-group-filter="{gid}"]')
-                page.wait_for_timeout(60)
+                page.wait_for_timeout(50)
                 cnt = page.locator(".videos-grid .pick-card").count()
-                assert cnt >= min_cnt, f"Expected >= {min_cnt} cards in MECE group {gid}, got {cnt}"
+                assert cnt >= 12, f"Expected >= 12 cards in MECE group {gid}, got {cnt}"
             page.click('button[data-group-filter="all"]')
-            page.wait_for_timeout(60)
+            page.wait_for_timeout(50)
+
+            # Test all 5 orthogonal dish format pills
+            for fid in ("stir_fry", "braise_steam", "soup_hotpot", "one_pot_staple", "cold_no_cook"):
+                page.click(f'button[data-format-filter="{fid}"]')
+                page.wait_for_timeout(50)
+                cnt = page.locator(".videos-grid .pick-card").count()
+                assert cnt >= 8, f"Expected >= 8 cards in dish format {fid}, got {cnt}"
+            # Orthogonal intersection: pork x soup_hotpot >= 3
+            page.click('button[data-group-filter="pork"]')
+            page.click('button[data-format-filter="soup_hotpot"]')
+            page.wait_for_timeout(50)
+            assert page.locator(".videos-grid .pick-card").count() >= 3
+            page.click('button[data-group-filter="all"]')
+            page.click('button[data-format-filter="all"]')
+            page.wait_for_timeout(50)
 
             # Test bookmark folders + 1-click folder tagging inside card
             page.locator('button[data-folder-toggle="signature"]').first.click()
-            page.wait_for_timeout(60)
+            page.wait_for_timeout(50)
             for fid in ("favorites", "signature", "weekend_try", "emergency_10m"):
                 page.click(f'button[data-folder-filter="{fid}"]')
-                page.wait_for_timeout(60)
+                page.wait_for_timeout(50)
                 assert page.locator(".videos-grid .pick-card").count() >= 1, f"Folder {fid} should have >= 1 card"
             page.click('button[data-folder-filter="all"]')
-            page.wait_for_timeout(60)
+            page.wait_for_timeout(50)
 
-            # Test cooking method select + creator filter + custom video form
-            page.select_option("#videoMethodSelect", "cold_no_cook")
-            page.wait_for_timeout(60)
-            assert page.locator(".videos-grid .pick-card").count() >= 3
-            page.select_option("#videoMethodSelect", "all")
-            page.wait_for_timeout(60)
-
+            # Test creator filter
             page.click('button[data-creator-filter="wang"]')
-            page.wait_for_timeout(60)
+            page.wait_for_timeout(50)
             assert page.locator(".videos-grid .pick-card").count() >= 20
             page.click('button[data-creator-filter="all"]')
-            page.wait_for_timeout(60)
+            page.wait_for_timeout(50)
 
+            # Test Batch Bilibili / YouTube URL Importer modal
+            page.click("#openBatchImportBtn")
+            page.wait_for_selector("#batchImportBackdrop")
+            page.fill(
+                "#batchImportTextarea",
+                "【酸辣土豆丝 · 关火余温版】 https://www.bilibili.com/video/BV1AHk1YyEH5\n"
+                "https://www.youtube.com/watch?v=S98binHKaTk | 5分钟脆皮香煎三文鱼\n"
+                "https://www.youtube.com/shorts/CeJM8jMJo3Y | 蒜蓉粉丝蒸金针菇",
+            )
+            page.click("#parseBatchUrlsBtn")
+            page.wait_for_selector(".batch-preview-row")
+            assert page.locator(".batch-preview-row").count() == 3
+            page.click("#confirmBatchImportBtn")
+            page.wait_for_timeout(100)
+            assert page.locator(".videos-grid .pick-card").count() == 3
+
+            # Return to all recipes and add 1 single custom video
+            page.click('button[data-folder-filter="all"]')
+            page.wait_for_timeout(60)
             page.click("#toggleAddVideoBtn")
             page.fill("#newVideoTitleZh", "蒜香黄油口蘑")
             page.fill("#newVideoUrl", "https://www.youtube.com/watch?v=EvE5cYNXufY")
             page.fill("#newVideoCreator", "测试私藏")
-            page.fill("#newVideoIngs", "香菇")
+            page.fill("#newVideoIngs", "口蘑")
             page.click('#addCustomVideoForm button[type="submit"]')
             page.wait_for_timeout(100)
-            assert page.locator(".videos-grid .pick-card").count() == total_cards + 1
+            assert page.locator(".videos-grid .pick-card").count() == total_cards + 4
 
             # 4. Fridge & Grocery + Receipt Bridge: ?tab=fridge&lang=zh
             page.goto(f"{base_url}?tab=fridge&lang=zh", wait_until="networkidle")

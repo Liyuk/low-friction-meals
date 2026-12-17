@@ -92,7 +92,37 @@ function saveJsonStorage(key: string, value: unknown): void {
     emergency_10m: new Set<string>(Array.isArray(savedFolders.emergency_10m) ? savedFolders.emergency_10m : []),
   };
   const initialTweaks = loadJsonStorage<Record<string, string>>(STORAGE_KEYS.tweaks, {});
-  const initialCustom = loadJsonStorage<VideoRecipe[]>(STORAGE_KEYS.customVideos, []);
+  const legacyGroupMap: Record<string, IngredientGroupId> = {
+    eggs: 'eggs_dairy',
+    tofu: 'tofu_soy',
+    veggies: 'vegetables',
+    staples: 'grains_noodles',
+    soups: 'pork',
+  };
+  const legacyFormatMap: Record<string, DishFormatId> = {
+    braise_stew: 'braise_steam',
+    steam_boil: 'braise_steam',
+  };
+  const validGroups = new Set<string>([
+    'pork',
+    'beef_lamb',
+    'poultry',
+    'seafood',
+    'eggs_dairy',
+    'tofu_soy',
+    'vegetables',
+    'mushrooms',
+    'cured_frozen_pantry',
+    'grains_noodles',
+  ]);
+  const validFormats = new Set<string>(['stir_fry', 'braise_steam', 'soup_hotpot', 'one_pot_staple', 'cold_no_cook']);
+  const initialCustom = loadJsonStorage<VideoRecipe[]>(STORAGE_KEYS.customVideos, []).map((r) => {
+    const rawGroup = String(r.ingredient_group || 'vegetables');
+    const mappedGroup = (validGroups.has(rawGroup) ? rawGroup : legacyGroupMap[rawGroup] || 'vegetables') as IngredientGroupId;
+    const rawFmt = String(r.dish_format || r.cooking_method || 'stir_fry');
+    const mappedFmt = (validFormats.has(rawFmt) ? rawFmt : legacyFormatMap[rawFmt] || 'stir_fry') as DishFormatId;
+    return { ...r, ingredient_group: mappedGroup, dish_format: mappedFmt };
+  });
 
   function persistUserShelf(): void {
     saveJsonStorage(STORAGE_KEYS.favorites, Array.from(ctx.favorites));
@@ -181,7 +211,7 @@ function saveJsonStorage(key: string, value: unknown): void {
     waterlineHistory: working.waterline_history,
     creators: working.creators || [],
     ingredientGroups: working.ingredient_groups || [],
-    cookingMethods: working.cooking_methods || [],
+    dishFormats: working.dish_formats || [],
     builtinRecipes: working.video_recipes || [],
     customRecipes: initialCustom,
     favorites: initialFavs,
@@ -198,12 +228,15 @@ function saveJsonStorage(key: string, value: unknown): void {
     videoSearch: '',
     videoFolderFilter: 'all',
     videoIngredientGroup: 'all',
-    videoMethodFilter: 'all',
+    videoFormatFilter: 'all',
     videoCreatorFilter: 'all',
     videoMoodFilter: 'all',
     videoPanFilter: 'all',
     videoMatchFilter: 'all',
     showAddVideoForm: false,
+    showBatchImportModal: false,
+    batchImportRawText: '',
+    batchImportDrafts: [],
     showAddFridgeForm: false,
     editingTweakId: null,
     cookingRecipeId: null,
@@ -394,8 +427,8 @@ function saveJsonStorage(key: string, value: unknown): void {
     if (subEl) {
       subEl.textContent = tx(
         lang,
-        `今晚少纠结 · ${totalBuiltIn} 道博主视频按 9 大食材分类自动配冰箱 · 支持收藏夹分组、手机灶台防息屏与小票同步`,
-        `Less dinner guesswork · ${totalBuiltIn} creator videos in 9 MECE ingredient groups · bookmark folders, stove mode & receipt sync`
+        `今晚少纠结 · ${totalBuiltIn} 道起步库视频（10 大食材 × 5 种形态）+ 批量导入 B站/YouTube · 自动配冰箱、灶台防息屏与小票同步`,
+        `Less dinner guesswork · ${totalBuiltIn} Starter Pack videos (10 groups × 5 formats) + Batch URL Importer · stove mode & receipt sync`
       );
     }
 
@@ -440,13 +473,13 @@ function saveJsonStorage(key: string, value: unknown): void {
         ctx.kitchenMode === 'blank'
           ? tx(
               lang,
-              `<strong>🍳 我的专属厨房（空白自建模式）：</strong>已清空演示食材 · ${totalBuiltIn} 道博主视频已保留，你添加的冰箱食材、收藏夹分组与手感笔记仅保存在本机浏览器。`,
-              `<strong>🍳 My Own Kitchen (Blank Mode):</strong> Sample pantry cleared · ${totalBuiltIn} creator videos kept · your fridge, folders & notes live locally in this browser.`
+              `<strong>🍳 我的专属厨房（空白自建模式）：</strong>已清空演示食材 · ${totalBuiltIn} 道起步库视频已保留，随时批量导入你的 B站/YouTube 收藏与本机冰箱。`,
+              `<strong>🍳 My Own Kitchen (Blank Mode):</strong> Sample pantry cleared · ${totalBuiltIn}-video Starter Pack kept · batch-import your Bilibili/YouTube shelf locally.`
             )
           : tx(
               lang,
-              `<strong>📖 示例厨房预览：</strong>当前展示西雅图家庭参考冰箱与 ${totalBuiltIn} 道精选视频（9 大食材分类）；随时点击右侧按钮清空演示，换上你自己的冰箱与 B站/YouTube 收藏。`,
-              `<strong>📖 Sample Kitchen Preview:</strong> Showing a sample pantry with ${totalBuiltIn} curated creator videos across 9 ingredient groups — clear anytime to build your own fridge & shelf.`
+              `<strong>📖 示例厨房预览：</strong>当前展示西雅图参考冰箱与 ${totalBuiltIn} 道起步库视频（Starter Pack · 10 大食材 × 5 种形态）；可随时清空演示，批量导入你自己的 B站/YouTube 收藏。`,
+              `<strong>📖 Sample Kitchen Preview:</strong> Showing sample pantry + ${totalBuiltIn}-video Starter Pack across 10 MECE groups × 5 formats — clear anytime & batch-import your own shelf.`
             );
     }
 

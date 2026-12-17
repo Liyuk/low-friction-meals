@@ -1,8 +1,8 @@
 {
   "name": "low-friction-meals",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
-  "description": "Local-first home kitchen scheduler: 104-dish MECE video recipe shelf, bookmark folders, Mobile Stove Mode & home-ledger-harness receipt sync",
+  "description": "Local-first home kitchen scheduler: 207-dish Starter Pack (10x5 orthogonal MECE taxonomy), batch Bilibili/YouTube URL importer, bookmark folders, Mobile Stove Mode & home-ledger-harness receipt sync",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build:web": "tsc",

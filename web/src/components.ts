@@ -57,6 +57,10 @@ function creatorBadgeCls(creatorId: string): string {
       return 'c-meishitai';
     case 'shangshi':
       return 'c-shangshi';
+    case 'tiantian':
+      return 'c-tiantian';
+    case 'homecook':
+      return 'c-homecook';
     default:
       return 'c-custom';
   }
@@ -69,11 +73,11 @@ function groupBadgeLabel(groupId: IngredientGroupId | undefined, groups: Ingredi
   return `${g.icon} ${tx(lang, g.name_zh, g.name_en)}`;
 }
 
-function methodLabel(methodId: CookingMethodId | undefined, methods: CookingMethodInfo[], lang: Lang): string {
-  if (!methodId) return '';
-  const m = methods.find((x) => x.method_id === methodId);
-  if (!m) return methodId;
-  return tx(lang, m.name_zh, m.name_en);
+function formatBadgeLabel(formatId: DishFormatId | undefined, formats: DishFormatInfo[], lang: Lang): string {
+  if (!formatId) return '';
+  const f = formats.find((x) => x.format_id === formatId);
+  if (!f) return formatId;
+  return tx(lang, f.name_zh, f.name_en);
 }
 
 function urgencyBadge(urgency: string, daysLeft: number | null, lang: Lang): string {

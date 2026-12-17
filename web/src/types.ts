@@ -6,16 +6,17 @@ type KitchenMode = 'sample' | 'blank';
 type WakeLockStatus = 'idle' | 'active' | 'off' | 'unsupported';
 type MoodTier = 'exhausted_10m' | 'normal_20m' | 'weekend_40m';
 type IngredientGroupId =
-  | 'eggs'
   | 'pork'
-  | 'poultry'
   | 'beef_lamb'
+  | 'poultry'
   | 'seafood'
-  | 'tofu'
-  | 'veggies'
-  | 'staples'
-  | 'soups';
-type CookingMethodId = 'stir_fry' | 'braise_stew' | 'steam_boil' | 'one_pot_staple' | 'cold_no_cook';
+  | 'eggs_dairy'
+  | 'tofu_soy'
+  | 'vegetables'
+  | 'mushrooms'
+  | 'cured_frozen_pantry'
+  | 'grains_noodles';
+type DishFormatId = 'stir_fry' | 'braise_steam' | 'soup_hotpot' | 'one_pot_staple' | 'cold_no_cook';
 type UserFolderKey = 'signature' | 'weekend_try' | 'emergency_10m';
 type BookmarkFolderId = 'all' | 'favorites' | UserFolderKey | 'custom';
 type StockState = 'plenty' | 'low' | 'out';
@@ -175,10 +176,22 @@ interface IngredientGroupInfo {
   name_en: string;
 }
 
-interface CookingMethodInfo {
-  method_id: CookingMethodId;
+interface DishFormatInfo {
+  format_id: DishFormatId;
   name_zh: string;
   name_en: string;
+}
+
+interface BatchImportDraftRow {
+  id: string;
+  url: string;
+  platform: 'bilibili' | 'youtube' | 'other';
+  title: string;
+  creator: string;
+  ingredient_group: IngredientGroupId;
+  dish_format: DishFormatId;
+  core_ingredients_text: string;
+  include: boolean;
 }
 
 interface IngredientInfo {
@@ -196,7 +209,8 @@ interface VideoRecipe {
   title_zh: string;
   title_en: string;
   ingredient_group?: IngredientGroupId;
-  cooking_method?: CookingMethodId;
+  dish_format?: DishFormatId;
+  cooking_method?: string;
   mood_tier: MoodTier;
   prep_minutes: number;
   cook_minutes: number;
@@ -352,7 +366,7 @@ interface DemoBundle {
   waterline_history: WaterlineHistoryPoint[];
   creators: CreatorInfo[];
   ingredient_groups: IngredientGroupInfo[];
-  cooking_methods: CookingMethodInfo[];
+  dish_formats: DishFormatInfo[];
   video_recipes: VideoRecipe[];
   ingredient_catalog: Record<string, IngredientInfo>;
   pantry_staples: string[];
@@ -503,7 +517,7 @@ interface AppContext {
   waterlineHistory: WaterlineHistoryPoint[];
   creators: CreatorInfo[];
   ingredientGroups: IngredientGroupInfo[];
-  cookingMethods: CookingMethodInfo[];
+  dishFormats: DishFormatInfo[];
   builtinRecipes: VideoRecipe[];
   customRecipes: VideoRecipe[];
   favorites: Set<string>;
@@ -520,12 +534,15 @@ interface AppContext {
   videoSearch: string;
   videoFolderFilter: BookmarkFolderId;
   videoIngredientGroup: 'all' | IngredientGroupId;
-  videoMethodFilter: 'all' | CookingMethodId;
+  videoFormatFilter: 'all' | DishFormatId;
   videoCreatorFilter: string;
   videoMoodFilter: string;
   videoPanFilter: string;
   videoMatchFilter: string;
   showAddVideoForm: boolean;
+  showBatchImportModal: boolean;
+  batchImportRawText: string;
+  batchImportDrafts: BatchImportDraftRow[];
   showAddFridgeForm: boolean;
   editingTweakId: string | null;
   cookingRecipeId: string | null;

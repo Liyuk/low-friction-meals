@@ -1,7 +1,7 @@
 ---
 title: "low-friction-meals：把私藏做菜视频接上自家冰箱的调度系统"
 seoTitle: "low-friction-meals：私藏做菜视频与冰箱配菜系统"
-description: "不再让 B站/YouTube 收藏夹吃灰：按 9 大 MECE 主食材分类收录 104 道博主实操视频并对齐自家冰箱余量，支持多分组个人收藏夹、空白自建厨房、手机灶台防息屏模式、手感笔记、按超市分组买菜清单与 home-ledger-harness 小票同步。"
+description: "不再让 B站/YouTube 收藏夹吃灰：精选 207 道实操视频起步库（10 大纯食材 × 5 种做法形态正交 MECE）搭配批量 B站/YouTube 链接导入器，实时对齐自家冰箱余量，支持多分组个人收藏夹、空白自建厨房、手机灶台防息屏与 home-ledger-harness 小票同步。"
 primaryQuery: "私藏做菜视频收藏夹 冰箱现有食材自动配菜"
 searchIntent: project
 relatedQueries: ["独居怎样建立低摩擦做饭系统", "B站做菜视频收藏夹吃灰怎么办", "手机灶台防息屏做菜笔记", "家庭冰箱库存与超市买菜清单", "home-ledger-harness 小票同步厨房"]
@@ -16,11 +16,11 @@ tags: [open-source, coding-agent, python, typescript, cooking, everyday-life, sy
 translationKey: 2026/12/low-friction-meals
 ---
 
-[GitHub 仓库](https://github.com/Liyuk/low-friction-meals) · [在线体验双语厨房看板](https://liyuk.github.io/low-friction-meals/) · [社区与博主拆解](./COMMUNITY_DISTILLATION.md) · [同类工具对比](./COMPETITIVE_LANDSCAPE.md) · [v2.2.0 发布说明](https://github.com/Liyuk/low-friction-meals/releases/tag/v2.2.0)
+[GitHub 仓库](https://github.com/Liyuk/low-friction-meals) · [在线体验双语厨房看板](https://liyuk.github.io/low-friction-meals/) · [社区与博主拆解](./COMMUNITY_DISTILLATION.md) · [同类工具对比](./COMPETITIVE_LANDSCAPE.md) · [v2.3.0 发布说明](https://github.com/Liyuk/low-friction-meals/releases/tag/v2.3.0)
 
 下班回家决定晚饭吃什么，卡住人的从来不是厨艺，而是开火前那一连串琐碎判断：打开视频收藏夹，里面躺着几十个 8 分钟教学，封面写着“神级下饭”，点开前根本不知道缺不缺那一勺豆瓣酱；真的系上围裙站在灶台边，手机隔半分钟自动息屏，湿着手还要划屏幕解锁、拖进度条找“生抽放几勺”；好不容易做顺手一次，隔两周再做又忘了上次到底是盐多还是糖少。拖过十分钟决定窗口，手就顺势点开了 \$22.50 一份的外卖。
 
-四年前写《一个人吃饭的低摩擦系统》时，我先用文字把日常做饭减负的底线理顺：家里永远留几顿不用动脑的冷冻底牌，买菜只补真实缺口不靠想象，实在累了点外卖也不拿“不够自律”怪自己。后来写完家庭账本 [home-ledger-harness](https://github.com/Liyuk/home-ledger-harness)，超市小票已经有了 `$0.00` 对账后的结构化 JSON 明细，于是我在 `v1.0.0` 先搭起小票到冰箱库存的单向管道；在 `v2.0.0` 把大家真正每天打开的视频收藏夹接了进来；在 `v2.1.0` 补上**空白自建厨房**、**手机灶台防息屏模式**与**暖陶亚麻食谱质感重绘**；到了 **`v2.2.0`**，针对“菜品不够多、缺少按食材 MECE 分类和个人收藏夹分组”的反馈，我把核验菜谱库从 27 道直接扩充到 **104 道（覆盖 9 位中外博主）**，并重构了 **9 大 MECE 主食材分类格**与**多分组个人收藏夹**。
+四年前写《一个人吃饭的低摩擦系统》时，我先用文字把日常做饭减负的底线理顺：家里永远留几顿不用动脑的冷冻底牌，买菜只补真实缺口不靠想象，实在累了点外卖也不拿“不够自律”怪自己。后来写完家庭账本 [home-ledger-harness](https://github.com/Liyuk/home-ledger-harness)，超市小票已经有了 `$0.00` 对账后的结构化 JSON 明细，于是我在 `v1.0.0` 先搭起小票到冰箱库存的单向管道；在 `v2.0.0` 把大家真正每天打开的视频收藏夹接了进来；在 `v2.1.0` 补上**空白自建厨房**、**手机灶台防息屏模式**与**暖陶亚麻食谱质感重绘**；在 `v2.2.0` 上线多分组收藏夹后，我又在 **`v2.3.0`** 彻底重构了被指出“食材与菜品形态混杂、同菜重复较多”的分类法：把 `INGREDIENT_GROUPS` 收敛为严格正交的 **10 大纯主食材 × 5 种菜品形态**（彻底消除红烧牛肉面、玉米排骨汤归属冲突），去重并扩充出 **207 道实操视频起步库（Starter Pack）**，再把 **批量 B站/YouTube 链接导入器** 摆到首屏，让用户能把自己的收藏夹一键迁入这套冰箱配菜工作流。
 
 ## 从开源社区和五位博主里留三样、舍三样
 
