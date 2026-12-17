@@ -75,9 +75,26 @@ class TestDemoAndWebBundle(unittest.TestCase):
         for banned in BANNED_UI_JARGON:
             self.assertNotIn(banned, html, f"Found banned AI-PM jargon in docs/index.html: {banned}")
 
-        # Verify all 4 v2.0.0 tab hooks exist
+        # Verify all 4 tab hooks exist
         for tab_id in ("tonight", "videos", "fridge", "log"):
             self.assertIn(f'data-tab="{tab_id}"', html)
+
+        # Verify v2.1.0 Blank Kitchen Mode & Mobile Stove Mode hooks
+        for hook in (
+            "startBlankKitchenBtn",
+            "loadSampleKitchenBtn",
+            "stoveModeRoot",
+            "data-stove-mode",
+            "stoveModeOverlay",
+            "wakeLock",
+        ):
+            self.assertIn(hook, html)
+
+        # Verify Warm Ceramic & Linen aesthetic palette and removal of developer hero badges
+        for token in ("#FAF5EE", "#FFFDF9", "#292524", "#C94A32", "#486B43"):
+            self.assertIn(token, html)
+        for dev_chrome in ("4 周演示账本 (2026-12-14)", "Zero external CDN", "Seed ${working.meta.seed}"):
+            self.assertNotIn(dev_chrome, html)
 
         # Verify bundle video URLs strictly match verified allowlist
         bundle = json.loads(json_path.read_text(encoding="utf-8"))
@@ -95,6 +112,28 @@ class TestDemoAndWebBundle(unittest.TestCase):
                 tmp.flush()
                 proc = subprocess.run([node_bin, "--check", tmp.name], capture_output=True, text=True)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_project_story_and_oss_files_v21(self) -> None:
+        story = (ROOT / "docs" / "PROJECT_STORY.md").read_text(encoding="utf-8")
+        self.assertGreaterEqual(len(story), 8000)
+        self.assertIn("draft: true", story)
+        self.assertIn("```mermaid", story)
+
+        seo_match = re.search(r'^seoTitle:\s*"(.+?)"', story, flags=re.MULTILINE)
+        self.assertIsNotNone(seo_match)
+        if seo_match:
+            cols = sum(2 if ord(ch) > 127 else 1 for ch in seo_match.group(1))
+            self.assertLessEqual(cols, 60, f"seoTitle exceeds 60 cols: {cols}")
+
+        for rel in (
+            "CONTRIBUTING.md",
+            "SECURITY.md",
+            ".github/ISSUE_TEMPLATE/config.yml",
+            ".github/ISSUE_TEMPLATE/submit-cooking-video.yml",
+            ".github/ISSUE_TEMPLATE/bug-report.yml",
+            "docs/screenshots/mobile-stove.webp",
+        ):
+            self.assertTrue((ROOT / rel).exists(), f"Missing expected v2.1.0 artifact: {rel}")
 
 
 if __name__ == "__main__":

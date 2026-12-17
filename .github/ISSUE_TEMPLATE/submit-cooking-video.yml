@@ -1,0 +1,86 @@
+name: Submit a Curated Cooking Video
+description: Suggest a real Bilibili or YouTube home-cooking video dish with 3-line steps and pitfall tip
+title: "[Recipe Video]: "
+labels: ["recipe-shelf", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest a low-friction home-cooking video to add to the curated shelf (or share your favorite Bilibili/YouTube dish).
+        All built-in recipes require a **verified public video URL**, **3 concise steps**, and **1 pitfall tip**.
+  - type: input
+    id: creator
+    attributes:
+      label: Creator / Channel Name
+      description: e.g., 美食作家王刚, 小高姐 Magic Ingredients, 老饭骨, 村驴, J. Kenji López-Alt, or another creator
+      placeholder: "e.g., 美食作家王刚 (Chef Wang)"
+    validations:
+      required: true
+  - type: input
+    id: dish_zh
+    attributes:
+      label: Dish Title (Chinese / Primary)
+      placeholder: "e.g., 青椒焖蛋"
+    validations:
+      required: true
+  - type: input
+    id: dish_en
+    attributes:
+      label: Dish Title (English)
+      placeholder: "e.g., Blistered Pepper & Egg Skillet"
+    validations:
+      required: true
+  - type: input
+    id: video_url
+    attributes:
+      label: Verified Video URL (Bilibili or YouTube)
+      description: Must be a real, publicly accessible URL (`https://www.bilibili.com/video/BV...` or `https://www.youtube.com/watch?v=...`).
+      placeholder: "https://www.youtube.com/watch?v=..."
+    validations:
+      required: true
+  - type: dropdown
+    id: mood_tier
+    attributes:
+      label: Energy & Time Tier
+      options:
+        - "exhausted_10m (<= 10–12 mins)"
+        - "normal_20m (15–25 mins)"
+        - "weekend_40m (30–45+ mins)"
+    validations:
+      required: true
+  - type: dropdown
+    id: pans_required
+    attributes:
+      label: Pans / Pots Required
+      options:
+        - "0 (No stove)"
+        - "1 (One-pan / one-pot)"
+        - "2 (Two pans)"
+    validations:
+      required: true
+  - type: input
+    id: core_ingredients
+    attributes:
+      label: Core Fridge Ingredients (excluding basic oil/salt/soy/garlic/ginger)
+      placeholder: "e.g., egg, green_chili, scallion"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 3-Step Concise Summary
+      description: Exactly 3 short actionable sentences suitable for Mobile Stove Mode.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: pitfall
+    attributes:
+      label: Key Pitfall Tip (防翻车关键)
+      description: The single most helpful detail from the video that prevents burning, sogginess, or timing mistakes.
+      placeholder: "e.g., Turn heat off before blooming minced garlic so it doesn't turn bitter."
+    validations:
+      required: true

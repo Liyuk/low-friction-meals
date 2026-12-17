@@ -466,6 +466,76 @@ function renderFridgeTab(container: HTMLElement, ctx: AppContext): void {
     `;
   };
 
+  const tokenOptions = Object.entries(ctx.ingredientCatalog)
+    .filter(([tok]) => !ctx.pantryStaples.has(tok))
+    .map(
+      ([tok, info]) =>
+        `<option value="${escapeHtml(tok)}">${escapeHtml(tx(ctx.lang, `${info.zh} (${info.en})`, `${info.en} (${info.zh})`))}</option>`
+    )
+    .join('');
+
+  const addFridgePanelHtml = `
+    <section class="panel" id="fridge-add-panel">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title">🧺 ${tx(ctx.lang, '快速装满我的冰箱（支持空白模式自建）', 'Stock Your Fridge (Quick Add & Custom Items)')}</h3>
+          <p class="panel-sub">${tx(
+            ctx.lang,
+            '点一下常用食材立刻放进冰箱，自动匹配 27 道博主视频；也可以自建任意食材。',
+            'Tap common staples to stock your fridge in seconds and light up matched creator videos, or add a custom item.'
+          )}</p>
+        </div>
+        <button type="button" class="btn-secondary" id="toggleAddFridgeBtn">
+          ${ctx.showAddFridgeForm ? tx(ctx.lang, '收起自建表单', 'Close Custom Form') : tx(ctx.lang, '+ 自建冰箱食材', '+ Custom Fridge Item')}
+        </button>
+      </div>
+      <div class="chip-wrap" style="margin-bottom:${ctx.showAddFridgeForm ? '12px' : '0'};">
+        ${QUICK_FRIDGE_PRESETS.map(
+          (p) =>
+            `<button type="button" class="filter-chip" data-fridge-preset="${escapeHtml(p.item_id)}">+ ${escapeHtml(tx(ctx.lang, p.name_zh, p.name_en))}</button>`
+        ).join('')}
+      </div>
+      ${
+        ctx.showAddFridgeForm
+          ? `
+          <form id="addCustomFridgeForm" style="padding-top:12px;border-top:1px dashed var(--border);">
+            <div class="form-grid-3">
+              <label class="form-field">
+                <span>${tx(ctx.lang, '食材名称*', 'Item Name*')}</span>
+                <input type="text" id="newFridgeName" class="text-input" required placeholder="${escapeHtml(tx(ctx.lang, '例如：大白菜 / 鸡胸肉', 'e.g. Napa Cabbage / Salmon'))}" />
+              </label>
+              <label class="form-field">
+                <span>${tx(ctx.lang, '对应视频配菜标签', 'Matches Video Ingredient')}</span>
+                <select id="newFridgeToken" class="text-input">
+                  <option value="">${tx(ctx.lang, '自动/无特定标签', 'Auto / None')}</option>
+                  ${tokenOptions}
+                </select>
+              </label>
+              <label class="form-field">
+                <span>${tx(ctx.lang, '冰箱分层 & 保鲜天数', 'Tier & Fresh Days')}</span>
+                <div style="display:grid;grid-template-columns:1fr 80px;gap:6px;">
+                  <select id="newFridgeTier" class="text-input">
+                    <option value="1">${tx(ctx.lang, '冷冻救急', 'Freezer Backup')}</option>
+                    <option value="2" selected>${tx(ctx.lang, '日常主力', 'Everyday Staple')}</option>
+                    <option value="3">${tx(ctx.lang, '周末想吃', 'Weekend Treat')}</option>
+                  </select>
+                  <input type="number" id="newFridgeDays" class="text-input" min="1" max="180" value="7" />
+                </div>
+              </label>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:10px;gap:8px;">
+              <button type="submit" class="btn-primary-sm">+ ${tx(ctx.lang, '放进冰箱', 'Add to Fridge')}</button>
+            </div>
+          </form>
+        `
+          : ''
+      }
+    </section>
+  `;
+
+  const emptyTierNote = (msg: string): string =>
+    `<p style="font-size:12px;color:var(--muted);margin:6px 0;">${escapeHtml(msg)}</p>`;
+
   const pantryGridHtml = `
     <div class="grid-3" style="margin-bottom:16px;">
       <section class="tier-col">
@@ -476,7 +546,7 @@ function renderFridgeTab(container: HTMLElement, ctx: AppContext): void {
           </div>
           <span class="badge b-purple mono">${wl.zero_thought_meals_remaining} ${tx(ctx.lang, '顿', 'meals')}</span>
         </div>
-        ${tier1Items.map(renderItemCard).join('')}
+        ${tier1Items.length ? tier1Items.map(renderItemCard).join('') : emptyTierNote(tx(ctx.lang, '暂无冷冻救急，可从上方一键添加煎饺或拉面', 'No freezer backups yet — tap Gyoza or Ramen above'))}
       </section>
 
       <section class="tier-col">
@@ -487,11 +557,15 @@ function renderFridgeTab(container: HTMLElement, ctx: AppContext): void {
           </div>
           <span class="badge b-blue mono">${tier2Items.filter((i) => i.stock_state !== 'out').length}/${tier2Items.length}</span>
         </div>
-        ${tier2Items
-          .slice()
-          .sort((a, b) => (a.stock_state === 'out' ? 1 : 0) - (b.stock_state === 'out' ? 1 : 0))
-          .map(renderItemCard)
-          .join('')}
+        ${
+          tier2Items.length
+            ? tier2Items
+                .slice()
+                .sort((a, b) => (a.stock_state === 'out' ? 1 : 0) - (b.stock_state === 'out' ? 1 : 0))
+                .map(renderItemCard)
+                .join('')
+            : emptyTierNote(tx(ctx.lang, '冰箱还是空的，点上方食材或导入小票即可开始', 'Fridge is empty — tap staples above or import a receipt'))
+        }
       </section>
 
       <section class="tier-col">
@@ -502,12 +576,66 @@ function renderFridgeTab(container: HTMLElement, ctx: AppContext): void {
           </div>
           <span class="badge ${t3.at_or_over_cap ? 'b-amber' : 'b-green'} mono">${t3.active_count}/${t3.max_items}</span>
         </div>
-        ${tier3Items.map(renderItemCard).join('')}
+        ${tier3Items.length ? tier3Items.map(renderItemCard).join('') : emptyTierNote(tx(ctx.lang, '周末想吃的暂时空着', 'No weekend treats added yet'))}
       </section>
     </div>
   `;
 
-  container.innerHTML = overviewCards + grocerySectionHtml + receiptBridgeHtml + pantryGridHtml;
+  container.innerHTML = overviewCards + grocerySectionHtml + receiptBridgeHtml + addFridgePanelHtml + pantryGridHtml;
+
+  container.querySelector('#toggleAddFridgeBtn')?.addEventListener('click', () => {
+    ctx.showAddFridgeForm = !ctx.showAddFridgeForm;
+    ctx.onStateMutated();
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('button[data-fridge-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const iid = btn.getAttribute('data-fridge-preset');
+      const preset = QUICK_FRIDGE_PRESETS.find((p) => p.item_id === iid);
+      if (!preset) return;
+      const res = addOrRestockCustomItemInBrowser(
+        ctx.state,
+        {
+          item_id: preset.item_id,
+          name_zh: preset.name_zh,
+          name_en: preset.name_en,
+          tier: preset.tier,
+          prep_window_days: preset.prep_window_days,
+          servings: preset.servings,
+          tags: preset.tags,
+        },
+        ctx.lang
+      );
+      ctx.onStateMutated(res.msg);
+    });
+  });
+
+  container.querySelector<HTMLFormElement>('#addCustomFridgeForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const rawName = (container.querySelector<HTMLInputElement>('#newFridgeName')?.value || '').trim();
+    const tok = (container.querySelector<HTMLSelectElement>('#newFridgeToken')?.value || '').trim();
+    const tierVal = Number(container.querySelector<HTMLSelectElement>('#newFridgeTier')?.value || 2) as 1 | 2 | 3;
+    const days = Math.max(1, Number(container.querySelector<HTMLInputElement>('#newFridgeDays')?.value || 7));
+    if (!rawName) return;
+
+    const tokInfo = tok ? ctx.ingredientCatalog[tok] : undefined;
+    const tags = tok ? [tok] : [];
+    const res = addOrRestockCustomItemInBrowser(
+      ctx.state,
+      {
+        item_id: tok ? `custom_${tok}` : `custom_${Date.now()}`,
+        name_zh: rawName,
+        name_en: tokInfo ? `${rawName} (${tokInfo.en})` : rawName,
+        tier: tierVal,
+        prep_window_days: days,
+        servings: tierVal === 1 ? 4 : 4,
+        tags,
+      },
+      ctx.lang
+    );
+    if (res.ok) ctx.showAddFridgeForm = false;
+    ctx.onStateMutated(res.msg);
+  });
 
   container.querySelector('#jumpTonightSpoilingBtn')?.addEventListener('click', () => {
     ctx.selectedIngredients.clear();

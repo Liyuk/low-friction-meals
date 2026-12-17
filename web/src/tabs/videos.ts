@@ -315,7 +315,7 @@ function renderVideosTab(container: HTMLElement, ctx: AppContext): void {
   container.querySelector('#exportShelfBtn')?.addEventListener('click', () => {
     const payload = {
       exported_at: new Date().toISOString(),
-      version: '2.0.0',
+      version: '2.1.0',
       favorites: Array.from(ctx.favorites),
       tweak_notes: ctx.tweakNotes,
       custom_videos: ctx.customRecipes,

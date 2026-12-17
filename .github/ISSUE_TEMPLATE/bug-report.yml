@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug in the CLI, fridge matcher, receipt bridge, Blank Kitchen Mode, or Mobile Stove Mode
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected Area
+      options:
+        - "Web Dashboard — Tonight's Pick"
+        - "Web Dashboard — Video Recipe Shelf"
+        - "Web Dashboard — Mobile Stove Mode / Wake Lock"
+        - "Web Dashboard — Blank Kitchen Mode / localStorage"
+        - "Web Dashboard — Fridge, Grocery & Receipt Bridge"
+        - "Python CLI (`python3 -m low_friction_meals`)"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment (OS, Browser / Mobile Device, Python / Node version)
+      placeholder: "e.g., iOS Safari 18 on iPhone 15 (390x844), or Ubuntu + Python 3.12"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs Actual Behavior
+      placeholder: "Expected: ... / Actual: ..."
+    validations:
+      required: true

@@ -1,44 +1,47 @@
-/* Additional Lightweight Appearance Themes */
-[data-theme="warm-paper"] {
-  --bg: #f8f5ef;
-  --surface: #fffdf8;
-  --surface-2: #f3ede2;
-  --text: #27221c;
-  --muted: #6c6257;
-  --border: #e4dccf;
-  --primary: #b45309;
-  --primary-soft: #fef3c7;
+/* Additional Warm Home Cookbook Appearance Themes */
+[data-theme="sage-parchment"] {
+  --bg: #F3F4EC;
+  --surface: #FCFDF8;
+  --surface-2: #E8ECDF;
+  --text: #242923;
+  --muted: #5F685C;
+  --border: #D6DDD0;
+  --primary: #486B43;
+  --primary-soft: #E9F1E7;
+  --green: #3A6035;
+  --green-soft: #E4EFE2;
 }
 
-[data-theme="dark-slate"] {
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --surface-2: #283548;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --border: #334155;
-  --primary: #60a5fa;
-  --primary-soft: rgba(59, 130, 246, 0.16);
-  --green: #34d399;
-  --green-soft: rgba(16, 185, 129, 0.15);
-  --amber: #fbbf24;
-  --amber-soft: rgba(245, 158, 11, 0.16);
-  --red: #f87171;
-  --red-soft: rgba(239, 68, 68, 0.16);
-  --purple: #c084fc;
-  --purple-soft: rgba(168, 85, 247, 0.16);
+[data-theme="cast-iron"] {
+  --bg: #1C1917;
+  --surface: #262220;
+  --surface-2: #312B28;
+  --text: #F5EFE6;
+  --muted: #B6ABA0;
+  --border: #403833;
+  --primary: #E26D54;
+  --primary-soft: rgba(226, 109, 84, 0.17);
+  --green: #84AE7B;
+  --green-soft: rgba(132, 174, 123, 0.16);
+  --amber: #E5A44D;
+  --amber-soft: rgba(229, 164, 77, 0.16);
+  --red: #EB7870;
+  --red-soft: rgba(235, 120, 112, 0.16);
+  --purple: #C696B4;
+  --purple-soft: rgba(198, 150, 180, 0.16);
 }
 
-[data-theme="dark-slate"] .inv-item.is-urgent {
-  background: rgba(245, 158, 11, 0.08);
-  border-color: #f59e0b;
+[data-theme="cast-iron"] .inv-item.is-urgent {
+  background: rgba(229, 164, 77, 0.1);
+  border-color: #D89A3C;
 }
 
-[data-theme="dark-slate"] .pitfall-box {
-  color: #fde68a;
+[data-theme="cast-iron"] .pitfall-box,
+[data-theme="cast-iron"] .stove-pitfall-box {
+  color: #FDE5BE;
 }
 
-[data-theme="dark-slate"] .btn-primary,
-[data-theme="dark-slate"] .btn-primary-sm {
-  color: #0f172a;
+[data-theme="cast-iron"] .btn-primary,
+[data-theme="cast-iron"] .btn-primary-sm {
+  color: #1C1917;
 }

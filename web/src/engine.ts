@@ -492,6 +492,7 @@ function extractPantryTokensInBrowser(
 
     const tokens = new Set<string>(ctx.pantryIdToTokens[item.item_id] || []);
     for (const tag of item.tags) {
+      if (ctx.ingredientCatalog[tag]) tokens.add(tag);
       for (const tok of ctx.pantryTagToTokens[tag] || []) {
         tokens.add(tok);
       }
@@ -660,6 +661,7 @@ function cookVideoRecipeInBrowser(ctx: AppContext, recipe: VideoRecipe, tweakNot
       if (usedIds.has(item.item_id) || item.stock_state === 'out' || item.servings_remaining <= 0) continue;
       const itemToks = new Set<string>(ctx.pantryIdToTokens[item.item_id] || []);
       for (const t of item.tags) {
+        if (ctx.ingredientCatalog[t]) itemToks.add(t);
         for (const mapped of ctx.pantryTagToTokens[t] || []) itemToks.add(mapped);
       }
       if (itemToks.has(tok)) {
@@ -1087,3 +1089,242 @@ function ingestReceiptPayloadInBrowser(
     waterline_after: after,
   };
 }
+
+interface QuickFridgePreset {
+  item_id: string;
+  name_zh: string;
+  name_en: string;
+  tier: 1 | 2 | 3;
+  slot_role: SlotRole;
+  prep_friction: PrepFriction;
+  prep_window_days: number;
+  servings: number;
+  unit_cost_usd: number;
+  tags: string[];
+}
+
+const QUICK_FRIDGE_PRESETS: QuickFridgePreset[] = [
+  {
+    item_id: 'chicken_gyoza_t1',
+    name_zh: '冷冻煎饺',
+    name_en: 'Frozen Gyoza',
+    tier: 1,
+    slot_role: 'instant_meal',
+    prep_friction: 'zero_prep',
+    prep_window_days: 90,
+    servings: 4,
+    unit_cost_usd: 0.9,
+    tags: ['gyoza', 'dumpling', 'tier1_fast'],
+  },
+  {
+    item_id: 'ramen_noodles_t1',
+    name_zh: '方便面 / 拉面',
+    name_en: 'Ramen Noodles',
+    tier: 1,
+    slot_role: 'instant_meal',
+    prep_friction: 'zero_prep',
+    prep_window_days: 30,
+    servings: 2,
+    unit_cost_usd: 1.99,
+    tags: ['ramen', 'noodle', 'instant_ramen', 'noodles'],
+  },
+  {
+    item_id: 'organic_eggs_24',
+    name_zh: '鸡蛋',
+    name_en: 'Eggs',
+    tier: 2,
+    slot_role: 'protein',
+    prep_friction: 'zero_prep',
+    prep_window_days: 21,
+    servings: 8,
+    unit_cost_usd: 0.37,
+    tags: ['egg'],
+  },
+  {
+    item_id: 'vine_tomatoes',
+    name_zh: '番茄',
+    name_en: 'Tomatoes',
+    tier: 2,
+    slot_role: 'produce_easy',
+    prep_friction: 'rinse_only',
+    prep_window_days: 6,
+    servings: 4,
+    unit_cost_usd: 0.85,
+    tags: ['tomato'],
+  },
+  {
+    item_id: 'prepped_batch_rice',
+    name_zh: '隔夜熟米饭',
+    name_en: 'Cooked Rice',
+    tier: 2,
+    slot_role: 'staple_dry',
+    prep_friction: 'zero_prep',
+    prep_window_days: 4,
+    servings: 4,
+    unit_cost_usd: 0.45,
+    tags: ['prepped_rice', 'cooked_rice', 'rice'],
+  },
+  {
+    item_id: 'organic_tofu',
+    name_zh: '老豆腐 / 嫩豆腐',
+    name_en: 'Tofu',
+    tier: 2,
+    slot_role: 'protein',
+    prep_friction: 'rinse_only',
+    prep_window_days: 7,
+    servings: 4,
+    unit_cost_usd: 0.85,
+    tags: ['tofu', 'firm_tofu'],
+  },
+  {
+    item_id: 'baby_bok_choy',
+    name_zh: '上海青 / 小油菜',
+    name_en: 'Bok Choy / Greens',
+    tier: 2,
+    slot_role: 'produce_easy',
+    prep_friction: 'rinse_only',
+    prep_window_days: 4,
+    servings: 3,
+    unit_cost_usd: 0.95,
+    tags: ['bok_choy', 'leafy_veg', 'greens'],
+  },
+  {
+    item_id: 'yukon_potatoes',
+    name_zh: '土豆',
+    name_en: 'Potatoes',
+    tier: 2,
+    slot_role: 'produce_prep',
+    prep_friction: 'chop_required',
+    prep_window_days: 21,
+    servings: 6,
+    unit_cost_usd: 0.65,
+    tags: ['potato'],
+  },
+  {
+    item_id: 'pork_belly',
+    name_zh: '五花肉',
+    name_en: 'Pork Belly',
+    tier: 2,
+    slot_role: 'protein',
+    prep_friction: 'chop_required',
+    prep_window_days: 6,
+    servings: 4,
+    unit_cost_usd: 2.2,
+    tags: ['pork', 'pork_belly'],
+  },
+  {
+    item_id: 'chicken_thighs',
+    name_zh: '鸡腿肉',
+    name_en: 'Chicken Thighs',
+    tier: 2,
+    slot_role: 'protein',
+    prep_friction: 'chop_required',
+    prep_window_days: 14,
+    servings: 4,
+    unit_cost_usd: 1.85,
+    tags: ['chicken', 'chicken_thigh'],
+  },
+  {
+    item_id: 'oats_and_pasta',
+    name_zh: '挂面 / 意面',
+    name_en: 'Noodles / Spaghetti',
+    tier: 2,
+    slot_role: 'staple_dry',
+    prep_friction: 'zero_prep',
+    prep_window_days: 180,
+    servings: 6,
+    unit_cost_usd: 0.6,
+    tags: ['pasta', 'noodle', 'spaghetti', 'noodles'],
+  },
+  {
+    item_id: 'ginger_scallion',
+    name_zh: '小葱 / 姜蒜',
+    name_en: 'Scallion & Ginger',
+    tier: 2,
+    slot_role: 'condiment',
+    prep_friction: 'chop_required',
+    prep_window_days: 10,
+    servings: 8,
+    unit_cost_usd: 0.25,
+    tags: ['aromatic', 'scallion'],
+  },
+];
+
+function addOrRestockCustomItemInBrowser(
+  state: PantryState,
+  input: {
+    item_id: string;
+    name_zh: string;
+    name_en: string;
+    tier: 1 | 2 | 3;
+    prep_window_days: number;
+    servings: number;
+    tags: string[];
+  },
+  lang: Lang
+): { ok: boolean; msg: string } {
+  const existing = state.items.find((i) => i.item_id === input.item_id);
+  if (existing) {
+    if (existing.tier === 3 && existing.stock_state === 'out') {
+      const t3 = getTier3Status(state);
+      if (t3.active_count >= t3.max_items) {
+        return {
+          ok: false,
+          msg: tx(
+            lang,
+            `周末想吃的菜最多留 ${t3.max_items} 样，先吃完现有的一样再加吧`,
+            `Weekend treats capped at ${t3.max_items} so nothing spoils in the fridge`
+          ),
+        };
+      }
+    }
+    existing.servings_remaining = Math.round((existing.servings_remaining + input.servings) * 100) / 100;
+    existing.stock_state = normalizeStockState(existing.servings_remaining, existing.tier === 1 ? 1 : 2);
+    existing.restocked_on = state.as_of_date;
+    existing.expires_on = addDaysIso(state.as_of_date, input.prep_window_days);
+    input.tags.forEach((t) => {
+      if (!existing.tags.includes(t)) existing.tags.push(t);
+    });
+    return {
+      ok: true,
+      msg: tx(lang, `已将「${existing.name_zh}」补进冰箱`, `Added ${existing.name_en} to your fridge`),
+    };
+  }
+
+  if (input.tier === 3) {
+    const t3 = getTier3Status(state);
+    if (t3.active_count >= t3.max_items) {
+      return {
+        ok: false,
+        msg: tx(
+          lang,
+          `周末想吃的菜最多留 ${t3.max_items} 样，先吃完现有的一样再加吧`,
+          `Weekend treats capped at ${t3.max_items} so nothing spoils in the fridge`
+        ),
+      };
+    }
+  }
+
+  const slotRole: SlotRole =
+    input.tier === 1 ? 'instant_meal' : input.tier === 3 ? 'weekend_novelty' : 'produce_easy';
+  state.items.unshift({
+    item_id: input.item_id,
+    name_zh: input.name_zh,
+    name_en: input.name_en,
+    tier: input.tier,
+    slot_role: slotRole,
+    stock_state: normalizeStockState(input.servings, input.tier === 1 ? 1 : 2),
+    servings_remaining: input.servings,
+    prep_friction: 'rinse_only',
+    prep_window_days: input.prep_window_days,
+    restocked_on: state.as_of_date,
+    expires_on: addDaysIso(state.as_of_date, input.prep_window_days),
+    unit_cost_usd: 1.0,
+    tags: Array.from(new Set(input.tags)),
+  });
+  return {
+    ok: true,
+    msg: tx(lang, `已把「${input.name_zh}」放进冰箱！`, `Added "${input.name_en}" to your fridge!`),
+  };
+}
+

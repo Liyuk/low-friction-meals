@@ -1,7 +1,14 @@
-// Main browser application bootstrapper, bilingual router (?tab=...&lang=zh|en), and localStorage persistence
+// Main browser application bootstrapper, bilingual router (?tab=...&lang=zh|en), Blank Kitchen persistence, and Mobile Stove Mode
 
 interface Window {
   __LOW_FRICTION_MEALS_BUNDLE__?: DemoBundle;
+}
+
+interface PersistedWorkspace {
+  mode: KitchenMode;
+  state: PantryState;
+  logs: MealLogEntry[];
+  waterlineHistory: WaterlineHistoryPoint[];
 }
 
 const STORAGE_KEYS = {
@@ -9,6 +16,7 @@ const STORAGE_KEYS = {
   favorites: 'lfm_video_favorites_v2',
   tweaks: 'lfm_video_tweaks_v2',
   customVideos: 'lfm_custom_videos_v2',
+  workspace: 'lfm_kitchen_workspace_v21',
 };
 
 function loadJsonStorage<T>(key: string, fallback: T): T {
@@ -39,6 +47,9 @@ function saveJsonStorage(key: string, value: unknown): void {
 
   let working = cloneState();
   let toastTimer: number | null = null;
+  let timerInterval: number | null = null;
+  let wakeLockSentinel: WakeLockSentinelLike | null = null;
+  let wakeLockDesired = false;
 
   function parseLangFromUrlOrStorage(): Lang {
     const params = new URLSearchParams(window.location.search);
@@ -56,6 +67,16 @@ function saveJsonStorage(key: string, value: unknown): void {
     return 'tonight';
   }
 
+  const savedWorkspace = loadJsonStorage<PersistedWorkspace | null>(STORAGE_KEYS.workspace, null);
+  const initialMode: KitchenMode = savedWorkspace?.mode === 'blank' ? 'blank' : 'sample';
+  if (savedWorkspace && savedWorkspace.state && Array.isArray(savedWorkspace.logs)) {
+    working.pantry_state = savedWorkspace.state;
+    working.meal_logs = savedWorkspace.logs;
+    working.waterline_history = Array.isArray(savedWorkspace.waterlineHistory)
+      ? savedWorkspace.waterlineHistory
+      : [];
+  }
+
   const initialFavs = new Set<string>(
     loadJsonStorage<string[]>(STORAGE_KEYS.favorites, ['wang_tomato_egg', 'gaojie_tomato_egg_calibrated', 'kenji_souped_up_ramen'])
   );
@@ -66,11 +87,75 @@ function saveJsonStorage(key: string, value: unknown): void {
     saveJsonStorage(STORAGE_KEYS.favorites, Array.from(ctx.favorites));
     saveJsonStorage(STORAGE_KEYS.tweaks, ctx.tweakNotes);
     saveJsonStorage(STORAGE_KEYS.customVideos, ctx.customRecipes);
+    const workspace: PersistedWorkspace = {
+      mode: ctx.kitchenMode,
+      state: ctx.state,
+      logs: ctx.logs,
+      waterlineHistory: ctx.waterlineHistory,
+    };
+    saveJsonStorage(STORAGE_KEYS.workspace, workspace);
+  }
+
+  function stopTimerLoop(): void {
+    if (timerInterval !== null) {
+      window.clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    ctx.timerRunning = false;
+  }
+
+  async function releaseWakeLock(): Promise<void> {
+    if (wakeLockSentinel) {
+      try {
+        await wakeLockSentinel.release();
+      } catch {
+        // ignore release error
+      }
+      wakeLockSentinel = null;
+    }
+  }
+
+  async function requestWakeLock(notifyUnsupported = false): Promise<void> {
+    const nav = navigator as unknown as NavigatorWithWakeLock;
+    if (!nav.wakeLock || typeof nav.wakeLock.request !== 'function') {
+      ctx.wakeLockStatus = 'unsupported';
+      renderStoveOnly();
+      if (notifyUnsupported) {
+        showToast(tx(ctx.lang, '当前浏览器不支持防息屏接口，建议手动调长屏幕常亮', 'Wake Lock is unsupported on this browser'));
+      }
+      return;
+    }
+    try {
+      const sentinel = await nav.wakeLock.request('screen');
+      wakeLockSentinel = sentinel;
+      ctx.wakeLockStatus = 'active';
+      sentinel.addEventListener?.('release', () => {
+        if (!wakeLockDesired) {
+          ctx.wakeLockStatus = 'off';
+          renderStoveOnly();
+        }
+      });
+      renderStoveOnly();
+    } catch {
+      ctx.wakeLockStatus = 'unsupported';
+      renderStoveOnly();
+      if (notifyUnsupported) {
+        showToast(tx(ctx.lang, '浏览器暂未授予防息屏权限（或需 HTTPS 环境）', 'Could not lock screen awake in this browser context'));
+      }
+    }
+  }
+
+  function renderStoveOnly(): void {
+    const stoveRoot = document.getElementById('stoveModeRoot');
+    if (stoveRoot) {
+      renderStoveMode(stoveRoot, ctx);
+    }
   }
 
   const ctx: AppContext = {
     lang: parseLangFromUrlOrStorage(),
     activeTab: parseTabFromUrl(),
+    kitchenMode: initialMode,
     state: working.pantry_state,
     blocks: working.meal_blocks,
     logs: working.meal_logs,
@@ -97,8 +182,15 @@ function saveJsonStorage(key: string, value: unknown): void {
     videoPanFilter: 'all',
     videoMatchFilter: 'all',
     showAddVideoForm: false,
+    showAddFridgeForm: false,
     editingTweakId: null,
     cookingRecipeId: null,
+    stoveRecipeId: null,
+    stoveCheckedIngs: new Set<string>(),
+    stoveCheckedSteps: new Set<number>(),
+    wakeLockStatus: 'idle',
+    timerSecondsLeft: 180,
+    timerRunning: false,
     storeFilter: 'ALL',
     lastBridgeResult: null,
     onStateMutated: (msg?: string) => {
@@ -122,7 +214,128 @@ function saveJsonStorage(key: string, value: unknown): void {
       window.history.replaceState({}, '', url.toString());
       renderAll();
     },
+    enterBlankMode: () => {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      ctx.kitchenMode = 'blank';
+      ctx.state = {
+        as_of_date: todayIso,
+        zero_thought_waterline: working.pantry_state.zero_thought_waterline || 4,
+        tier3_max_items: working.pantry_state.tier3_max_items || 3,
+        items: [],
+        ingested_receipts: [],
+        unmapped_skus: [],
+      };
+      ctx.logs = [];
+      ctx.waterlineHistory = [];
+      ctx.lastBridgeResult = null;
+      ctx.storeFilter = 'ALL';
+      ctx.selectedIngredients.clear();
+      ctx.editingTweakId = null;
+      ctx.cookingRecipeId = null;
+      ctx.onStateMutated(
+        tx(
+          ctx.lang,
+          '已清空演示食材并切到你自己的厨房，27 道博主视频已全部保留！',
+          'Cleared sample pantry — your own blank kitchen is ready with all 27 creator videos kept!'
+        )
+      );
+    },
+    loadSampleKitchen: () => {
+      working = cloneState();
+      ctx.kitchenMode = 'sample';
+      ctx.state = working.pantry_state;
+      ctx.blocks = working.meal_blocks;
+      ctx.logs = working.meal_logs;
+      ctx.whitelist = working.whitelist_prices;
+      ctx.waterlineHistory = working.waterline_history;
+      ctx.lastBridgeResult = null;
+      ctx.storeFilter = 'ALL';
+      ctx.selectedIngredients.clear();
+      ctx.editingTweakId = null;
+      ctx.cookingRecipeId = null;
+      ctx.onStateMutated(
+        tx(ctx.lang, '已恢复示例厨房（西雅图家庭演示数据）', 'Loaded Sample Kitchen (Seattle reference pantry)')
+      );
+    },
+    openStoveMode: (recipeId: string) => {
+      ctx.stoveRecipeId = recipeId;
+      ctx.stoveCheckedIngs.clear();
+      ctx.stoveCheckedSteps.clear();
+      stopTimerLoop();
+      const recipe = getAllVideoRecipes(ctx).find((r) => r.recipe_id === recipeId);
+      ctx.timerSecondsLeft = recipe ? Math.max(60, recipe.cook_minutes * 60) : 180;
+      wakeLockDesired = true;
+      ctx.wakeLockStatus = 'off';
+      renderStoveOnly();
+      void requestWakeLock(false);
+    },
+    closeStoveMode: () => {
+      ctx.stoveRecipeId = null;
+      stopTimerLoop();
+      wakeLockDesired = false;
+      ctx.wakeLockStatus = 'idle';
+      void releaseWakeLock();
+      renderStoveOnly();
+    },
+    toggleWakeLock: () => {
+      if (ctx.wakeLockStatus === 'active') {
+        wakeLockDesired = false;
+        ctx.wakeLockStatus = 'off';
+        void releaseWakeLock();
+        renderStoveOnly();
+      } else {
+        wakeLockDesired = true;
+        void requestWakeLock(true);
+      }
+    },
+    setTimerSeconds: (seconds: number) => {
+      stopTimerLoop();
+      ctx.timerSecondsLeft = Math.max(0, seconds);
+      renderStoveOnly();
+    },
+    toggleTimerRunning: () => {
+      if (ctx.timerRunning) {
+        stopTimerLoop();
+        renderStoveOnly();
+        return;
+      }
+      if (ctx.timerSecondsLeft <= 0) {
+        ctx.timerSecondsLeft = 180;
+      }
+      ctx.timerRunning = true;
+      renderStoveOnly();
+      timerInterval = window.setInterval(() => {
+        if (ctx.timerSecondsLeft > 0) {
+          ctx.timerSecondsLeft -= 1;
+          const clockEl = document.getElementById('stoveTimerDisplay');
+          if (clockEl) {
+            clockEl.textContent = formatTimerClock(ctx.timerSecondsLeft);
+          }
+          if (ctx.timerSecondsLeft === 0) {
+            stopTimerLoop();
+            playStoveTimerChime();
+            showToast(tx(ctx.lang, '⏰ 灶台计时器时间到！', '⏰ Stove timer finished!'));
+            renderStoveOnly();
+          }
+        } else {
+          stopTimerLoop();
+          renderStoveOnly();
+        }
+      }, 1000);
+    },
   };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ctx.stoveRecipeId && wakeLockDesired) {
+      void requestWakeLock(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && ctx.stoveRecipeId) {
+      ctx.closeStoveMode();
+    }
+  });
 
   function showToast(message: string): void {
     const el = document.getElementById('toastEl');
@@ -157,8 +370,8 @@ function saveJsonStorage(key: string, value: unknown): void {
     if (subEl) {
       subEl.textContent = tx(
         lang,
-        '今晚少纠结 · 27 道博主视频自动配冰箱现有食材 · 顺手记手感、列买菜清单、同步超市小票',
-        'Less dinner guesswork · 27 creator videos matched to your fridge · tweak notes, grocery list & receipt sync'
+        '今晚少纠结 · 27 道博主视频自动配冰箱现有食材 · 支持手机灶台防息屏、手感笔记与小票同步',
+        'Less dinner guesswork · 27 creator videos matched to your fridge · stove mode & receipt sync'
       );
     }
 
@@ -197,27 +410,32 @@ function saveJsonStorage(key: string, value: unknown): void {
       langBtn.textContent = lang === 'zh' ? '中文 / EN' : 'EN / 中文';
     }
 
-    const resetBtn = document.getElementById('headerResetBtn');
-    if (resetBtn) {
-      resetBtn.textContent = tx(lang, '↺ 恢复默认', '↺ Reset Demo');
-    }
-
     const bannerLeft = document.getElementById('demoBannerLeft');
     if (bannerLeft) {
-      bannerLeft.innerHTML = tx(
-        lang,
-        '<strong>本地离线厨房助手：</strong>王刚 / 小高姐 / 老饭骨 / 村驴 / Kenji 视频自动对齐冰箱余量 · 数据全存在本地浏览器，支持导入 <code>home-ledger-harness</code> 超市小票',
-        '<strong>Local-First Home Kitchen:</strong> 27 verified creator videos matched to your fridge · Zero external CDN · Pure Python 3.12 + Strict TypeScript · Native <code>home-ledger-harness</code> receipt sync'
-      );
+      bannerLeft.innerHTML =
+        ctx.kitchenMode === 'blank'
+          ? tx(
+              lang,
+              '<strong>🍳 我的专属厨房（空白自建模式）：</strong>已清空演示食材 · 27 道博主视频已保留，你添加的冰箱食材、自添视频与手感笔记仅保存在本机浏览器。',
+              '<strong>🍳 My Own Kitchen (Blank Mode):</strong> Sample pantry cleared · 27 creator videos kept · your fridge, custom videos & notes live locally in this browser.'
+            )
+          : tx(
+              lang,
+              '<strong>📖 示例厨房预览：</strong>当前展示西雅图家庭参考冰箱与 27 道精选视频；随时点击右侧按钮清空演示，换上你自己的冰箱与 B站/YouTube 收藏。',
+              '<strong>📖 Sample Kitchen Preview:</strong> Showing a sample pantry with 27 curated creator videos — clear anytime to build your own fridge & video shelf.'
+            );
     }
 
-    const bannerRight = document.getElementById('demoBannerRight');
-    if (bannerRight) {
-      bannerRight.textContent = tx(
-        lang,
-        `4 周演示账本 (${working.meta.as_of_date}) · 本地可编辑`,
-        `4-Week Seattle Demo (${working.meta.as_of_date}) · Seed ${working.meta.seed}`
-      );
+    const blankBtn = document.getElementById('startBlankKitchenBtn') as HTMLButtonElement | null;
+    if (blankBtn) {
+      blankBtn.textContent = tx(lang, '开始我自己的厨房（清空演示）', 'Start My Own Kitchen (Blank Mode)');
+      blankBtn.classList.toggle('is-current-mode', ctx.kitchenMode === 'blank');
+    }
+
+    const sampleBtn = document.getElementById('loadSampleKitchenBtn') as HTMLButtonElement | null;
+    if (sampleBtn) {
+      sampleBtn.textContent = tx(lang, '恢复示例厨房', 'Load Sample Kitchen');
+      sampleBtn.classList.toggle('is-current-mode', ctx.kitchenMode === 'sample');
     }
 
     const tabLabels: Record<TabId, string> = {
@@ -251,6 +469,7 @@ function saveJsonStorage(key: string, value: unknown): void {
     } else {
       renderLogTab(container, ctx);
     }
+    renderStoveOnly();
   }
 
   document.querySelectorAll<HTMLButtonElement>('.tab-btn[data-tab]').forEach((btn) => {
@@ -264,25 +483,18 @@ function saveJsonStorage(key: string, value: unknown): void {
     ctx.setLang(ctx.lang === 'zh' ? 'en' : 'zh');
   });
 
-  document.getElementById('headerResetBtn')?.addEventListener('click', () => {
-    working = cloneState();
-    ctx.state = working.pantry_state;
-    ctx.blocks = working.meal_blocks;
-    ctx.logs = working.meal_logs;
-    ctx.whitelist = working.whitelist_prices;
-    ctx.waterlineHistory = working.waterline_history;
-    ctx.lastBridgeResult = null;
-    ctx.storeFilter = 'ALL';
-    ctx.selectedIngredients.clear();
-    ctx.editingTweakId = null;
-    ctx.cookingRecipeId = null;
-    ctx.onStateMutated(tx(ctx.lang, '已恢复 12-14 初始冰箱演示状态', 'Reset kitchen demo to 2026-12-14 baseline'));
+  document.getElementById('startBlankKitchenBtn')?.addEventListener('click', () => {
+    ctx.enterBlankMode();
+  });
+
+  document.getElementById('loadSampleKitchenBtn')?.addEventListener('click', () => {
+    ctx.loadSampleKitchen();
   });
 
   const themeSelect = document.getElementById('themeSelect') as HTMLSelectElement | null;
   themeSelect?.addEventListener('change', () => {
     const val = themeSelect.value;
-    if (val === 'classic') {
+    if (val === 'ceramic-linen' || val === 'classic') {
       document.documentElement.removeAttribute('data-theme');
     } else {
       document.documentElement.setAttribute('data-theme', val);

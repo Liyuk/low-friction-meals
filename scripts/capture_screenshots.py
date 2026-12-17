@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve docs/ locally, run Playwright interactive smoke checks across all 4 v2.0.0 tabs, capture 1440x900 PNGs, and convert to WebP."""
+"""Serve docs/ locally, run Playwright interactive smoke checks across all 4 v2.1.0 tabs, Blank Mode & Mobile Stove Mode, capture PNGs, and convert to WebP."""
 
 from __future__ import annotations
 
@@ -45,15 +45,17 @@ def main() -> None:
             page.wait_for_selector(".pick-card")
             picks_count = page.locator(".pick-card").count()
             assert 1 <= picks_count <= 3, f"Expected 1..3 picks, got {picks_count}"
+            page.evaluate("document.getElementById('toastEl')?.classList.remove('show')")
             page.screenshot(path=str(SCREENSHOTS_DIR / "hero.png"), full_page=False)
 
             # 2. Hero ZH: ?tab=tonight&lang=zh
             page.goto(f"{base_url}?tab=tonight&lang=zh", wait_until="networkidle")
             page.wait_for_selector(".pick-card")
             assert 1 <= page.locator(".pick-card").count() <= 3
+            page.evaluate("document.getElementById('toastEl')?.classList.remove('show')")
             page.screenshot(path=str(SCREENSHOTS_DIR / "hero-zh.png"), full_page=False)
 
-            # Exercise Mood toggle, pan toggle, ingredient chip, and Cooked It inline flow
+            # Exercise Mood toggle, pan toggle, Blank Kitchen Mode & Load Sample Kitchen
             page.click('button[data-mood="normal_20m"]')
             page.wait_for_timeout(100)
             assert 1 <= page.locator(".pick-card").count() <= 3
@@ -63,11 +65,21 @@ def main() -> None:
             page.wait_for_timeout(100)
             assert 1 <= page.locator(".pick-card").count() <= 3
 
+            # Exercise Blank Kitchen Mode
+            page.click("#startBlankKitchenBtn")
+            page.wait_for_selector("#blankKitchenStarter")
+            page.click('button[data-quick-add-preset="organic_eggs_24"]')
+            page.wait_for_timeout(100)
+            assert "鸡蛋" in page.inner_text("#tabContent")
+
+            # Restore Sample Kitchen and exercise Cooked It flow
+            page.click("#loadSampleKitchenBtn")
+            page.wait_for_selector(".pick-card")
             page.click('button[data-start-cook]')
             page.wait_for_selector('button[data-confirm-cook]')
             page.click('button[data-confirm-cook]')
             page.wait_for_timeout(100)
-            page.click("#headerResetBtn")
+            page.click("#loadSampleKitchenBtn")
             page.wait_for_timeout(100)
 
             # 3. Video Recipe Shelf: ?tab=videos&lang=zh
@@ -78,7 +90,7 @@ def main() -> None:
             page.evaluate("document.getElementById('toastEl')?.classList.remove('show')")
             page.screenshot(path=str(SCREENSHOTS_DIR / "video-shelf.png"), full_page=False)
 
-            # Test creator filter, search, and custom video form
+            # Test creator filter and custom video form
             page.click('button[data-creator-filter="wang"]')
             page.wait_for_timeout(100)
             assert page.locator(".videos-grid .pick-card").count() == 6
@@ -98,7 +110,6 @@ def main() -> None:
             page.goto(f"{base_url}?tab=fridge&lang=zh", wait_until="networkidle")
             page.wait_for_selector("#runBridgeImportBtn")
 
-            # Test grocery checkoff persistence
             first_cb = page.locator('input[data-check-item]').first
             first_cb.check()
             page.wait_for_timeout(80)
@@ -115,7 +126,6 @@ def main() -> None:
             page.wait_for_timeout(120)
             assert "重复小票" in page.inner_text("#tabContent")
 
-            # Scroll cleanly to show the home-ledger-harness receipt import & execution result without sticky header overlap
             page.evaluate("document.getElementById('toastEl')?.classList.remove('show')")
             page.evaluate("document.getElementById('fridge-receipt')?.scrollIntoView({behavior: 'instant', block: 'start'})")
             page.wait_for_timeout(100)
@@ -130,6 +140,25 @@ def main() -> None:
             page.wait_for_timeout(100)
             assert "王刚番茄炒蛋" in page.inner_text("#tabContent")
 
+            # 6. Mobile Stove Mode at 390x844 viewport
+            mobile_ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+            mobile_page = mobile_ctx.new_page()
+            mobile_page.on("pageerror", lambda err: errors.append(f"mobile pageerror: {err}"))
+            mobile_page.on("console", lambda msg: errors.append(f"mobile console.error: {msg.text}") if msg.type == "error" else None)
+
+            mobile_page.goto(f"{base_url}?tab=tonight&lang=zh", wait_until="networkidle")
+            mobile_page.wait_for_selector('button[data-stove-mode]')
+            mobile_page.locator('button[data-stove-mode]').first.click()
+            mobile_page.wait_for_selector("#stoveModeOverlay")
+            # Check off one ingredient and first step, set 3m timer for clear visual demonstration
+            mobile_page.locator('button[data-stove-ing]').first.click()
+            mobile_page.locator('button[data-stove-step]').first.click()
+            mobile_page.click('button[data-timer-set="180"]')
+            mobile_page.wait_for_timeout(120)
+            mobile_page.evaluate("document.getElementById('toastEl')?.classList.remove('show')")
+            mobile_page.screenshot(path=str(SCREENSHOTS_DIR / "mobile-stove.png"), full_page=False)
+
+            mobile_ctx.close()
             browser.close()
 
         httpd.shutdown()
@@ -137,7 +166,7 @@ def main() -> None:
     if errors:
         raise RuntimeError(f"Browser console/page errors detected: {errors}")
 
-    for name in ["hero", "hero-zh", "video-shelf", "fridge-ledger"]:
+    for name in ["hero", "hero-zh", "video-shelf", "fridge-ledger", "mobile-stove"]:
         png = SCREENSHOTS_DIR / f"{name}.png"
         webp = SCREENSHOTS_DIR / f"{name}.webp"
         subprocess.run(["cwebp", "-q", "88", str(png), "-o", str(webp)], check=True)

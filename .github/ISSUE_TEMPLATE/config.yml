@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Live Bilingual Kitchen Dashboard
+    url: https://liyuk.github.io/low-friction-meals/
+    about: Try Blank Kitchen Mode and Mobile Stove Mode directly in your browser.
+  - name: Project Story & Architecture
+    url: https://github.com/Liyuk/low-friction-meals/blob/main/docs/PROJECT_STORY.md
+    about: Read how the 27-dish video shelf, fridge matcher, and receipt bridge work together.

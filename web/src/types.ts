@@ -1,7 +1,9 @@
-// Strict TypeScript domain contracts for Low-Friction Meals v2.0.0
+// Strict TypeScript domain contracts for Low-Friction Meals v2.1.0
 
 type Lang = 'zh' | 'en';
 type TabId = 'tonight' | 'videos' | 'fridge' | 'log';
+type KitchenMode = 'sample' | 'blank';
+type WakeLockStatus = 'idle' | 'active' | 'off' | 'unsupported';
 type MoodTier = 'exhausted_10m' | 'normal_20m' | 'weekend_40m';
 type StockState = 'plenty' | 'low' | 'out';
 type PrepFriction = 'zero_prep' | 'rinse_only' | 'chop_required';
@@ -436,9 +438,22 @@ interface BridgeImportResult {
   waterline_after: number;
 }
 
+interface WakeLockSentinelLike {
+  released?: boolean;
+  release(): Promise<void>;
+  addEventListener?: (type: string, listener: () => void) => void;
+}
+
+interface NavigatorWithWakeLock {
+  wakeLock?: {
+    request(type: 'screen'): Promise<WakeLockSentinelLike>;
+  };
+}
+
 interface AppContext {
   lang: Lang;
   activeTab: TabId;
+  kitchenMode: KitchenMode;
   state: PantryState;
   blocks: MealBlock[];
   logs: MealLogEntry[];
@@ -465,11 +480,25 @@ interface AppContext {
   videoPanFilter: string;
   videoMatchFilter: string;
   showAddVideoForm: boolean;
+  showAddFridgeForm: boolean;
   editingTweakId: string | null;
   cookingRecipeId: string | null;
+  stoveRecipeId: string | null;
+  stoveCheckedIngs: Set<string>;
+  stoveCheckedSteps: Set<number>;
+  wakeLockStatus: WakeLockStatus;
+  timerSecondsLeft: number;
+  timerRunning: boolean;
   storeFilter: string;
   lastBridgeResult: BridgeImportResult | null;
   onStateMutated: (toastMsg?: string) => void;
   navigateTab: (tab: TabId) => void;
   setLang: (lang: Lang) => void;
+  enterBlankMode: () => void;
+  loadSampleKitchen: () => void;
+  openStoveMode: (recipeId: string) => void;
+  closeStoveMode: () => void;
+  toggleWakeLock: () => void;
+  setTimerSeconds: (seconds: number) => void;
+  toggleTimerRunning: () => void;
 }

@@ -4,13 +4,46 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "low-friction-meals"
-version = "2.0.0"
-description = "Local-first home kitchen scheduler: 27-dish creator video recipe shelf with fridge ingredient matching, personal tweak notes, store-grouped grocery lists, and home-ledger-harness receipt sync."
+version = "2.1.0"
+description = "Local-first home kitchen scheduler: 27-dish creator video recipe shelf with fridge ingredient matching, Blank Kitchen Mode, Mobile Stove Mode with Wake Lock, store-grouped grocery lists, and home-ledger-harness receipt sync."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Liyuk" }]
+keywords = [
+  "meal-planning",
+  "home-cooking",
+  "kitchen-inventory",
+  "recipe-videos",
+  "local-first",
+  "grocery-list",
+  "receipt-sync",
+  "wake-lock",
+  "zero-dependencies",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: Chinese (Simplified)",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: TypeScript",
+  "Topic :: Home Automation",
+  "Topic :: Utilities",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://liyuk.github.io/low-friction-meals/"
+Repository = "https://github.com/Liyuk/low-friction-meals"
+Documentation = "https://github.com/Liyuk/low-friction-meals/blob/main/docs/PROJECT_STORY.md"
+Issues = "https://github.com/Liyuk/low-friction-meals/issues"
+Changelog = "https://github.com/Liyuk/low-friction-meals/blob/main/CHANGELOG.md"
 
 [project.scripts]
 low-friction-meals = "low_friction_meals.cli:main"

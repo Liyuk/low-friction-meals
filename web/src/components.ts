@@ -99,8 +99,8 @@ function renderWaterlineSvg(history: WaterlineHistoryPoint[], lang: Lang): strin
   const dots = pts
     .map((pt) => {
       const below = pt.p.zero_thought_meals < pt.p.waterline;
-      const fill = below ? '#b91c1c' : '#047857';
-      return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.2" fill="${fill}"><title>${escapeHtml(pt.p.date)}: ${pt.p.zero_thought_meals}</title></circle>`;
+      const fill = below ? '#B4322A' : '#486B43';
+      return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.4" fill="${fill}"><title>${escapeHtml(pt.p.date)}: ${pt.p.zero_thought_meals}</title></circle>`;
     })
     .join('');
 
@@ -110,8 +110,8 @@ function renderWaterlineSvg(history: WaterlineHistoryPoint[], lang: Lang): strin
     <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="${escapeHtml(tx(lang, '28天冷冻救急余量变化', '28-day freezer backup count'))}">
       <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + innerH}" stroke="var(--border)" />
       <line x1="${padL}" y1="${padT + innerH}" x2="${w - padR}" y2="${padT + innerH}" stroke="var(--border)" />
-      <line x1="${padL}" y1="${waterlineY.toFixed(1)}" x2="${w - padR}" y2="${waterlineY.toFixed(1)}" stroke="#d97706" stroke-dasharray="5 4" stroke-width="1.5" />
-      <text x="${padL + 6}" y="${(waterlineY - 5).toFixed(1)}" font-size="10.5" font-weight="700" fill="#b45309">${escapeHtml(targetLabel)}</text>
+      <line x1="${padL}" y1="${waterlineY.toFixed(1)}" x2="${w - padR}" y2="${waterlineY.toFixed(1)}" stroke="#B46914" stroke-dasharray="5 4" stroke-width="1.5" />
+      <text x="${padL + 6}" y="${(waterlineY - 5).toFixed(1)}" font-size="10.5" font-weight="700" fill="#B46914">${escapeHtml(targetLabel)}</text>
       <polyline fill="none" stroke="var(--primary)" stroke-width="2.2" points="${polyline}" />
       ${dots}
       <text x="${padL}" y="${h - 6}" font-size="10.5" fill="var(--muted)">${escapeHtml(history[0].date)}</text>

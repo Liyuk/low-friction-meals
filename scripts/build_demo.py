@@ -24,6 +24,7 @@ DOCS_DIR = PROJECT_ROOT / "docs"
 JS_ORDER = [
     "components.js",
     "engine.js",
+    "stove.js",
     "tabs/tonight.js",
     "tabs/videos.js",
     "tabs/fridge.js",
@@ -87,21 +88,20 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
     <div class="header-top">
       <div class="header-title">
         <h1>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M8 7V4"/><path d="M12 7V3"/><path d="M16 7V4"/></svg>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M8 7V4"/><path d="M12 7V3"/><path d="M16 7V4"/></svg>
           <span id="headerBrandText">低摩擦家常厨房</span>
         </h1>
-        <p id="headerSubText">今晚少纠结 · 27 道博主视频自动配冰箱现有食材 · 顺手记手感、列买菜清单、同步超市小票</p>
+        <p id="headerSubText">今晚少纠结 · 27 道博主视频自动配冰箱现有食材 · 支持手机灶台防息屏、手感笔记与小票同步</p>
       </div>
       <div class="header-controls">
         <span id="headerWaterlinePill" class="status-pill warn">冷冻救急还能顶 {wl["zero_thought_meals_remaining"]} 顿</span>
         <span id="headerExpiringPill" class="status-pill warn">{alerts_count} 样菜快放坏了</span>
         <span id="headerTier3Pill" class="status-pill neutral">周末想吃 {t3["active_count"]}/{t3["max_items"]}</span>
         <button type="button" id="langToggleBtn" class="header-btn lang-btn" title="Switch Chinese / English">中文 / EN</button>
-        <button type="button" id="headerResetBtn" class="header-btn" title="Reset demo state">&circlearrowleft; 恢复默认</button>
         <select id="themeSelect" class="theme-select" aria-label="Appearance theme">
-          <option value="classic">Swiss Light</option>
-          <option value="warm-paper">Warm Paper</option>
-          <option value="dark-slate">Dark Slate</option>
+          <option value="ceramic-linen">Ceramic &amp; Linen</option>
+          <option value="sage-parchment">Sage Parchment</option>
+          <option value="cast-iron">Cast-Iron Dark</option>
         </select>
       </div>
     </div>
@@ -114,12 +114,16 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
   </div>
 </header>
 <main>
-  <div class="demo-banner">
-    <span id="demoBannerLeft"><strong>本地离线厨房助手：</strong>王刚 / 小高姐 / 老饭骨 / 村驴 / Kenji 视频自动对齐冰箱余量 · 数据全存在本地浏览器，支持导入 <code>home-ledger-harness</code> 超市小票</span>
-    <span id="demoBannerRight" class="mono" style="color:var(--primary);font-weight:700;">4 周演示账本 (2026-12-14) · 本地可编辑</span>
+  <div class="workspace-bar">
+    <span id="demoBannerLeft"><strong>📖 示例厨房预览：</strong>当前展示西雅图家庭参考冰箱与 27 道精选视频；随时点击右侧按钮清空演示，换上你自己的冰箱与 B站/YouTube 收藏。</span>
+    <div class="workspace-actions">
+      <button type="button" id="startBlankKitchenBtn" class="mode-btn mode-btn-primary">开始我自己的厨房（清空演示）</button>
+      <button type="button" id="loadSampleKitchenBtn" class="mode-btn is-current-mode">恢复示例厨房</button>
+    </div>
   </div>
   <div id="tabContent"></div>
 </main>
+<div id="stoveModeRoot"></div>
 <div id="toastEl" class="toast" role="status" aria-live="polite"></div>
 <script>
 window.__LOW_FRICTION_MEALS_BUNDLE__ = {_safe_json_for_script(bundle)};

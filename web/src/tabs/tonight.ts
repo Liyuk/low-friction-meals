@@ -116,6 +116,9 @@ function renderRecipeCardHtml(
         ${tweakHtml}
         ${cookPromptHtml}
         <div class="card-cta-row">
+          <button type="button" class="btn-stove" data-stove-mode="${escapeHtml(recipe.recipe_id)}">
+            🍳 ${tx(ctx.lang, '灶台模式', 'Stove Mode')}
+          </button>
           <a class="btn-video" href="${escapeHtml(recipe.video_url)}" target="_blank" rel="noopener noreferrer">
             ▶ ${tx(ctx.lang, '打开视频', 'Watch Video')}
           </a>
@@ -129,6 +132,13 @@ function renderRecipeCardHtml(
 }
 
 function bindRecipeCardEvents(container: HTMLElement, ctx: AppContext): void {
+  container.querySelectorAll<HTMLButtonElement>('button[data-stove-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rid = btn.getAttribute('data-stove-mode');
+      if (rid) ctx.openStoveMode(rid);
+    });
+  });
+
   container.querySelectorAll<HTMLButtonElement>('button[data-toggle-fav]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const rid = btn.getAttribute('data-toggle-fav');
@@ -255,12 +265,16 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
       </div>
       <div class="kpi-card">
         <div class="kpi-label">${tx(ctx.lang, '自己做饭比外卖省', 'Home vs Takeout')}</div>
-        <div class="kpi-val mono" style="color:var(--green)">${fmtUsd(avgHomeCost)} / ${tx(ctx.lang, '顿', 'meal')}</div>
-        <div class="kpi-sub">${tx(
-          ctx.lang,
-          `对比外卖 ${fmtUsd(takeoutBase)} · 四周约省 ${fmtUsd(totalSaved)}`,
-          `vs ${fmtUsd(takeoutBase)} takeout · ~${fmtUsd(totalSaved)} saved (28d)`
-        )}</div>
+        <div class="kpi-val mono" style="color:var(--green)">${homeLogs.length ? `${fmtUsd(avgHomeCost)} / ${tx(ctx.lang, '顿', 'meal')}` : '—'}</div>
+        <div class="kpi-sub">${
+          homeLogs.length
+            ? tx(
+                ctx.lang,
+                `对比外卖 ${fmtUsd(takeoutBase)} · 已省约 ${fmtUsd(totalSaved)}`,
+                `vs ${fmtUsd(takeoutBase)} takeout · ~${fmtUsd(totalSaved)} saved`
+              )
+            : tx(ctx.lang, `外卖参考 ${fmtUsd(takeoutBase)}/顿 · 做好第一顿自动记录`, `Takeout ref ${fmtUsd(takeoutBase)}/meal · logs start after meal #1`)
+        }</div>
       </div>
     </div>
   `;
@@ -304,7 +318,33 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
     })
     .join('');
 
+  const blankStarterHtml =
+    ctx.state.items.length === 0
+      ? `
+      <div class="panel blank-starter-panel" id="blankKitchenStarter">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">🍳 ${tx(ctx.lang, '已切到你自己的空白厨房（27 道博主视频已保留）', 'Your Blank Kitchen Is Ready (27 Creator Videos Kept)')}</h3>
+            <p class="panel-sub">${tx(
+              ctx.lang,
+              '点几下冰箱里现成的常备菜，立刻亮出「家里全齐」的做法；也可以去「冰箱与买菜」导入小票或自由添加食材。',
+              'Tap what is currently in your fridge to light up ready-to-cook creator videos, or open Fridge & Grocery to add custom items or import a receipt.'
+            )}</p>
+          </div>
+          <button type="button" class="btn-secondary" id="jumpFridgeFromBlankBtn">${tx(ctx.lang, '去冰箱页完整建库 →', 'Manage Fridge →')}</button>
+        </div>
+        <div class="chip-wrap">
+          ${QUICK_FRIDGE_PRESETS.map(
+            (p) =>
+              `<button type="button" class="filter-chip" data-quick-add-preset="${escapeHtml(p.item_id)}">+ ${escapeHtml(tx(ctx.lang, p.name_zh, p.name_en))}</button>`
+          ).join('')}
+        </div>
+      </div>
+    `
+      : '';
+
   const controlsHtml = `
+    ${blankStarterHtml}
     <div class="control-bar">
       <div class="control-row">
         <div class="control-group">
@@ -324,17 +364,23 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
           </div>
         </div>
       </div>
-      <div class="chip-filter-row">
-        <span class="control-label">${tx(ctx.lang, '点选冰箱里先想吃掉的菜：', 'Tap fridge items to prioritize:')}</span>
-        <div class="chip-wrap">
-          ${filterChipsHtml}
-          ${
-            ctx.selectedIngredients.size
-              ? `<button type="button" class="link-btn" id="clearIngChipsBtn">${tx(ctx.lang, '清空选择', 'Clear')}</button>`
-              : ''
-          }
+      ${
+        chipTokens.length
+          ? `
+        <div class="chip-filter-row">
+          <span class="control-label">${tx(ctx.lang, '点选冰箱里先想吃掉的菜：', 'Tap fridge items to prioritize:')}</span>
+          <div class="chip-wrap">
+            ${filterChipsHtml}
+            ${
+              ctx.selectedIngredients.size
+                ? `<button type="button" class="link-btn" id="clearIngChipsBtn">${tx(ctx.lang, '清空选择', 'Clear')}</button>`
+                : ''
+            }
+          </div>
         </div>
-      </div>
+      `
+          : ''
+      }
     </div>
   `;
 
@@ -484,6 +530,32 @@ function renderTonightTab(container: HTMLElement, ctx: AppContext): void {
       total_minutes: 0,
     });
     ctx.onStateMutated(tx(ctx.lang, '已记一笔外卖休息夜，明天继续顺手做饭', 'Logged takeout rest night — see you tomorrow!'));
+  });
+
+  container.querySelector('#jumpFridgeFromBlankBtn')?.addEventListener('click', () => {
+    ctx.navigateTab('fridge');
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('button[data-quick-add-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const iid = btn.getAttribute('data-quick-add-preset');
+      const preset = QUICK_FRIDGE_PRESETS.find((p) => p.item_id === iid);
+      if (!preset) return;
+      const res = addOrRestockCustomItemInBrowser(
+        ctx.state,
+        {
+          item_id: preset.item_id,
+          name_zh: preset.name_zh,
+          name_en: preset.name_en,
+          tier: preset.tier,
+          prep_window_days: preset.prep_window_days,
+          servings: preset.servings,
+          tags: preset.tags,
+        },
+        ctx.lang
+      );
+      ctx.onStateMutated(res.msg);
+    });
   });
 
   bindRecipeCardEvents(container, ctx);

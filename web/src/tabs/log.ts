@@ -102,14 +102,18 @@ function renderLogTab(container: HTMLElement, ctx: AppContext): void {
         <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
           <div>
             <strong>1. ${tx(ctx.lang, '这段时间最常顺手做的菜：', 'Most repeated dishes:')}</strong>
-            <ul class="slot-list">
-              ${topDishes
-                .map(
-                  (d) =>
-                    `<li class="slot-item"><span>${escapeHtml(tx(ctx.lang, d.name_zh, d.name_en))}</span><span class="mono">${d.count}× · ${fmtUsd(d.avg)}</span></li>`
-                )
-                .join('')}
-            </ul>
+            ${
+              topDishes.length
+                ? `<ul class="slot-list">
+                    ${topDishes
+                      .map(
+                        (d) =>
+                          `<li class="slot-item"><span>${escapeHtml(tx(ctx.lang, d.name_zh, d.name_en))}</span><span class="mono">${d.count}× · ${fmtUsd(d.avg)}</span></li>`
+                      )
+                      .join('')}
+                  </ul>`
+                : `<p style="margin:4px 0;color:var(--muted)">${tx(ctx.lang, '还没有做饭记录——在「今晚吃啥」或「灶台模式」点一次「做了这道菜」就会出现在这里。', 'No meals logged yet — tap Cooked It on any dish card to start your journal.')}</p>`
+            }
           </div>
 
           <div>
@@ -138,11 +142,15 @@ function renderLogTab(container: HTMLElement, ctx: AppContext): void {
         ${renderCostDeltaSvg(avgHomeCost, takeoutBase, ctx.lang)}
         <div style="margin-top:14px;padding:10px 12px;background:var(--surface-2);border-radius:8px;font-size:12.5px;">
           <strong>${tx(ctx.lang, '省钱小结：', 'Savings note:')}</strong>
-          ${tx(
-            ctx.lang,
-            `每自己做一顿平均省 <span class="mono" style="color:var(--green);font-weight:700">${fmtUsd(Math.max(0, takeoutBase - avgHomeCost))}</span>，这四周一共约省下 <span class="mono" style="font-weight:700">${fmtUsd(totalSaved)}</span>。`,
-            `Each home meal saves <span class="mono" style="color:var(--green);font-weight:700">${fmtUsd(Math.max(0, takeoutBase - avgHomeCost))}</span> (~<span class="mono" style="font-weight:700">${fmtUsd(totalSaved)}</span> saved over 28 days).`
-          )}
+          ${
+            homeLogs.length
+              ? tx(
+                  ctx.lang,
+                  `每自己做一顿平均省 <span class="mono" style="color:var(--green);font-weight:700">${fmtUsd(Math.max(0, takeoutBase - avgHomeCost))}</span>，目前一共约省下 <span class="mono" style="font-weight:700">${fmtUsd(totalSaved)}</span>。`,
+                  `Each home meal saves <span class="mono" style="color:var(--green);font-weight:700">${fmtUsd(Math.max(0, takeoutBase - avgHomeCost))}</span> (~<span class="mono" style="font-weight:700">${fmtUsd(totalSaved)}</span> saved so far).`
+                )
+              : tx(ctx.lang, '做好第一顿饭后，这里会自动对比你每顿省下多少钱。', 'After logging your first home meal, savings vs takeout appear here automatically.')
+          }
         </div>
       </section>
     </div>
@@ -154,7 +162,9 @@ function renderLogTab(container: HTMLElement, ctx: AppContext): void {
           <p class="panel-sub">${tx(ctx.lang, '按时间倒序展示最近 14 顿记录', 'Latest 14 meals in reverse chronological order')}</p>
         </div>
       </div>
-      <div class="journal-list">${journalEntries}</div>
+      <div class="journal-list">${
+        journalEntries || `<p style="margin:4px 0;color:var(--muted);font-size:13px;">${tx(ctx.lang, '空白厨房还没有做饭流水账，上面随时可以手记一笔。', 'No journal entries yet — add a quick note above anytime.')}</p>`
+      }</div>
     </section>
   `;
 
